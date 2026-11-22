@@ -51,8 +51,9 @@ test('dues never contribute to profit; refunds and expenses reduce actual collec
 
 test('report filters use exclusive end dates and bounded page indices', () => {
   const range = reportDates('2026-11-01', '2026-11-30');
-  assert.equal(range.from.toISOString(), '2026-11-01T00:00:00.000Z');
-  assert.equal(range.until.toISOString(), '2026-12-01T00:00:00.000Z');
+  // India-time days: 1 Nov 00:00 IST to 1 Dec 00:00 IST.
+  assert.equal(range.from.toISOString(), '2026-10-31T18:30:00.000Z');
+  assert.equal(range.until.toISOString(), '2026-11-30T18:30:00.000Z');
   assert.throws(() => reportDates('2026-12-02', '2026-11-01'));
   assert.equal(reportPage('-2'), 1);
   assert.equal(reportPage('NaN'), 1);

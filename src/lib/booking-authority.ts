@@ -11,6 +11,7 @@ import {
 } from "@prisma/client"
 import prisma from "@/lib/prisma"
 import { amountMatches } from "@/lib/booking-pricing"
+import { deskPayments } from "@/lib/finance-money"
 import { loadBookingFacts } from "@/lib/booking-engine/server/server-fact-loader"
 import { evaluateBookingSelection } from "@/lib/booking-engine/evaluate-selection"
 import { endOfDayIST } from "@/lib/date-utils"
@@ -1248,11 +1249,12 @@ async function createManualConfirmedBookingInTransaction(
     prepared.sourceBookingId ?? undefined,
     input.operation === 'RENEW' ? prepared.studentId : undefined
   )
-  const booking = await createConfirmedBookingForIntent(tx, intent, input.paymentRef, {
+  // Record what was collected; renewals and quick adds only say Cash or Online.
+  const booking = await createConfirmedBookingForIntent(tx, intent, input.paymentRef, deskPayments(input.paymentRef, intent.expectedAmountPaise, {
     amountPaidCashPaise: input.amountPaidCashPaise,
     amountPaidOnlinePaise: input.amountPaidOnlinePaise,
     amountDuePaise: input.amountDuePaise,
-  })
+  }))
   await tx.bookingIntent.update({
     where: { id: intent.id },
     data: {
