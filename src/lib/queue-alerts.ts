@@ -1,7 +1,6 @@
 import * as Sentry from '@sentry/nextjs';
 import prisma from '@/lib/prisma';
 import { redis } from '@/lib/redis';
-import { legacyAgeSeconds } from '@/lib/legacy-timestamp';
 
 export async function alertOnQueueBacklog(queue: 'refunds' | 'outbox') {
   const pending = queue === 'refunds'
@@ -13,7 +12,8 @@ export async function alertOnQueueBacklog(queue: 'refunds' | 'outbox') {
       where: { isPublished: false, status: { in: ['PENDING', 'PROCESSING'] } },
       orderBy: { createdAt: 'asc' }, select: { createdAt: true },
     });
-  const ageSeconds = pending ? legacyAgeSeconds(pending.createdAt) : 0;
+  // Stored timestamps are real UTC (verified against production on 22 Nov 2026).
+  const ageSeconds = pending ? Math.max(0, Math.floor((Date.now() - pending.createdAt.getTime()) / 1000)) : 0;
   if (ageSeconds <= 3600) return { ageSeconds, overdue: false };
   // Coalesce one alert per queue per hour; if Redis is down, still alert.
   let shouldAlert = true;

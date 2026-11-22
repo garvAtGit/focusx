@@ -55,6 +55,8 @@ export interface AdminTicketItem {
   _count: {
     messages: number;
   };
+  assignedTo?: { name: string | null } | null;
+  overdue?: boolean;
 }
 
 const CATEGORY_CONFIG: Record<
@@ -82,6 +84,7 @@ const STATUS_BADGES: Record<TicketStatus, { label: string; badgeClass: string; d
   WAITING_ON_LIBRARIAN: { label: 'Waiting on Library', badgeClass: 'bg-amber-500/10 text-amber-500 border-amber-500/20', dotClass: 'bg-amber-500' },
   RESOLVED: { label: 'Resolved', badgeClass: 'bg-green-500/10 text-green-500 border-green-500/20', dotClass: 'bg-green-500' },
   CLOSED: { label: 'Closed', badgeClass: 'bg-slate-500/10 text-slate-400 border-slate-500/20', dotClass: 'bg-slate-400' },
+  BOT_REPLIED: { label: 'Open', badgeClass: 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20', dotClass: 'bg-emerald-500' },
 };
 
 export function AdminTicketsClient({ tickets }: { tickets: AdminTicketItem[] }) {
@@ -303,6 +306,11 @@ export function AdminTicketsClient({ tickets }: { tickets: AdminTicketItem[] }) 
                       <span className={`w-1.5 h-1.5 rounded-full ${stat.dotClass}`} />
                       {stat.label}
                     </span>
+                    {t.overdue && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border bg-red-500/10 text-red-600 border-red-500/30">
+                        <AlertTriangle className="w-3 h-3" /> Overdue
+                      </span>
+                    )}
                   </div>
 
                   <h3 className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors truncate">
@@ -317,6 +325,8 @@ export function AdminTicketsClient({ tickets }: { tickets: AdminTicketItem[] }) 
                     </span>
                     <span>•</span>
                     <span>Staff: {t.creator.name}</span>
+                    <span>•</span>
+                    <span>Owner: {t.assignedTo?.name || 'Unassigned'}</span>
                     {t.deviceMac && (
                       <>
                         <span>•</span>

@@ -28,6 +28,7 @@ export default async function DashboardTicketsPage() {
         select: { name: true, phone: true, profilePhotoUrl: true },
       },
       messages: {
+        where: session.role === 'ADMIN' ? {} : { isInternalNote: false },
         orderBy: { createdAt: 'desc' },
         take: 1,
         select: { content: true, senderRole: true, createdAt: true },

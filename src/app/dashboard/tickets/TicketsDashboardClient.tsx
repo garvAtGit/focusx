@@ -107,6 +107,11 @@ const STATUS_META: Record<
     badgeClass: 'bg-amber-500/15 text-amber-500 border-amber-500/30 font-semibold',
     dotClass: 'bg-amber-500',
   },
+  BOT_REPLIED: {
+    label: 'Open',
+    badgeClass: 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20',
+    dotClass: 'bg-emerald-500',
+  },
   RESOLVED: {
     label: 'Resolved',
     badgeClass: 'bg-green-500/10 text-green-500 border-green-500/20',

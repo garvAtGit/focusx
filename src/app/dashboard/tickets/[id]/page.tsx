@@ -3,6 +3,7 @@ import { getActiveLibrary } from '@/lib/dashboard-utils';
 import prisma from '@/lib/prisma';
 import { notFound, redirect } from 'next/navigation';
 import { TicketThreadClient } from './TicketThreadClient';
+import { slaView } from '@/lib/support-sla';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -20,6 +21,7 @@ export default async function TicketDetailPage({
 
   const { id } = await params;
   if (!id) notFound();
+  const isAdminSession = session.role === 'ADMIN';
 
   const ticket = await prisma.supportTicket.findUnique({
     where: { id },
@@ -40,7 +42,10 @@ export default async function TicketDetailPage({
           profilePhotoUrl: true,
         },
       },
+      assignedTo: { select: { name: true } },
       messages: {
+        // Support's internal notes are never shown to library staff.
+        where: isAdminSession ? {} : { isInternalNote: false },
         orderBy: { createdAt: 'asc' },
         include: {
           sender: {
@@ -76,6 +81,7 @@ export default async function TicketDetailPage({
     <div className="container max-w-5xl mx-auto py-2">
       <TicketThreadClient
         ticket={ticket as any}
+        sla={slaView(ticket)}
         sessionUserId={session.userId}
         sessionRole={session.role}
         isAdminView={false}

@@ -4,6 +4,20 @@ import prisma from '@/lib/prisma';
 import { getSession } from './auth-actions';
 import { revalidatePath } from 'next/cache';
 import { TicketCategory, TicketPriority, TicketStatus } from '@prisma/client';
+import { clockOnStatusChange, initialDeadlines } from '@/lib/support-sla';
+
+/** The admin with the fewest open tickets owns a new ticket. */
+async function pickOwner(): Promise<string | null> {
+  const admins = await prisma.user.findMany({ where: { role: 'ADMIN' }, select: { id: true }, take: 20 });
+  if (admins.length === 0) return null;
+  const load = await prisma.supportTicket.groupBy({
+    by: ['assignedToId'],
+    where: { assignedToId: { in: admins.map(a => a.id) }, status: { notIn: ['RESOLVED', 'CLOSED'] } },
+    _count: { _all: true },
+  });
+  const counts = new Map(load.map(l => [l.assignedToId, l._count._all]));
+  return admins.sort((a, b) => (counts.get(a.id) ?? 0) - (counts.get(b.id) ?? 0))[0].id;
+}
 
 export interface CreateTicketInput {
   libraryId: string;
@@ -56,6 +70,8 @@ export async function createTicketAction(input: CreateTicketInput) {
       }
     }
 
+    const now = new Date();
+    const ownerId = await pickOwner();
     const ticket = await prisma.supportTicket.create({
       data: {
         title: title.trim(),
@@ -66,6 +82,8 @@ export async function createTicketAction(input: CreateTicketInput) {
         libraryId,
         creatorId: session.userId,
         deviceMac: deviceMac?.trim() || null,
+        assignedToId: ownerId,
+        ...initialDeadlines(priority, now),
         messages: {
           create: {
             senderId: session.userId,
@@ -208,11 +226,15 @@ export async function addTicketMessageAction(ticketId: string, content: string, 
       }
     }
 
+    const now = new Date();
     await prisma.supportTicket.update({
       where: { id: ticketId },
       data: {
         status: nextStatus,
-        updatedAt: new Date(),
+        updatedAt: now,
+        ...clockOnStatusChange(ticket, nextStatus, now),
+        // The first public reply from support stops the response clock.
+        ...(isAdmin && !isInternalNote && !ticket.firstRespondedAt ? { firstRespondedAt: now } : {}),
       },
     });
 
@@ -298,9 +320,11 @@ export async function updateTicketStatusAction(ticketId: string, status: TicketS
       return { success: false, error: 'Permission denied.' };
     }
 
+    const now = new Date();
     const data: any = {
       status,
-      updatedAt: new Date(),
+      updatedAt: now,
+      ...clockOnStatusChange(ticket, status, now),
     };
 
     if (status === 'RESOLVED') {
@@ -348,10 +372,23 @@ export async function updateTicketPriorityAction(ticketId: string, priority: Tic
     return { success: false, error: 'Unauthorized.' };
   }
 
+  // Priority sets the deadlines, so only FocusX support may change it.
+  if (session.role !== 'ADMIN') {
+    return { success: false, error: 'Only FocusX support can change priority.' };
+  }
+
   try {
+    const ticket = await prisma.supportTicket.findUnique({
+      where: { id: ticketId },
+      select: { createdAt: true, slaPausedMinutes: true },
+    });
+    if (!ticket) return { success: false, error: 'Support ticket not found.' };
+
+    // Recompute both deadlines from the ticket's start, keeping time already paused.
+    const shift = new Date(ticket.createdAt.getTime() + ticket.slaPausedMinutes * 60_000);
     await prisma.supportTicket.update({
       where: { id: ticketId },
-      data: { priority, updatedAt: new Date() },
+      data: { priority, updatedAt: new Date(), ...initialDeadlines(priority, shift) },
     });
 
     revalidatePath(`/dashboard/tickets/${ticketId}`);
@@ -360,4 +397,25 @@ export async function updateTicketPriorityAction(ticketId: string, priority: Tic
   } catch (error: any) {
     return { success: false, error: error?.message || 'Failed to update priority.' };
   }
+}
+
+/** Gives a ticket a named owner. FocusX support only. */
+export async function assignTicketAction(ticketId: string, ownerId: string) {
+  const session = await getSession();
+  if (!session || session.role !== 'ADMIN') {
+    return { success: false, error: 'Only FocusX support can assign tickets.' };
+  }
+  const owner = await prisma.user.findFirst({ where: { id: ownerId, role: 'ADMIN' }, select: { id: true, name: true } });
+  if (!owner) return { success: false, error: 'That person is not on the support team.' };
+
+  await prisma.$transaction([
+    prisma.supportTicket.update({ where: { id: ticketId }, data: { assignedToId: owner.id, updatedAt: new Date() } }),
+    prisma.ticketMessage.create({
+      data: { ticketId, senderId: session.userId, senderRole: 'SYSTEM', content: `${owner.name || 'A support engineer'} now owns this ticket.` },
+    }),
+  ]);
+  revalidatePath(`/admin/tickets/${ticketId}`);
+  revalidatePath(`/dashboard/tickets/${ticketId}`);
+  revalidatePath('/admin/tickets');
+  return { success: true };
 }

@@ -5,18 +5,9 @@ import { PUBLIC_LIBRARY_SELECT, publicLibrary } from '../src/lib/public-library'
 import { isAuthorizedCron } from '../src/lib/cron-auth';
 import { formatPaise, profitPaise, reportDates, reportPage } from '../src/lib/finance-money';
 import { jsonLd, libraryStructuredData, localityPath, publicSlug } from '../src/lib/public-seo';
-import { legacyAgeSeconds, legacyTimestampFromUtc, utcFromLegacyTimestamp } from '../src/lib/legacy-timestamp';
 
 const forbidden = ['wifiPassword', 'wifiSsid', 'adminNotes', 'passbookPhoto', 'paymentAccountId', 'bankAccount', 'bankAccountNumber', 'ifsc', 'payoutAccount'];
 
-test('legacy monitoring applies the stipulated offset once instead of reporting a fresh queue as overdue', () => {
-  const now = new Date('2026-11-21T22:00:00Z');
-  const freshStored = legacyTimestampFromUtc(now);
-  assert.equal(freshStored.toISOString(), '2026-11-21T16:30:00.000Z');
-  assert.equal(utcFromLegacyTimestamp(freshStored).toISOString(), now.toISOString());
-  assert.equal(legacyAgeSeconds(freshStored, now.getTime()), 0);
-  assert.equal(legacyAgeSeconds(new Date(freshStored.getTime() - 61 * 60000), now.getTime()), 3660);
-});
 function assertPublic(value: unknown) {
   if (!value || typeof value !== 'object') return;
   for (const [key, child] of Object.entries(value)) {

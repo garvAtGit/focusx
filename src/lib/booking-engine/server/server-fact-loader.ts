@@ -30,7 +30,7 @@ export async function loadBookingFacts(
       type: true,
       validityDays: true,
       durationHours: true,
-      price: true,
+      pricePaise: true,
       discount: true,
       isActive: true,
     }
@@ -43,7 +43,7 @@ export async function loadBookingFacts(
     type: p.type,
     validityDays: p.validityDays,
     durationHours: p.durationHours,
-    pricePaise: Math.round(p.price * 100),
+    pricePaise: p.pricePaise,
     discountPercentage: p.discount,
     isActive: p.isActive
   }));
@@ -83,14 +83,14 @@ export async function loadBookingFacts(
   // 4. Load Standalone Lockers
   const rawLockers = await db.standaloneLocker.findMany({
     where: { libraryId },
-    select: { id: true, libraryId: true, name: true, price: true }
+    select: { id: true, libraryId: true, name: true, pricePaise: true }
   });
   
   const standaloneLockers = rawLockers.map(l => ({
     id: l.id,
     libraryId: l.libraryId,
     name: l.name,
-    pricePaise: Math.round(l.price * 100)
+    pricePaise: l.pricePaise
   }));
 
   // 5. Load Current Booking Window (if student is known)
@@ -210,7 +210,7 @@ export async function loadBookingFacts(
     });
     if (sourceBooking) {
       const p = sourceBooking.plan;
-      sourcePlan = { id: p.id, libraryId: p.libraryId, name: p.name, type: p.type, validityDays: p.validityDays, durationHours: p.durationHours, pricePaise: Math.round(p.price * 100), discountPercentage: p.discount, isActive: p.isActive };
+      sourcePlan = { id: p.id, libraryId: p.libraryId, name: p.name, type: p.type, validityDays: p.validityDays, durationHours: p.durationHours, pricePaise: p.pricePaise, discountPercentage: p.discount, isActive: p.isActive };
       sourceBookingFact = {
         id: sourceBooking.id,
         studentId: sourceBooking.studentId,

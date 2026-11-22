@@ -2,6 +2,7 @@ import { getSession } from '@/app/actions/auth-actions';
 import prisma from '@/lib/prisma';
 import { notFound, redirect } from 'next/navigation';
 import { TicketThreadClient } from '@/app/dashboard/tickets/[id]/TicketThreadClient';
+import { slaView } from '@/lib/support-sla';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -41,6 +42,7 @@ export default async function AdminTicketDetailPage({
           profilePhotoUrl: true,
         },
       },
+      assignedTo: { select: { name: true } },
       messages: {
         orderBy: { createdAt: 'asc' },
         include: {
@@ -61,10 +63,18 @@ export default async function AdminTicketDetailPage({
     redirect('/admin/tickets');
   }
 
+  const supportTeam = await prisma.user.findMany({
+    where: { role: 'ADMIN' },
+    select: { id: true, name: true },
+    orderBy: { name: 'asc' },
+  });
+
   return (
     <div className="space-y-6">
       <TicketThreadClient
         ticket={ticket as any}
+        sla={slaView(ticket)}
+        supportTeam={supportTeam}
         sessionUserId={session.userId}
         sessionRole={session.role}
         isAdminView={true}

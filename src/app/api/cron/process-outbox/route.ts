@@ -1,18 +1,18 @@
 import { alertOnQueueBacklog } from '@/lib/queue-alerts';
+import { escalateOverdueTickets } from '@/lib/support-escalation';
 import { isAuthorizedCron } from '@/lib/cron-auth';
 import { NextResponse } from 'next/server';
 import { claimOutboxBatch, processOutboxItem } from '@/lib/realtime-publisher';
 
 export async function GET(request: Request) {
-  const cronSecret = process.env.CRON_SECRET;
-  const authHeader = request.headers.get('Authorization');
-
   // Verify CRON authorization
   if (!isAuthorizedCron(request)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
   await alertOnQueueBacklog('outbox');
+  // Support deadlines ride on the same 15-minute job; a failure here must not stop the outbox.
+  try { await escalateOverdueTickets(); } catch (error) { console.error('[cron] ticket escalation failed', error); }
   const workerId = `cron-${process.pid}-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
   
   // Claim up to 100 pending/expired items with PostgreSQL FOR UPDATE SKIP LOCKED

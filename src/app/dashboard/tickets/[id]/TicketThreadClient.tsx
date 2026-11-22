@@ -27,9 +27,33 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { addTicketMessageAction, updateTicketStatusAction } from '@/app/actions/ticket-actions';
+import { addTicketMessageAction, assignTicketAction, updateTicketStatusAction } from '@/app/actions/ticket-actions';
 import { TicketCategory, TicketPriority, TicketStatus } from '@prisma/client';
 import toast from 'react-hot-toast';
+import type { DeadlineState, SlaView } from '@/lib/support-sla';
+
+const DEADLINE_META: Record<DeadlineState, { label: string; className: string }> = {
+  'on-track': { label: 'Due', className: 'text-foreground' },
+  overdue: { label: 'Overdue', className: 'text-red-600 font-semibold' },
+  paused: { label: 'Paused while waiting on the library', className: 'text-amber-600' },
+  met: { label: 'Met', className: 'text-green-600' },
+  missed: { label: 'Missed', className: 'text-red-600' },
+  none: { label: 'No deadline (raised before deadlines existed)', className: 'text-muted-foreground' },
+};
+
+function DeadlineRow({ label, deadline }: { label: string; deadline: SlaView['response'] }) {
+  const meta = DEADLINE_META[deadline.state];
+  const when = deadline.state === 'met' || deadline.state === 'missed' ? deadline.doneAt : deadline.dueAt;
+  return (
+    <div>
+      <span className="text-muted-foreground block text-[11px]">{label}</span>
+      <span className={`text-[12px] ${meta.className}`}>
+        {meta.label}
+        {when && deadline.state !== 'none' ? ` · ${formatISTDateTime(when)}` : ''}
+      </span>
+    </div>
+  );
+}
 
 export interface TicketDetail {
   id: string;
@@ -46,6 +70,8 @@ export interface TicketDetail {
   closedAt: Date | string | null;
   createdAt: Date | string;
   updatedAt: Date | string;
+  assignedToId?: string | null;
+  assignedTo?: { name: string | null } | null;
   library: {
     id: string;
     name: string;
@@ -76,6 +102,8 @@ export interface TicketDetail {
 
 interface TicketThreadClientProps {
   ticket: TicketDetail;
+  sla: SlaView;
+  supportTeam?: { id: string; name: string | null }[];
   sessionUserId: string;
   sessionRole: string;
   isAdminView?: boolean;
@@ -122,6 +150,11 @@ const STATUS_META: Record<
     badgeClass: 'bg-muted text-muted-foreground border-border',
     dotClass: 'bg-muted-foreground',
   },
+  BOT_REPLIED: {
+    label: 'Open',
+    badgeClass: 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20',
+    dotClass: 'bg-emerald-500',
+  },
 };
 
 const PRIORITY_META: Record<TicketPriority, { label: string; badgeClass: string }> = {
@@ -144,11 +177,34 @@ function formatISTDateTime(dInput: Date | string) {
 
 export function TicketThreadClient({
   ticket,
+  sla,
+  supportTeam = [],
   sessionUserId,
   sessionRole,
   isAdminView = false,
 }: TicketThreadClientProps) {
   const router = useRouter();
+  const [ownerId, setOwnerId] = useState(ticket.assignedToId ?? '');
+  const [isAssigning, setIsAssigning] = useState(false);
+
+  const handleAssign = async (nextOwnerId: string) => {
+    if (!nextOwnerId || nextOwnerId === ownerId) return;
+    setIsAssigning(true);
+    try {
+      const res = await assignTicketAction(ticket.id, nextOwnerId);
+      if (res.success) {
+        setOwnerId(nextOwnerId);
+        toast.success('Owner updated.');
+        router.refresh();
+      } else {
+        toast.error(res.error || 'Could not change the owner.');
+      }
+    } catch (err: any) {
+      toast.error(err?.message || 'Could not change the owner.');
+    } finally {
+      setIsAssigning(false);
+    }
+  };
   const [messages, setMessages] = useState(ticket.messages);
   const [status, setStatus] = useState<TicketStatus>(ticket.status);
   const [replyText, setReplyText] = useState('');
@@ -449,7 +505,7 @@ export function TicketThreadClient({
 
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] text-muted-foreground hidden sm:inline">
-                    FocusX Support monitors tickets 24/7. Replies notify both parties immediately.
+                    Replies notify the other side immediately.
                   </span>
                   <Button
                     onClick={handleSendReply}
@@ -538,15 +594,41 @@ export function TicketThreadClient({
             </div>
           </div>
 
-          {/* SLA Commitment Card */}
-          <div className="p-4 rounded-xl border border-blue-500/20 bg-blue-500/5 space-y-2">
-            <div className="flex items-center gap-2 text-blue-500 font-bold text-xs">
-              <ShieldCheck className="w-4 h-4 shrink-0" />
-              <span>B2B Operations SLA</span>
+          {/* Owner and deadlines */}
+          <div className="p-4 rounded-xl border border-border bg-card space-y-3 shadow-2xs text-xs">
+            <h3 className="font-bold text-xs uppercase tracking-wider text-muted-foreground">
+              Owner and deadlines
+            </h3>
+
+            <div>
+              <span className="text-muted-foreground block text-[11px]">Owner</span>
+              {isAdminView && supportTeam.length > 0 ? (
+                <select
+                  id="ticket-owner"
+                  aria-label="Ticket owner"
+                  value={ownerId}
+                  disabled={isAssigning}
+                  onChange={(e) => handleAssign(e.target.value)}
+                  className="mt-1 w-full rounded-md border border-border bg-background px-2 py-1.5 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  <option value="" disabled>Choose an owner</option>
+                  {supportTeam.map((m) => (
+                    <option key={m.id} value={m.id}>{m.name || 'Unnamed admin'}</option>
+                  ))}
+                </select>
+              ) : (
+                <span className="font-medium text-foreground">
+                  {ticket.assignedTo?.name || 'FocusX Support (not yet assigned)'}
+                </span>
+              )}
             </div>
-            <p className="text-[11px] text-muted-foreground leading-relaxed">
-              FocusX engineers actively monitor hardware scanners, payments, and student admissions.
-              Expected turnaround time is under 2 hours during active library hours.
+
+            <DeadlineRow label="First reply" deadline={sla.response} />
+            <DeadlineRow label="Resolution" deadline={sla.resolution} />
+
+            <p className="text-[11px] text-muted-foreground leading-relaxed pt-2 border-t border-border">
+              Deadlines depend on priority: urgent 1 h reply / 8 h fix, high 4 h / 24 h,
+              medium 8 h / 48 h, low 24 h / 72 h. The clock pauses while we wait for your reply.
             </p>
           </div>
         </div>
