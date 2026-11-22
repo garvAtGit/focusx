@@ -14,16 +14,29 @@ export function attendanceSummary(logs: Log[], now = new Date()) {
       cursor = end;
     }
   }
+  const midnightAfter = (t: number) => (Math.floor((t + OFFSET) / DAY) + 1) * DAY - OFFSET;
+  // A session never runs past midnight (IST) of the day it started: the midnight
+  // auto check-out closes it there. A check-out found days later, or a new check-in
+  // while one is still open, means the check-out was missed: count up to that
+  // midnight, never the days in between.
+  const close = (from: number, to: number) => add(from, Math.min(to, midnightAfter(from)));
   for (const log of [...logs].sort((a, b) => +new Date(a.timestamp) - +new Date(b.timestamp))) {
     const at = +new Date(log.timestamp);
     if (!Number.isFinite(at) || at > +now) continue;
-    if (log.status === 'CHECK_IN') { if (!open.has(log.libraryId)) open.set(log.libraryId, at); }
-    else if (log.status === 'CHECK_OUT' && open.has(log.libraryId)) { add(open.get(log.libraryId)!, at); open.delete(log.libraryId); }
+    if (log.status === 'CHECK_IN') {
+      const prev = open.get(log.libraryId);
+      if (prev !== undefined) {
+        if (at < midnightAfter(prev)) continue; // repeat scan on the same day: keep the first
+        close(prev, at);
+      }
+      open.set(log.libraryId, at);
+    } else if (log.status === 'CHECK_OUT' && open.has(log.libraryId)) {
+      close(open.get(log.libraryId)!, at);
+      open.delete(log.libraryId);
+    }
   }
   for (const from of open.values()) {
-    const midnight = (Math.floor((from + OFFSET) / DAY) + 1) * DAY - OFFSET;
-    // A missing checkout is bounded at midnight, never assigned invented hours.
-    if (+now >= midnight) add(from, midnight);
+    if (+now >= midnightAfter(from)) close(from, +now);
     else liveMinutes += (+now - from) / 60_000;
   }
   const values = [...days.values()].filter(ms => ms > 0);
