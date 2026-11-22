@@ -28,7 +28,6 @@ export function Footer() {
               <h3 className="font-bold text-black mb-2">Menu</h3>
               <ul className="space-y-3 flex flex-col">
                 <li><Link href="/changelog" className="inline-flex min-h-11 items-center text-[14px] text-slate-700 hover:text-[#2D64F5] focus-visible:outline-2 focus-visible:outline-[#2D64F5]">Changelog</Link></li>
-                <li><Link href="/status" className="inline-flex min-h-11 items-center text-[14px] text-slate-700 hover:text-[#2D64F5] focus-visible:outline-2 focus-visible:outline-[#2D64F5]">Service status</Link></li>
                 <li><Link href="/about" className="text-[14px] text-muted-foreground hover:text-primary transition-colors">About</Link></li>
                 <li><Link href="/student/profile" className="text-[14px] text-muted-foreground hover:text-primary transition-colors">Profile</Link></li>
                 <li><Link href="/login?intent=partner&amp;returnUrl=%2Fonboarding" className="text-[14px] text-muted-foreground hover:text-primary transition-colors">List Your Library</Link></li>

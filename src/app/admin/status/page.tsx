@@ -1,13 +1,14 @@
+import { getSession } from '@/app/actions/auth-actions';
 import prisma from '@/lib/prisma';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 
-// Rebuilt at most once a minute, so visitors never load the database.
-export const revalidate = 60;
+// Admin only: live health of booking, refunds and door readers, checked on every visit.
+export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
-  title: 'Service status',
-  description: 'Live status of FocusX booking, payments and door readers.',
-  alternates: { canonical: 'https://www.focusx.in/status' },
+  title: 'Service status | Admin Command Center',
+  robots: { index: false, follow: false },
 };
 
 type State = 'operational' | 'degraded' | 'down' | 'unknown';
@@ -71,6 +72,8 @@ async function check(): Promise<Component[]> {
 }
 
 export default async function StatusPage() {
+  const session = await getSession();
+  if (!session || session.role !== 'ADMIN') redirect('/admin/login');
   const components = await check();
   const checkedAt = new Date();
   const worst: State = components.some(c => c.state === 'down') ? 'down'
@@ -87,7 +90,7 @@ export default async function StatusPage() {
         <time dateTime={checkedAt.toISOString()}>
           {checkedAt.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' })} IST
         </time>
-        . This page updates every minute.
+        . Reload the page to check again.
       </p>
 
       <ul className="divide-y divide-slate-200 border-y border-slate-200">
@@ -106,8 +109,8 @@ export default async function StatusPage() {
       </ul>
 
       <p className="text-sm text-slate-700 mt-10">
-        Something not working? Write to <span className="font-medium select-all">focusdesk.in@gmail.com</span> or see the{' '}
-        <Link href="/changelog" className="text-[#2D64F5] underline underline-offset-2">changelog</Link> for recent fixes.
+        Waiting and failed items are listed in{' '}
+        <Link href="/admin/system" className="text-[#2D64F5] underline underline-offset-2">System &amp; Outbox</Link>.
       </p>
     </section>
   );
