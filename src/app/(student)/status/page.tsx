@@ -6,7 +6,7 @@ import Link from 'next/link';
 export const revalidate = 60;
 export const metadata: Metadata = {
   title: 'Service status',
-  description: 'Live status of FocusX booking, payments, notifications and door readers.',
+  description: 'Live status of FocusX booking, payments and door readers.',
   alternates: { canonical: 'https://www.focusx.in/status' },
 };
 
@@ -37,7 +37,7 @@ async function check(): Promise<Component[]> {
     return [
       { name: 'Booking and accounts', detail: 'Our database is not responding.', state: 'down' },
       { name: 'Payments and refunds', detail: 'Unavailable while the database is down.', state: 'down' },
-      { name: 'Notifications', detail: 'Unavailable while the database is down.', state: 'down' },
+      { name: 'Live updates to door readers', detail: 'Unavailable while the database is down.', state: 'down' },
       { name: 'Door readers', detail: 'Unavailable while the database is down.', state: 'unknown' },
     ];
   }
@@ -59,7 +59,7 @@ async function check(): Promise<Component[]> {
   return [
     { name: 'Booking and accounts', detail: dbMs > 2000 ? `Responding slowly (${dbMs} ms).` : 'Search, booking and sign-in are working.', state: dbMs > 2000 ? 'degraded' : 'operational' },
     queue('Payments and refunds', refund, 'refunds'),
-    queue('Notifications', outbox, 'notifications'),
+    queue('Live updates to door readers', outbox, 'updates'),
     readers === 0
       ? { name: 'Door readers', detail: 'No door readers installed.', state: 'unknown' }
       : {
