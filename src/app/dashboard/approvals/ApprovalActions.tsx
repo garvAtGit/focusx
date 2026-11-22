@@ -113,6 +113,7 @@ export default function ApprovalActions({ bookingId, totalAmount }: { bookingId:
                 <input
                   type="number"
                   min="0"
+                  aria-label="Cash received in rupees"
                   value={cashInput}
                   onChange={(e) => setCashInput(e.target.value)}
                   className="w-full p-2 border rounded-md"
@@ -123,6 +124,7 @@ export default function ApprovalActions({ bookingId, totalAmount }: { bookingId:
                 <input
                   type="number"
                   min="0"
+                  aria-label="Online received in rupees"
                   value={onlineInput}
                   onChange={(e) => setOnlineInput(e.target.value)}
                   className="w-full p-2 border rounded-md"

@@ -32,7 +32,7 @@ export function UserNav({ user }: { user: UserRecord }) {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-[280px] p-2 rounded-2xl shadow-xl border border-border/60 bg-white">
         <div className="flex items-center justify-start gap-3 p-3 mb-1">
-          <div className="h-12 w-12 rounded-full overflow-hidden border border-border/50 flex flex-shrink-0 items-center justify-center bg-[#8B5CF6] text-white font-medium text-xl">
+          <div className="h-12 w-12 rounded-full overflow-hidden border border-border/50 flex flex-shrink-0 items-center justify-center bg-[#2D64F5] text-white font-medium text-xl">
             {user?.profilePhotoUrl ? (
               <Image src={user.profilePhotoUrl} alt={user.name || "User"} width={48} height={48} className="object-cover h-full w-full" />
             ) : (
@@ -63,10 +63,10 @@ export function UserNav({ user }: { user: UserRecord }) {
             <Calendar className="mr-3 h-[18px] w-[18px] text-muted-foreground" />
             <span className="font-medium text-[14px]">My Bookings</span>
           </DropdownMenuItem>
-          <a href="/focusx.apk" download className="w-full">
+          <a href="https://play.google.com/store/apps/details?id=in.focusx.www.twa" className="w-full min-h-11 focus-visible:outline-2 focus-visible:outline-[#2D64F5]" aria-label="Get FocusX on Google Play">
             <DropdownMenuItem className="rounded-lg cursor-pointer py-2.5 focus:bg-muted focus:text-black text-black">
               <Download className="mr-3 h-[18px] w-[18px] text-muted-foreground" />
-              <span className="font-medium text-[14px]">Download App</span>
+              <img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play" width={129} height={50} />
             </DropdownMenuItem>
           </a>
           <DropdownMenuItem onClick={() => router.push("/student/profile")} className="rounded-lg cursor-pointer py-2.5 focus:bg-muted focus:text-black text-black">

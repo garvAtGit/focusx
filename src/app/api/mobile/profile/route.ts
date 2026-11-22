@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { adminAuth } from '@/lib/firebase/firebaseAdmin';
 import { syncUserOnSignup } from '@/app/actions/auth-actions';
+import { authFailureResponse } from '@/lib/mobile-request';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,7 +18,7 @@ export async function GET(req: Request) {
     try {
       decodedToken = await adminAuth!.verifyIdToken(token);
     } catch (error) {
-      return NextResponse.json({ error: 'Invalid token' }, { status: 401 });
+      return authFailureResponse(error);
     }
 
     let user = await prisma.user.findUnique({
@@ -52,6 +53,9 @@ export async function GET(req: Request) {
       profilePhotoUrl: user.profilePhotoUrl,
       role: user.role,
       uniqueId: user.uniqueId,
+      username: user.username,
+      usernameConfirmed: user.usernameConfirmed,
+      phone: user.phone ?? decodedToken.phone_number ?? null,
     });
   } catch (error) {
     console.error("Mobile profile fetch error:", error);
@@ -72,7 +76,7 @@ export async function POST(req: Request) {
     try {
       decodedToken = await adminAuth!.verifyIdToken(token);
     } catch (error) {
-      return NextResponse.json({ error: 'Invalid token' }, { status: 401 });
+      return authFailureResponse(error);
     }
 
     const { name } = await req.json();

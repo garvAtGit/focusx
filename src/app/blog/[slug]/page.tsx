@@ -31,8 +31,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const imageUrl = post.mainImage ? urlForImage(post.mainImage)?.width(1200).height(630).url() : `${siteUrl}/og-default.png`;
 
   return {
-    title: `${post.title} — LibraryNear`,
-    description: post.seoDescription || `Read ${post.title} on LibraryNear.`,
+    title: post.title,
+    description: post.seoDescription || `Read ${post.title} on FocusX.`,
     openGraph: {
       title: post.title,
       description: post.seoDescription,
@@ -133,12 +133,12 @@ async function BlogPostContent({ params }: { params: Promise<{ slug: string }> }
     dateModified: post.publishedAt,
     author: [{
       "@type": "Organization",
-      name: "LibraryNear Team",
+      name: "FocusX Team",
       url: siteUrl,
     }],
     publisher: {
       "@type": "Organization",
-      name: "LibraryNear",
+      name: "FocusX",
       logo: {
         "@type": "ImageObject",
         url: `${siteUrl}/logo-icon.webp`,
@@ -164,11 +164,11 @@ async function BlogPostContent({ params }: { params: Promise<{ slug: string }> }
             
             <div className="flex items-center gap-4 mb-8">
               <div className="w-11 h-11 rounded-full overflow-hidden bg-gray-100 shrink-0">
-                <Image src="/logo-icon.webp" alt="LibraryNear" width={44} height={44} className="object-cover w-full h-full" />
+                <Image src="/logo-icon.webp" alt="FocusX" width={44} height={44} className="object-cover w-full h-full" />
               </div>
               <div className="flex flex-col justify-center">
                 <span className="text-[16px] font-medium text-gray-900 font-sans leading-tight">
-                  LibraryNear Team
+                  FocusX Team
                 </span>
                 <div className="flex items-center gap-2 text-[14px] text-gray-500 font-sans mt-0.5">
                   {post.publishedAt && (

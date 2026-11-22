@@ -4,8 +4,7 @@
  */
 
 const assert = require('assert');
-const { PrismaClient } = require('@prisma/client');
-const prisma = new PrismaClient();
+const prisma = require('../src/lib/prisma').default;
 
 // Helper to simulate error sanitizer
 function sanitizeError(err) {

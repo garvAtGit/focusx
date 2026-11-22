@@ -1,3 +1,5 @@
+import { alertOnQueueBacklog } from '@/lib/queue-alerts';
+import { isAuthorizedCron } from '@/lib/cron-auth';
 import { NextResponse } from 'next/server';
 import { claimOutboxBatch, processOutboxItem } from '@/lib/realtime-publisher';
 
@@ -6,10 +8,11 @@ export async function GET(request: Request) {
   const authHeader = request.headers.get('Authorization');
 
   // Verify CRON authorization
-  if (cronSecret && authHeader !== `Bearer ${cronSecret}`) {
+  if (!isAuthorizedCron(request)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
+  await alertOnQueueBacklog('outbox');
   const workerId = `cron-${process.pid}-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
   
   // Claim up to 100 pending/expired items with PostgreSQL FOR UPDATE SKIP LOCKED

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from "react"
+import { toast } from "react-hot-toast"
 import { Plus, Edit2, Trash2, Tag, CalendarClock, CheckSquare, Square, Clock, Filter } from "lucide-react"
 import { deletePlan, editPlan, batchAddPlans } from "@/app/actions/plan-actions"
 import {
@@ -176,7 +177,12 @@ export function PlansClient({ initialPlans }: { initialPlans: Plan[] }) {
 
   async function handleDelete(id: string) {
     if (confirm("Are you sure you want to delete this plan?")) {
-      await deletePlan(id)
+      try {
+        await deletePlan(id)
+        toast.success("Plan removed")
+      } catch {
+        toast.error("Couldn't delete this plan. Please try again.")
+      }
     }
   }
 
@@ -213,8 +219,13 @@ export function PlansClient({ initialPlans }: { initialPlans: Plan[] }) {
       return;
     }
 
-    await batchAddPlans(JSON.stringify(plansToCreate));
-    setIsOpen(false);
+    try {
+      await batchAddPlans(JSON.stringify(plansToCreate));
+      toast.success(`${plansToCreate.length} plan${plansToCreate.length === 1 ? '' : 's'} added`);
+      setIsOpen(false);
+    } catch {
+      toast.error("Couldn't add these plans. Check the prices and try again.");
+    }
   }
 
   async function handleEditSubmit(formData: FormData) {
@@ -224,8 +235,17 @@ export function PlansClient({ initialPlans }: { initialPlans: Plan[] }) {
     if (editHours === "FULL") {
       formData.delete("durationHours"); // Set to null effectively
     }
-    await editPlan(formData);
-    setIsOpen(false);
+    try {
+      const result = await editPlan(formData);
+      if (result && 'error' in result && result.error) {
+        toast.error(result.error);
+        return;
+      }
+      toast.success("Plan updated");
+      setIsOpen(false);
+    } catch {
+      toast.error("Couldn't save this plan. Please try again.");
+    }
   }
 
   const openAdd = () => {

@@ -1,77 +1,30 @@
-import { MetadataRoute } from 'next'
-import prisma from "@/lib/prisma"
+import type { MetadataRoute } from 'next';
+import prisma from '@/lib/prisma';
+import { client } from '@/sanity/lib/client';
+import { FOCUSX_URL, localityPath } from '@/lib/public-seo';
+
+export const dynamic = 'force-dynamic';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = 'https://www.focusx.in';
-
-  const routes = [
-    {
-      url: `${baseUrl}`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly' as const,
-      priority: 1,
-    },
-    {
-      url: `${baseUrl}/libraries`,
-      lastModified: new Date(),
-      changeFrequency: 'daily' as const,
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/about`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly' as const,
-      priority: 0.5,
-    },
-  ];
-
-  let libraries: Array<{ id: string; city: string | null; locality: string | null; updatedAt: Date }> = [];
-  try {
-    libraries = await prisma.library.findMany({
-      where: { kycStatus: 'APPROVED' },
-      select: { id: true, city: true, locality: true, updatedAt: true }
-    });
-  } catch (e) {
-    console.warn("Failed to fetch libraries for sitemap during build:", e);
-  }
-
-  const libraryRoutes = libraries.map((lib) => ({
-    url: `${baseUrl}/library/${lib.id}`,
-    lastModified: lib.updatedAt,
-    changeFrequency: 'weekly' as const,
-    priority: 0.8,
-  }));
-
-  const uniqueCities = [
-    ...new Set(
-      libraries
-        .map((lib) => lib.city?.toLowerCase())
-        .filter((city): city is string => Boolean(city)),
-    ),
-  ];
-  const cityRoutes = uniqueCities.map(city => ({
-    url: `${baseUrl}/${encodeURIComponent(city)}/libraries`,
-    lastModified: new Date(),
-    changeFrequency: 'daily' as const,
-    priority: 0.9,
-  }));
-
-  const uniqueLocalities = new Set<string>();
-  libraries.forEach((lib) => {
-    if (lib.city && lib.locality) {
-      uniqueLocalities.add(`${lib.city.toLowerCase()}|${lib.locality.toLowerCase()}`);
+  // A failed source must fail the request, rather than publish an incomplete
+  // sitemap that silently removes indexed libraries or posts.
+  const [libraries, posts, releases] = await Promise.all([
+    prisma.library.findMany({ where: { kycStatus: 'APPROVED' }, select: { id: true, city: true, locality: true, updatedAt: true } }),
+    client.fetch<Array<{ slug: string; updatedAt: string }>>('*[_type == "post" && defined(slug.current) && !(_id in path("drafts.**")) && (!defined(publishedAt) || publishedAt <= now())]{"slug":slug.current,"updatedAt":_updatedAt}'),
+    client.fetch<Array<{ updatedAt: string }>>('*[_type == "releaseNote" && !(_id in path("drafts.**")) && defined(deploymentUrl) && publishedAt <= now()] | order(_updatedAt desc)[0...1]{"updatedAt":_updatedAt}'),
+  ]);
+  const updated = libraries.reduce((latest, row) => row.updatedAt > latest ? row.updatedAt : latest, new Date('2026-11-21T22:10:08.856Z'));
+  const paths = ['/', '/libraries', '/about', '/contact', '/privacy', '/delete-account', '/blog', '/changelog'];
+  const routes: MetadataRoute.Sitemap = paths.map(path => ({ url: FOCUSX_URL + (path === '/' ? '' : path), lastModified: path === '/changelog' && releases[0] ? releases[0].updatedAt : updated }));
+  const locations = new Map<string, Date>();
+  for (const library of libraries) {
+    routes.push({ url: FOCUSX_URL + '/library/' + encodeURIComponent(library.id), lastModified: library.updatedAt });
+    if (!library.city) continue;
+    for (const path of [localityPath(library.city), ...(library.locality ? [localityPath(library.city, library.locality)] : [])]) {
+      if (!locations.has(path) || locations.get(path)! < library.updatedAt) locations.set(path, library.updatedAt);
     }
-  });
-
-  const localityRoutes = Array.from(uniqueLocalities).map(composite => {
-    const [city, locality] = composite.split('|');
-    return {
-      url: `${baseUrl}/${encodeURIComponent(city)}/libraries/${encodeURIComponent(locality)}`,
-      lastModified: new Date(),
-      changeFrequency: 'daily' as const,
-      priority: 0.8,
-    };
-  });
-
-  return [...routes, ...cityRoutes, ...localityRoutes, ...libraryRoutes];
+  }
+  for (const [path, date] of locations) routes.push({ url: FOCUSX_URL + path, lastModified: date });
+  for (const post of posts) routes.push({ url: FOCUSX_URL + '/blog/' + encodeURIComponent(post.slug), lastModified: post.updatedAt });
+  return routes;
 }

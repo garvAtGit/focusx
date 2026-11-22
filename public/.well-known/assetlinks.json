@@ -3,6 +3,9 @@
   "target": {
     "namespace": "android_app",
     "package_name": "in.focusx.www.twa",
-    "sha256_cert_fingerprints": ["04:65:95:27:42:5E:D6:FB:63:5D:6F:E8:AB:67:60:56:FC:72:66:CA:E0:07:61:60:9B:28:BB:17:11:76:1A:4F"]
+    "sha256_cert_fingerprints": [
+      "04:50:EA:B1:95:2E:5F:89:FD:1C:6F:41:C6:9C:CE:1B:F2:25:CC:65:7A:A2:4E:60:71:27:09:99:6F:B2:F5:33",
+      "04:65:95:27:42:5E:D6:FB:63:5D:6F:E8:AB:67:60:56:FC:72:66:CA:E0:07:61:60:9B:28:BB:17:11:76:1A:4F"
+    ]
   }
 }]

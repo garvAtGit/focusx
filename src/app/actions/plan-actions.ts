@@ -137,7 +137,7 @@ export async function deletePlan(planId: string): Promise<void> {
   revalidatePath("/dashboard/plans");
 }
 
-export async function editPlan(formData: FormData): Promise<void> {
+export async function editPlan(formData: FormData): Promise<{ error?: string } | void> {
   const session = await getSession();
   if (!session) throw new Error("Unauthorized");
 
@@ -154,6 +154,22 @@ export async function editPlan(formData: FormData): Promise<void> {
   const price = parseMoney(formData.get("price"), "Price");
   const discount = parseDiscount(formData.get("discount"));
   const durationHours = parseOptionalInt(formData.get("durationHours"), "Duration hours", 1, 24);
+
+  // Students on this plan were sold a specific type and length. Changing those
+  // under them would break seat rules (reserved vs flexible) and upgrade/refund
+  // credit, which is computed from the plan's validity. Price, name, discount and
+  // daily hours may change; they apply to new purchases and renewals.
+  const current = await prisma.plan.findFirst({ where: { id, libraryId: library.id }, select: { type: true, validityDays: true } });
+  if (!current) throw new Error("Plan not found");
+  if (current.type !== type || current.validityDays !== validityDays) {
+    const activeStudents = await prisma.booking.count({
+      where: { planId: id, status: { in: ['CONFIRMED', 'PENDING_PAYMENT'] }, endTime: { gt: new Date() } },
+    });
+    if (activeStudents > 0) {
+      // Returned, not thrown: production builds hide thrown server-action messages.
+      return { error: `${activeStudents} student${activeStudents === 1 ? ' is' : 's are'} on this plan, so its type and validity can't change. Create a new plan instead and hide this one.` };
+    }
+  }
 
   await prisma.plan.updateMany({
     where: { id, libraryId: library.id },

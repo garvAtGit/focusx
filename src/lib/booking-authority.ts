@@ -1524,6 +1524,22 @@ export async function confirmPendingReceptionBooking(
       )
     }
 
+    // Amounts collected at the desk. The amount still due is computed here from
+    // the booking's quoted price; a figure sent by the browser is ignored (the
+    // dashboard's own total used a different, wrong formula).
+    const paidCash = payments?.amountPaidCashPaise
+    const paidOnline = payments?.amountPaidOnlinePaise
+    for (const value of [paidCash, paidOnline]) {
+      if (value !== undefined && (!Number.isInteger(value) || value < 0)) {
+        throw new BookingAuthorityError("PAYMENT_MISMATCH", "Paid amounts must be whole, non-negative paise")
+      }
+    }
+    const expected = intent.expectedAmountPaise ?? null
+    const anyPaid = paidCash !== undefined || paidOnline !== undefined
+    const amountDuePaise = expected !== null && anyPaid
+      ? Math.max(0, expected - (paidCash ?? 0) - (paidOnline ?? 0))
+      : payments?.amountDuePaise
+
     const updated = await tx.booking.update({
       where: { id: booking.id },
       data: {
@@ -1531,9 +1547,9 @@ export async function confirmPendingReceptionBooking(
         startTime: window.startsAt,
         endTime: window.endsAt,
         paymentRef: manualPaymentReference(`RECEPTION_MIXED`),
-        amountPaidCashPaise: payments?.amountPaidCashPaise,
-        amountPaidOnlinePaise: payments?.amountPaidOnlinePaise,
-        amountDuePaise: payments?.amountDuePaise,
+        amountPaidCashPaise: paidCash,
+        amountPaidOnlinePaise: paidOnline,
+        amountDuePaise,
       },
     })
     await tx.bookingIntent.update({
@@ -2086,6 +2102,16 @@ export async function pauseConfirmedBooking(bookingId: string): Promise<Booking>
       )
     }
     if (booking.isPaused) throw new Error("Booking is already paused")
+    // Only a running plan can be paused: an ended plan could otherwise be
+    // paused and later resumed to add days to it, and a future plan has
+    // nothing to pause yet.
+    const pauseAt = new Date()
+    if (booking.endTime <= pauseAt) {
+      throw new BookingAuthorityError("INVALID_BOOKING_STATE", "This plan has already ended")
+    }
+    if (booking.startTime > pauseAt) {
+      throw new BookingAuthorityError("INVALID_BOOKING_STATE", "This plan has not started yet")
+    }
 
     const updated = await tx.booking.update({
       where: { id: booking.id },
@@ -2102,7 +2128,7 @@ export async function pauseConfirmedBooking(bookingId: string): Promise<Booking>
 
 export async function resumePausedBooking(
   bookingId: string,
-): Promise<{ booking: Booking; extendedDays: number }> {
+): Promise<{ booking: Booking; extendedDays: number; extensionBlocked?: boolean }> {
   return serializable(async (tx) => {
     const booking = await tx.booking.findUnique({ where: { id: bookingId } })
     if (!booking) {
@@ -2118,25 +2144,36 @@ export async function resumePausedBooking(
       365,
       Math.floor(pausedMilliseconds / (24 * 60 * 60 * 1000)),
     )
-    const extendedDays = pausedDays >= 7 ? pausedDays : 0
-    const newEndTime = new Date(
+    let extendedDays = pausedDays >= 7 ? pausedDays : 0
+    let extensionBlocked = false
+    let newEndTime = new Date(
       booking.endTime.getTime() + extendedDays * 24 * 60 * 60 * 1000,
     )
 
     if (extendedDays > 0) {
       const resources = resourcesFor(booking)
       await lockResources(tx, resources)
-      await assertNoLeaseConflict(tx, resources, booking.endTime, newEndTime)
-      await assertNoBookingConflict(
-        tx,
-        {
-          seatId: booking.seatId,
-          standaloneLockerId: booking.standaloneLockerId,
-          startsAt: booking.endTime,
-          endsAt: newEndTime,
-        },
-        booking.id,
-      )
+      try {
+        await assertNoLeaseConflict(tx, resources, booking.endTime, newEndTime)
+        await assertNoBookingConflict(
+          tx,
+          {
+            seatId: booking.seatId,
+            standaloneLockerId: booking.standaloneLockerId,
+            startsAt: booking.endTime,
+            endsAt: newEndTime,
+          },
+          booking.id,
+        )
+      } catch (conflict) {
+        // The seat or locker is taken right after this plan (often by the
+        // student's own renewal). Never leave the plan stuck paused, which
+        // blocks entry: resume without the extension and report it.
+        if (!(conflict instanceof BookingAuthorityError)) throw conflict
+        extendedDays = 0
+        extensionBlocked = true
+        newEndTime = booking.endTime
+      }
     }
 
     const updated = await tx.booking.update({
@@ -2149,7 +2186,7 @@ export async function resumePausedBooking(
       },
     })
     await tx.bookingPauseEvent.create({ data: { bookingId: booking.id, action: "RESUME", timestamp: now, creditedDays: extendedDays, endTime: newEndTime } })
-    return { booking: updated, extendedDays }
+    return { booking: updated, extendedDays, extensionBlocked }
   })
 }
 

@@ -199,9 +199,10 @@ export async function getSession(): Promise<SessionData | null> {
   }
 }
 
-export async function getPostLoginRedirect(): Promise<string> {
+export async function getPostLoginRedirect(intent?: 'partner'): Promise<string> {
   const session = await getSession();
   if (!session) return '/';
+  if (intent === 'partner') return '/onboarding';
   if (session.role === 'ADMIN') {
     return '/admin';
   }

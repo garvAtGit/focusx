@@ -43,6 +43,7 @@ const mockFacts: BookingFacts = {
       libraryId: 'lib1',
       name: 'A1',
       type: 'NORMAL',
+      hasLocker: true, // the seat has an attached locker (field added after these tests were written)
       lockerPriceDailyPaise: 15000, // 150
       premiumPriceDailyPaise: null,
       syncPremiumOffers: false
@@ -137,8 +138,8 @@ describe('Booking Policy Engine', () => {
     
     assert.strictEqual(result.status, 'READY');
     if (result.status === 'READY') {
-      // 1000 + 150 = 1150 (115000 paise)
-      assert.strictEqual(result.amountPaise, 115000);
+      // Seat lockers are priced per day: 1000 + 150 x 30 days = 5500 (550000 paise)
+      assert.strictEqual(result.amountPaise, 550000);
     }
   });
 

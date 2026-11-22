@@ -1,3 +1,4 @@
+import { isAuthorizedCron } from '@/lib/cron-auth';
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { fireRules } from '@/lib/rule-engine';
@@ -15,10 +16,7 @@ export async function GET(request: Request) {
   try {
     // 1. Authenticate cron requests (Vercel sets Authorization: Bearer <CRON_SECRET>)
     const authHeader = request.headers.get('authorization');
-    if (
-      process.env.NODE_ENV === 'production' &&
-      authHeader !== `Bearer ${process.env.CRON_SECRET}`
-    ) {
+    if (!isAuthorizedCron(request)) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 

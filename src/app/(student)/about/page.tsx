@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "About Us | FocusX",
+  title: "About Us",
   description: "Learn more about FocusX, India's premium platform to find, compare, and book study libraries and quiet spaces for uninterrupted focus.",
 };
 

@@ -19,7 +19,7 @@ export async function POST(request: Request) {
     // Find the relay mapped to this NFC sticker
     const relay = await prisma.relay.findUnique({
       where: { nfcTagId },
-      include: { library: true }
+      include: { library: { select: { name: true } } }
     });
 
     if (!relay) {

@@ -1,0 +1,41 @@
+{
+  "generatedAt": "2026-11-21T22:48:55.926Z",
+  "checks": {
+    "typecheck.txt": {
+      "completedAt": "2026-11-21T22:43:41.405Z"
+    },
+    "focused-tests.txt": {
+      "completedAt": "2026-11-21T22:48:29.894Z",
+      "tests": 56,
+      "pass": 56,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "full-tests.txt": {
+      "completedAt": "2026-11-21T22:28:39.541Z",
+      "tests": 276,
+      "pass": 261,
+      "fail": 14,
+      "cancelled": 1,
+      "skipped": 0
+    },
+    "lint.txt": {
+      "completedAt": "2026-11-21T22:43:09.660Z"
+    },
+    "build.txt": {
+      "completedAt": "2026-11-21T22:44:09.485Z"
+    },
+    "playwright-install.txt": {
+      "completedAt": "2026-11-21T22:14:13.340Z"
+    },
+    "legacy-adapter-test.txt": {
+      "completedAt": "2026-11-21T22:35:42.578Z",
+      "tests": 1,
+      "pass": 0,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0
+    }
+  }
+}

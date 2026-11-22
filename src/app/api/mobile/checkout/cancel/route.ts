@@ -7,7 +7,7 @@ import { reconcileMobilePayment } from '@/lib/mobile-payment-recovery';
 
 export async function POST(req: NextRequest) {
   try {
-    const auth = await authenticateMobileRequest(req);
+    const auth = await authenticateMobileRequest(req, { checkRevoked: true });
     if (!auth) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }

@@ -1,6 +1,45 @@
+import { isKnownApiRoute } from '@/lib/api-route-patterns';
+import { publicSlug } from '@/lib/public-seo';
 import { NextResponse, type NextRequest } from 'next/server'
 import { rateLimiters } from '@/lib/rate-limit';
 import { checkHardwareRateLimit } from '@/lib/rate-limiter-hardware';
+
+/**
+ * Firebase UID from a mobile Bearer token, WITHOUT verifying the signature.
+ * Used only to pick a rate-limit bucket; the route still verifies the token.
+ * A forged token can only move a caller into another bucket, and the per-IP
+ * flood guard still applies.
+ */
+function unverifiedFirebaseUid(request: NextRequest): string | null {
+  const header = request.headers.get('authorization');
+  if (!header?.startsWith('Bearer ')) return null;
+  const parts = header.slice(7).trim().split('.');
+  if (parts.length !== 3) return null;
+  try {
+    const json = atob(parts[1].replace(/-/g, '+').replace(/_/g, '/'));
+    const payload = JSON.parse(json) as { user_id?: unknown; sub?: unknown };
+    const uid = typeof payload.user_id === 'string' ? payload.user_id : typeof payload.sub === 'string' ? payload.sub : null;
+    return uid && uid.length <= 128 ? uid : null;
+  } catch {
+    return null;
+  }
+}
+
+function tooManyRequests(limit: number, remaining: number, reset: number) {
+  const retryAfter = Math.max(1, Math.ceil((reset - Date.now()) / 1000));
+  return NextResponse.json(
+    { error: 'Too many requests', retryAfter },
+    {
+      status: 429,
+      headers: {
+        'Retry-After': String(retryAfter),
+        'X-RateLimit-Limit': String(limit),
+        'X-RateLimit-Remaining': String(remaining),
+        'X-RateLimit-Reset': String(reset),
+      },
+    },
+  );
+}
 
 function getClientIp(request: NextRequest): string {
   // On Vercel, `x-real-ip` is set by the platform edge and any client-supplied
@@ -57,6 +96,29 @@ function getAllowedOrigins(request: NextRequest): Set<string> {
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  if (pathname.startsWith('/api/cron/')) {
+    const secret = process.env.CRON_SECRET;
+    if (!secret?.trim() || request.headers.get('authorization') !== 'Bearer ' + secret) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+  }
+  // A removed endpoint must return 404 before CSRF/rate-limit handling can
+  // turn it into a misleading 403/429. This manifest is rebuilt before deploy.
+  if (process.env.NODE_ENV === 'production' && pathname.startsWith('/api/') && !isKnownApiRoute(pathname)) {
+    return NextResponse.json({ error: 'Not found' }, { status: 404 });
+  }
+  const locationRoute = pathname.match(/^\/([^/]+)\/libraries(?:\/([^/]+))?\/?$/);
+  if (locationRoute) {
+    try {
+      const city = publicSlug(decodeURIComponent(locationRoute[1]));
+      const locality = locationRoute[2] ? publicSlug(decodeURIComponent(locationRoute[2])) : null;
+      const canonical = '/' + city + '/libraries' + (locality ? '/' + locality : '');
+      if (decodeURIComponent(pathname) !== canonical) {
+        const url = request.nextUrl.clone(); url.pathname = canonical;
+        return NextResponse.redirect(url, 301);
+      }
+    } catch { return new NextResponse('Invalid location URL', { status: 400 }); }
+  }
 
   // Sentry tunnel and session restore route exemptions (never block or rate-limit session restore)
   if (pathname === '/monitoring' || pathname.startsWith('/monitoring/') || pathname === '/auth/restore') {
@@ -101,7 +163,27 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  if ((isApi || isServerAction) && !isMachineOrHardware && !isVitals) {
+  // --- Mobile app API: per-user budget, per-IP flood guard ---
+  const isMobileApi = pathname.startsWith('/api/mobile/');
+  if (isMobileApi) {
+    try {
+      const ip = getClientIp(request);
+      const uid = unverifiedFirebaseUid(request);
+      const isPaymentWrite = request.method === 'POST' && pathname.startsWith('/api/mobile/checkout/') && !pathname.endsWith('/preview');
+      const userLimiter = isPaymentWrite ? rateLimiters.mobilePayment : rateLimiters.mobileUser;
+      // Both checks run concurrently so the limiter adds one Redis round trip, not two.
+      const [flood, user] = await Promise.all([
+        rateLimiters.mobileIp.limit(ip),
+        uid ? userLimiter.limit(`uid:${uid}`) : Promise.resolve(null),
+      ]);
+      if (!flood.success) return tooManyRequests(flood.limit, flood.remaining, flood.reset);
+      if (user && !user.success) return tooManyRequests(user.limit, user.remaining, user.reset);
+    } catch (e) {
+      console.error('Mobile rate limit error (Failing Open):', e);
+    }
+  }
+
+  if ((isApi || isServerAction) && !isMachineOrHardware && !isVitals && !isMobileApi) {
     const isSensitive =
       pathname.startsWith('/api/auth') ||
       pathname.startsWith('/api/razorpay') ||

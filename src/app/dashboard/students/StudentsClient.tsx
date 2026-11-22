@@ -965,6 +965,8 @@ export function StudentsClient({
                 const chosenSeat = addFormSeatId ? seats.find(s => s.id === addFormSeatId) : null;
                 const seatHasMandatoryLocker = targetPlan.type !== 'FLEXIBLE' && chosenSeat?.hasLocker === true && addFormHasLocker;
                 
+                // Seat locker and standalone locker are mutually exclusive (the booking
+                // engine blocks both); premium surcharge only on reserved plans.
                 if (seatHasMandatoryLocker) {
                   finalLockerCost = (chosenSeat.lockerPriceDaily || 0) * targetPlan.validityDays;
                 } else if (addFormStandaloneLockerId) {
@@ -972,7 +974,7 @@ export function StudentsClient({
                   if (sl) finalLockerCost = (sl.price / 30) * targetPlan.validityDays;
                 }
                 
-                if (chosenSeat?.type === 'PREMIUM' && chosenSeat.premiumPriceDaily) {
+                if (targetPlan.type === 'FIXED' && chosenSeat?.type === 'PREMIUM' && chosenSeat.premiumPriceDaily) {
                   premiumSurcharge = chosenSeat.premiumPriceDaily * targetPlan.validityDays;
                   if (chosenSeat.syncPremiumOffers !== false && targetPlan.discount) {
                     premiumSurcharge -= (premiumSurcharge * targetPlan.discount / 100);

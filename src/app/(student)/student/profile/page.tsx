@@ -18,13 +18,13 @@ export default async function StudentProfilePage() {
         checkins: {
           where: { timestamp: { gte: sevenDaysAgo } },
           orderBy: { timestamp: 'desc' },
-          include: { library: true }
+          include: { library: { select: { name: true } } }
         }
       }
     }),
     prisma.entryLog.findMany({
       where: { userId: session.userId, timestamp: { gte: sevenDaysAgo }, status: { in: ["SUCCESS", "IN", "OUT"] } },
-      include: { library: true },
+      include: { library: { select: { name: true } } },
       orderBy: { timestamp: 'desc' },
     }),
     prisma.booking.findFirst({

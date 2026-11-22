@@ -4,7 +4,7 @@ import { Mail, MessageSquareText } from "lucide-react"
 import { GlobalFeedbackModal } from "@/components/global-feedback-modal"
 
 export const metadata: Metadata = {
-  title: "Contact | FocusX",
+  title: "Contact",
   description: "Contact FocusX for booking, account, or library support.",
 }
 
@@ -41,7 +41,7 @@ export default function ContactPage() {
 
       <p className="mt-8 text-sm text-muted-foreground">
         Want to list a study library?{" "}
-        <Link href="/onboarding" className="font-semibold text-primary hover:underline">
+        <Link href="/login?intent=partner&amp;returnUrl=%2Fonboarding" className="font-semibold text-primary hover:underline">
           Start partner onboarding
         </Link>
         .

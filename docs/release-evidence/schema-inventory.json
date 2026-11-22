@@ -1,0 +1,687 @@
+{
+  "timestampColumns": 103,
+  "timestamps": [
+    {
+      "model": "User",
+      "line": 18,
+      "field": "createdAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "User",
+      "line": 19,
+      "field": "updatedAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "User",
+      "line": 22,
+      "field": "dob",
+      "nativeType": "default"
+    },
+    {
+      "model": "User",
+      "line": 33,
+      "field": "kycAadhaarDob",
+      "nativeType": "default"
+    },
+    {
+      "model": "User",
+      "line": 50,
+      "field": "lastActiveDate",
+      "nativeType": "default"
+    },
+    {
+      "model": "User",
+      "line": 58,
+      "field": "kycVerifiedAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "Library",
+      "line": 106,
+      "field": "createdAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "Library",
+      "line": 107,
+      "field": "updatedAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "Seat",
+      "line": 156,
+      "field": "createdAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "Seat",
+      "line": 157,
+      "field": "updatedAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "Plan",
+      "line": 178,
+      "field": "createdAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "Plan",
+      "line": 179,
+      "field": "updatedAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "StandaloneLocker",
+      "line": 193,
+      "field": "createdAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "StandaloneLocker",
+      "line": 194,
+      "field": "updatedAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "Booking",
+      "line": 208,
+      "field": "startTime",
+      "nativeType": "default"
+    },
+    {
+      "model": "Booking",
+      "line": 209,
+      "field": "endTime",
+      "nativeType": "default"
+    },
+    {
+      "model": "Booking",
+      "line": 212,
+      "field": "createdAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "Booking",
+      "line": 213,
+      "field": "updatedAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "Booking",
+      "line": 217,
+      "field": "pausedAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "Booking",
+      "line": 218,
+      "field": "resumedAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "BookingPauseEvent",
+      "line": 250,
+      "field": "timestamp",
+      "nativeType": "default"
+    },
+    {
+      "model": "BookingPauseEvent",
+      "line": 252,
+      "field": "endTime",
+      "nativeType": "default"
+    },
+    {
+      "model": "BookingIntent",
+      "line": 274,
+      "field": "startsAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "BookingIntent",
+      "line": 275,
+      "field": "endsAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "BookingIntent",
+      "line": 276,
+      "field": "holdExpiresAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "BookingIntent",
+      "line": 280,
+      "field": "providerPaidAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "BookingIntent",
+      "line": 283,
+      "field": "createdAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "BookingIntent",
+      "line": 284,
+      "field": "updatedAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "ResourceLease",
+      "line": 305,
+      "field": "expiresAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "ResourceLease",
+      "line": 306,
+      "field": "createdAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "ResourceLease",
+      "line": 307,
+      "field": "updatedAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "RefundTask",
+      "line": 323,
+      "field": "nextAttemptAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "RefundTask",
+      "line": 324,
+      "field": "lockedAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "RefundTask",
+      "line": 327,
+      "field": "completedAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "RefundTask",
+      "line": 330,
+      "field": "createdAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "RefundTask",
+      "line": 331,
+      "field": "updatedAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "ProcessedWebhookEvent",
+      "line": 342,
+      "field": "processedAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "Query",
+      "line": 352,
+      "field": "createdAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "Relay",
+      "line": 368,
+      "field": "lastSync",
+      "nativeType": "default"
+    },
+    {
+      "model": "Relay",
+      "line": 369,
+      "field": "lastSeenAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "Relay",
+      "line": 379,
+      "field": "lastScreenUpdatedAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "Relay",
+      "line": 382,
+      "field": "lastDiagAckAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "Relay",
+      "line": 384,
+      "field": "liveDebugUntil",
+      "nativeType": "default"
+    },
+    {
+      "model": "Relay",
+      "line": 387,
+      "field": "createdAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "Relay",
+      "line": 388,
+      "field": "updatedAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "DeviceDiagnosticLog",
+      "line": 402,
+      "field": "timestamp",
+      "nativeType": "default"
+    },
+    {
+      "model": "DeviceDiagnosticLog",
+      "line": 407,
+      "field": "serverReceivedAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "DeviceScreenHistory",
+      "line": 422,
+      "field": "timestamp",
+      "nativeType": "default"
+    },
+    {
+      "model": "CheckinLog",
+      "line": 436,
+      "field": "timestamp",
+      "nativeType": "default"
+    },
+    {
+      "model": "CheckinLog",
+      "line": 438,
+      "field": "createdAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "PlatformFeedback",
+      "line": 455,
+      "field": "createdAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "Expense",
+      "line": 467,
+      "field": "date",
+      "nativeType": "default"
+    },
+    {
+      "model": "Expense",
+      "line": 468,
+      "field": "createdAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "Expense",
+      "line": 469,
+      "field": "updatedAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "Inquiry",
+      "line": 482,
+      "field": "createdAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "Inquiry",
+      "line": 483,
+      "field": "updatedAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "EntryLog",
+      "line": 495,
+      "field": "timestamp",
+      "nativeType": "default"
+    },
+    {
+      "model": "EntryLog",
+      "line": 497,
+      "field": "createdAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "Notification",
+      "line": 518,
+      "field": "readAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "Notification",
+      "line": 519,
+      "field": "createdAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "NotificationBroadcast",
+      "line": 551,
+      "field": "scheduledFor",
+      "nativeType": "default"
+    },
+    {
+      "model": "NotificationBroadcast",
+      "line": 554,
+      "field": "claimedAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "NotificationBroadcast",
+      "line": 557,
+      "field": "createdAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "NotificationBroadcast",
+      "line": 558,
+      "field": "updatedAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "CanvasState",
+      "line": 577,
+      "field": "createdAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "CanvasState",
+      "line": 578,
+      "field": "updatedAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "LibraryRule",
+      "line": 599,
+      "field": "createdAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "LibraryRule",
+      "line": 600,
+      "field": "updatedAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "RuleExecution",
+      "line": 617,
+      "field": "executedAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "RealtimeOutbox",
+      "line": 766,
+      "field": "createdAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "RealtimeOutbox",
+      "line": 767,
+      "field": "updatedAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "RealtimeOutbox",
+      "line": 774,
+      "field": "nextAttemptAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "RealtimeOutbox",
+      "line": 775,
+      "field": "lockedAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "HardwareClaim",
+      "line": 792,
+      "field": "createdAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "HardwareClaim",
+      "line": 793,
+      "field": "updatedAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "WinterArcEnrollment",
+      "line": 803,
+      "field": "createdAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "OtaRollout",
+      "line": 818,
+      "field": "createdAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "OtaRollout",
+      "line": 819,
+      "field": "updatedAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "OtaDeviceRollout",
+      "line": 838,
+      "field": "dispatchedAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "OtaDeviceRollout",
+      "line": 839,
+      "field": "completedAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "OtaDeviceRollout",
+      "line": 840,
+      "field": "createdAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "OtaDeviceRollout",
+      "line": 841,
+      "field": "updatedAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "PushSubscription",
+      "line": 861,
+      "field": "lastSuccessAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "PushSubscription",
+      "line": 862,
+      "field": "lastFailureAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "PushSubscription",
+      "line": 863,
+      "field": "createdAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "PushSubscription",
+      "line": 864,
+      "field": "updatedAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "PushDeliveryQueue",
+      "line": 885,
+      "field": "nextAttemptAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "PushDeliveryQueue",
+      "line": 887,
+      "field": "claimedAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "PushDeliveryQueue",
+      "line": 890,
+      "field": "createdAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "PushDeliveryQueue",
+      "line": 891,
+      "field": "updatedAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "LibraryStaff",
+      "line": 924,
+      "field": "createdAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "LibraryStaff",
+      "line": 925,
+      "field": "updatedAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "StaffAuditLog",
+      "line": 951,
+      "field": "createdAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "UsernameChangeLog",
+      "line": 967,
+      "field": "changedAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "StudentInfoRequest",
+      "line": 984,
+      "field": "createdAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "StudentInfoRequest",
+      "line": 985,
+      "field": "respondedAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "StudentInfoRequest",
+      "line": 986,
+      "field": "expiresAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "LibraryActivityLog",
+      "line": 1003,
+      "field": "createdAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "SupportTicket",
+      "line": 1024,
+      "field": "resolvedAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "SupportTicket",
+      "line": 1025,
+      "field": "closedAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "SupportTicket",
+      "line": 1026,
+      "field": "createdAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "SupportTicket",
+      "line": 1027,
+      "field": "updatedAt",
+      "nativeType": "default"
+    },
+    {
+      "model": "TicketMessage",
+      "line": 1047,
+      "field": "createdAt",
+      "nativeType": "default"
+    }
+  ],
+  "floatFields": [
+    {
+      "model": "Library",
+      "line": 113,
+      "field": "metroDistance"
+    },
+    {
+      "model": "Seat",
+      "line": 160,
+      "field": "lockerPriceDaily"
+    },
+    {
+      "model": "Seat",
+      "line": 161,
+      "field": "premiumPriceDaily"
+    },
+    {
+      "model": "Plan",
+      "line": 176,
+      "field": "price"
+    },
+    {
+      "model": "Plan",
+      "line": 177,
+      "field": "discount"
+    },
+    {
+      "model": "StandaloneLocker",
+      "line": 192,
+      "field": "price"
+    },
+    {
+      "model": "Expense",
+      "line": 466,
+      "field": "amount"
+    },
+    {
+      "model": "LibraryRule",
+      "line": 596,
+      "field": "conditionValue"
+    }
+  ],
+  "migrationFolders": [
+    "20250614000000_init",
+    "20250614000001_add_indexes",
+    "20260714110000_reconcile_schema",
+    "20260714121500_booking_authority",
+    "20260902000000_add_library_rules",
+    "20260917000000_add_ble_attendance",
+    "20261008000000_add_auth_triggers",
+    "20261012180000_phase3_reliability_outbox_telemetry",
+    "20261013000000_add_outbox_lease_token",
+    "20261021150000_add_resumed_at",
+    "20261021203000_notification_foundation",
+    "20261021204500_notification_broadcast",
+    "20261021213000_realtime_notifications",
+    "20261021230000_scheduled_broadcasts",
+    "20261021234500_push_notifications",
+    "20261022160000_dynamic_staff_permissions",
+    "20261027200000_add_ota_rollouts",
+    "20261028190000_add_library_wifi",
+    "202611030001_student_booking_history",
+    "20261113170000_username_kyc_librarian_visibility"
+  ]
+}

@@ -71,7 +71,7 @@ export default async function LibrarianDashboardPage() {
     prisma.query.count({ where: { libraryId: library.id, createdAt: { gte: sevenDaysAgo } } }),
     prisma.booking.findMany({
       where: { libraryId: library.id },
-      include: { student: true, plan: true, seat: true },
+      include: { student: true, plan: true, seat: true, standaloneLocker: true, bookingIntent: { select: { expectedAmountPaise: true } } },
       orderBy: { createdAt: 'desc' },
       take: 10
     }),

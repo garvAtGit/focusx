@@ -3,6 +3,7 @@
 import prisma from "@/lib/prisma"
 import { revalidatePath } from "next/cache"
 import { getSession } from "./auth-actions"
+import { hasPermission } from "@/lib/permissions"
 import {
   BookingAuthorityError,
   changeBookingSeat,
@@ -27,6 +28,7 @@ async function authorizeBookingMutation(
   if (
     options.staffOnly
     && session.role !== "LIBRARIAN"
+    && session.role !== "RECEPTIONIST"
     && session.role !== "ADMIN"
   ) {
     throw new Error("Unauthorized")
@@ -42,10 +44,10 @@ async function authorizeBookingMutation(
   })
   if (!booking) throw new Error("Booking not found")
 
-  const ownsBooking = booking.studentId === session.userId
-  const ownsLibrary = booking.library.librarianId === session.userId
-  const isAdmin = session.role === "ADMIN"
-  if (!ownsBooking && !ownsLibrary && !isAdmin) {
+  const ownsBooking = !options.staffOnly && booking.studentId === session.userId
+  // Owner, admin, or active staff with booking-edit rights for this library.
+  const isStaffAllowed = await hasPermission(session, booking.library.id, "bookings.edit")
+  if (!ownsBooking && !isStaffAllowed) {
     throw new Error("Unauthorized to modify this booking")
   }
   return { ...booking, session }
@@ -210,6 +212,12 @@ export async function executeBookingWorkflowAction(draft: BookingDraft, _idempot
 
   if (!draft.studentId || !draft.libraryId) {
     return { error: 'Missing required context (studentId or libraryId) for workflow execution.' }
+  }
+
+  // This creates a CONFIRMED booking without an online payment (the desk
+  // records cash/UPI). Only staff of this library with booking rights may do it.
+  if (!(await hasPermission(session, draft.libraryId, 'bookings.create'))) {
+    return { error: 'You do not have permission to create bookings for this library.' }
   }
 
   // Exact student resolution mapping via manual confirmed booking

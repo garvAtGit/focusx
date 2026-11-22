@@ -1,10 +1,4 @@
-import { execFileSync } from "node:child_process"
 import { Pool } from "pg"
-
-const BASELINE_MIGRATIONS = [
-  "20250614000000_init",
-  "20250614000001_add_indexes",
-]
 
 const CORE_TABLES = [
   "Booking",
@@ -63,17 +57,7 @@ try {
     }
 
     if (successfulMigrations === 0) {
-      console.log(
-        "Legacy db-push schema detected; recording the original migrations as an applied baseline.",
-      )
-      const npx = process.platform === "win32" ? "npx.cmd" : "npx"
-      for (const migration of BASELINE_MIGRATIONS) {
-        execFileSync(
-          npx,
-          ["prisma", "migrate", "resolve", "--applied", migration],
-          { stdio: "inherit", env: process.env },
-        )
-      }
+      throw new Error("Legacy schema requires a verified backup, restored rehearsal and schema diff before an explicit baseline. No migrations were marked applied.")
     } else {
       console.log("Existing Prisma migration history detected; no baseline needed.")
     }

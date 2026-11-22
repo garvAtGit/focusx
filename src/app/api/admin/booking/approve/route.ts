@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getSession } from "@/app/actions/auth-actions";
+import { hasPermission } from "@/lib/permissions";
 import {
   BookingAuthorityError,
   confirmPendingReceptionBooking,
@@ -10,7 +11,7 @@ import { invalidateLibraryRuntimeCache } from "@/lib/library-cache";
 export async function POST(req: Request) {
   try {
     const session = await getSession();
-    if (!session || (session.role !== 'LIBRARIAN' && session.role !== 'ADMIN')) {
+    if (!session || !['LIBRARIAN', 'RECEPTIONIST', 'ADMIN'].includes(session.role)) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
@@ -29,7 +30,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Booking not found' }, { status: 404 });
     }
 
-    if (session.role === 'LIBRARIAN' && booking.library.librarianId !== session.userId) {
+    // Owner, admin, or staff granted 'bookings.approve' for this library.
+    if (!(await hasPermission(session, booking.libraryId, 'bookings.approve'))) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 

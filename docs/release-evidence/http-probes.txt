@@ -1,0 +1,26 @@
+Non-mutating production route probes. No cookies or credentials sent.
+
+2026-11-21T22:37:55.404Z HEAD https://www.focusx.in/
+HTTP 000
+curl: (6) Could not resolve host: www.focusx.in
+Exit: 6
+
+2026-11-21T22:37:55.442Z POST https://www.focusx.in/api/student/simulate-checkin
+HTTP 000
+curl: (6) Could not resolve host: www.focusx.in
+Exit: 6
+
+2026-11-21T22:37:55.477Z GET https://www.focusx.in/prototype/dashboard
+HTTP 000
+curl: (6) Could not resolve host: www.focusx.in
+Exit: 6
+
+2026-11-21T22:37:55.514Z GET https://www.focusx.in/sentry-test-client
+HTTP 000
+curl: (6) Could not resolve host: www.focusx.in
+Exit: 6
+
+2026-11-21T22:37:55.554Z GET https://www.focusx.in/studio
+HTTP 000
+curl: (6) Could not resolve host: www.focusx.in
+Exit: 6

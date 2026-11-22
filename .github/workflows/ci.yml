@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   quality-and-governance:
-    name: 🛡️ Code Governance & Anti-Loop Verification
+    name: FocusX quality checks
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -67,25 +67,67 @@ jobs:
           cache: 'npm'
 
       - name: Install Dependencies
-        run: npm ci --include=dev || npm install --prefer-offline
+        run: npm ci --include=dev
 
       - name: Generate Prisma Client
         run: npx prisma generate
 
-      - name: Push Schema to Ephemeral Local Test DB
-        run: npx prisma db push --accept-data-loss
+      - name: Deploy Migrations to Ephemeral Local Test DB
+        run: npx prisma migrate deploy
 
-      - name: Execute Professional E2E & Query Governance Suite
+      - name: Check Source Types
+        run: npm run typecheck
+
+      - name: Execute Entire Test Inventory
         run: npm run test:ci
 
   build-verification:
-    name: 🚀 Production Build Verification
+    name: FocusX build and browser checks
     needs: quality-and-governance
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: testpassword
+          POSTGRES_DB: focusx_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
     env:
       CI: true
+      TEST_DATABASE_URL: "postgresql://postgres:testpassword@localhost:5432/focusx_test"
+      E2E_STUDENT_UID: ${{ vars.E2E_STUDENT_UID }}
+      E2E_STAFF_UID: ${{ vars.E2E_STAFF_UID }}
+      E2E_STUDENT_STATE_JSON: ${{ secrets.E2E_STUDENT_STATE_JSON }}
+      E2E_STAFF_STATE_JSON: ${{ secrets.E2E_STAFF_STATE_JSON }}
+      NEXT_PUBLIC_FIREBASE_API_KEY: ${{ vars.E2E_FIREBASE_API_KEY }}
+      NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ vars.E2E_FIREBASE_AUTH_DOMAIN }}
+      NEXT_PUBLIC_FIREBASE_PROJECT_ID: ${{ vars.E2E_FIREBASE_PROJECT_ID }}
+      NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: ${{ vars.E2E_FIREBASE_STORAGE_BUCKET }}
+      NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.E2E_FIREBASE_MESSAGING_SENDER_ID }}
+      NEXT_PUBLIC_FIREBASE_APP_ID: ${{ vars.E2E_FIREBASE_APP_ID }}
+      FIREBASE_PROJECT_ID: ${{ vars.E2E_FIREBASE_PROJECT_ID }}
+      FIREBASE_CLIENT_EMAIL: ${{ secrets.E2E_FIREBASE_CLIENT_EMAIL }}
+      FIREBASE_PRIVATE_KEY: ${{ secrets.E2E_FIREBASE_PRIVATE_KEY }}
       # Isolated dummy connection string for build-time static generation
       DATABASE_URL: "postgresql://postgres:testpassword@localhost:5432/focusx_test"
       DIRECT_URL: "postgresql://postgres:testpassword@localhost:5432/focusx_test"
@@ -114,10 +156,47 @@ jobs:
             ${{ runner.os }}-nextjs-${{ hashFiles('**/package-lock.json') }}-
 
       - name: Install Dependencies
-        run: npm ci --include=dev || npm install --prefer-offline
+        run: npm ci --include=dev
 
       - name: Generate Prisma Client
         run: npx prisma generate
 
+      - name: Deploy migrations to isolated browser test database
+        run: npx prisma migrate deploy
+
+      - name: Verify browser test dependency is installed
+        run: node -e "require.resolve('@playwright/test/package.json')"
+
+      - name: Install Chromium for browser checks
+        run: node node_modules/@playwright/test/cli.js install --with-deps chromium
+
       - name: Build Next.js Application (Webpack Engine)
-        run: npx next build --webpack
+        run: npm run build
+
+      - name: Run required browser release journeys
+        run: node scripts/run-browser-tests.mjs
+
+  deploy-production:
+    name: Deploy verified master to production
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    needs: [quality-and-governance, build-verification]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_TEAM_ID: ${{ vars.VERCEL_TEAM_ID }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+      GITHUB_REPOSITORY_ID: ${{ github.repository_id }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+      - name: Deploy only after required checks pass
+        run: node scripts/deploy-production.mjs
+      - name: Save deployment and rollback identifiers
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-deployment
+          path: release-artifacts/

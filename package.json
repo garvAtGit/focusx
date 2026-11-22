@@ -7,15 +7,18 @@
   },
   "scripts": {
     "dev": "next dev -H 0.0.0.0",
-    "build": "prisma generate && next build --webpack",
-    "db:migrate:deploy": "node scripts/prepare-migrations.mjs && prisma migrate deploy",
+    "build": "prisma generate && node scripts/generate-api-route-patterns.mjs && next build --webpack",
+    "db:migrate:deploy": "prisma migrate deploy",
     "start": "next start",
     "lint": "eslint",
     "test:booking": "tsx --test tests/booking-authority.integration.test.ts",
     "postinstall": "prisma generate",
     "test": "tsx --test tests/professional_e2e_verification.test.ts tests/query-governance.test.ts",
-    "test:ci": "prisma generate && tsx --test tests/professional_e2e_verification.test.ts tests/query-governance.test.ts",
-    "test:governance": "tsx --test tests/query-governance.test.ts"
+    "test:ci": "prisma generate && node scripts/run-tests.mjs",
+    "test:governance": "tsx --test tests/query-governance.test.ts",
+    "test:all": "node scripts/run-tests.mjs",
+    "typecheck": "node scripts/check-types.mjs",
+    "predev": "node scripts/generate-api-route-patterns.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",

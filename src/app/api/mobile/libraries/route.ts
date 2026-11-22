@@ -1,25 +1,43 @@
 export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
-import { adminAuth } from '@/lib/firebase/firebaseAdmin';
+import { redis } from '@/lib/redis';
+import { MOBILE_CATALOGUE_CACHE_KEY } from '@/lib/library-cache';
+import { createRequestTimer, verifyMobileToken } from '@/lib/mobile-request';
+
+const CATALOGUE_TTL_SECONDS = 300;
 
 export async function GET(req: Request) {
   try {
-    const authHeader = req.headers.get('Authorization');
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+    const timer = createRequestTimer(req);
+    const auth = await verifyMobileToken(req);
+    if (!auth.ok) return timer.apply(auth.response);
+    timer.mark('auth');
 
-    const token = authHeader.split('Bearer ')[1];
     try {
-      await adminAuth!.verifyIdToken(token);
-    } catch (error) {
-      return NextResponse.json({ error: 'Invalid token' }, { status: 401 });
-    }
+      const cached = await redis.get(MOBILE_CATALOGUE_CACHE_KEY);
+      if (cached) {
+        timer.mark('cache');
+        return timer.apply(NextResponse.json({ libraries: cached }, { headers: { 'X-Cache': 'HIT' } }));
+      }
+    } catch { /* cache miss on error */ }
 
     const libraries = await prisma.library.findMany({
       where: { kycStatus: 'APPROVED' },
-      include: {
+      // Only the fields the app list uses (never the whole record).
+      select: {
+        id: true,
+        name: true,
+        address: true,
+        locality: true,
+        city: true,
+        photos: true,
+        facilities: true,
+        metroStation: true,
+        metroDistance: true,
+        openingTime: true,
+        closingTime: true,
+        kycStatus: true,
         plans: {
           where: { isActive: true },
           select: {
@@ -33,6 +51,7 @@ export async function GET(req: Request) {
         }
       }
     });
+    timer.mark('db');
 
     // Format for mobile app
     const formattedLibraries = libraries.map(lib => ({
@@ -45,11 +64,16 @@ export async function GET(req: Request) {
       lng: null,
       plans: lib.plans,
       facilities: lib.facilities || [],
+      metroStation: lib.metroStation,
+      metroDistance: lib.metroDistance,
+      openingTime: lib.openingTime,
+      closingTime: lib.closingTime,
       // Every listed library has passed KYC review; the app shows this as its verified badge.
       verified: lib.kycStatus === 'APPROVED',
     }));
 
-    return NextResponse.json({ libraries: formattedLibraries });
+    try { await redis.set(MOBILE_CATALOGUE_CACHE_KEY, formattedLibraries, { ex: CATALOGUE_TTL_SECONDS }); } catch { /* ignore */ }
+    return timer.apply(NextResponse.json({ libraries: formattedLibraries }, { headers: { 'X-Cache': 'MISS' } }));
   } catch (error) {
     console.error("Mobile libraries fetch error:", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });

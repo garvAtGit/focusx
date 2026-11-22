@@ -1,13 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { getSession } from '@/app/actions/auth-actions';
-import prisma from '@/lib/prisma';
 import { rateLimiters } from '@/lib/rate-limit';
-import { validateUsername, generateCandidateUsernames } from '@/lib/username-validator';
-import { z } from 'zod';
-
-const QuerySchema = z.object({
-  username: z.string().min(1, 'Username is required').max(100),
-});
+import { checkUsername } from '@/lib/username-service';
 
 function getClientIp(request: Request): string {
   const xRealIp = request.headers.get('x-real-ip');
@@ -42,60 +36,8 @@ export async function GET(request: NextRequest) {
     }
 
     const { searchParams } = new URL(request.url);
-    const rawUsername = searchParams.get('username') || '';
-
-    const parseResult = QuerySchema.safeParse({ username: rawUsername });
-    if (!parseResult.success) {
-      return NextResponse.json(
-        { valid: false, available: false, reason: parseResult.error.issues[0]?.message || 'Invalid input' },
-        { status: 400 }
-      );
-    }
-
-    // 1. Shared validator format and keyword check
-    const formatCheck = validateUsername(parseResult.data.username);
-    if (!formatCheck.valid) {
-      return NextResponse.json({
-        valid: false,
-        available: false,
-        normalized: formatCheck.normalized,
-        reason: formatCheck.reason,
-      });
-    }
-
-    const normalized = formatCheck.normalized;
-
-    // 2. Authoritative indexed database lookup (<1ms via B-tree index)
-    const existing = await prisma.user.findUnique({
-      where: { username: normalized },
-      select: { id: true },
-    });
-
-    if (!existing || existing.id === session.userId) {
-      return NextResponse.json({
-        valid: true,
-        available: true,
-        normalized,
-      });
-    }
-
-    // 3. Username is taken: generate candidate suggestions and verify in ONE query
-    const candidates = generateCandidateUsernames(normalized, 25);
-    const takenInCandidates = await prisma.user.findMany({
-      where: { username: { in: candidates } },
-      select: { username: true },
-    });
-    const takenSet = new Set(takenInCandidates.map((u) => u.username));
-
-    const suggestions = candidates.filter((c) => !takenSet.has(c) && c !== normalized).slice(0, 5);
-
-    return NextResponse.json({
-      valid: true,
-      available: false,
-      normalized,
-      reason: 'This username is already taken',
-      suggestions,
-    });
+    const result = await checkUsername(session.userId, searchParams.get('username') || '');
+    return NextResponse.json(result.body, { status: result.status });
   } catch (error) {
     console.error('Username check error:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });

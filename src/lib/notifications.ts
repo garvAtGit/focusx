@@ -592,6 +592,81 @@ export async function publishNotificationRealtime(
   }
 }
 
+/** True when `client` is an interactive transaction owned by the caller. */
+function isCallerTransaction(client?: PrismaClient | Prisma.TransactionClient): boolean {
+  return !!client && typeof (client as { $transaction?: unknown }).$transaction !== "function";
+}
+
+/** Realtime + web push + Expo push for a committed notification (best effort). */
+export async function deliverNotification(notification: Notification, skipMobilePush = false): Promise<void> {
+  try {
+    await publishNotificationRealtime(notification, prisma);
+  } catch (realtimeErr) {
+    console.warn("[Notifications] Realtime publication non-critical warning:", realtimeErr);
+  }
+
+  try {
+    await dispatchPendingPushForNotification(notification.id, prisma);
+  } catch (pushErr) {
+    console.warn("[Notifications] Immediate web push dispatch warning:", pushErr);
+  }
+
+  if (!skipMobilePush) {
+    try {
+      const recipientId = notification.userId || notification.studentId;
+      if (recipientId) {
+        await dispatchMobilePushToUsers([recipientId], {
+          title: notification.title,
+          body: notification.message,
+          data: {
+            notificationId: notification.id,
+            eventId: notification.eventId,
+            broadcastId: notification.broadcastId,
+            type: notification.type,
+            url: notification.actionUrl,
+          },
+        });
+      }
+    } catch (mobilePushErr) {
+      console.warn("[Notifications] Mobile push dispatch warning:", mobilePushErr);
+    }
+  }
+}
+
+/**
+ * Wait until the caller's transaction has committed (the row becomes visible
+ * outside it), then deliver. If it rolled back, the row never appears and
+ * nothing is sent. The durable outbox workers remain the fallback.
+ */
+async function deliverWhenCommitted(notificationId: string, skipMobilePush: boolean): Promise<void> {
+  for (const waitMs of [50, 250, 750, 2000, 5000]) {
+    await new Promise((resolve) => setTimeout(resolve, waitMs));
+    try {
+      const committed = await prisma.notification.findUnique({ where: { id: notificationId } });
+      if (committed) {
+        await deliverNotification(committed, skipMobilePush);
+        return;
+      }
+    } catch (error) {
+      console.warn("[Notifications] Post-commit delivery check failed:", error);
+    }
+  }
+}
+
+/** Run work after the response is sent (kept alive on Vercel), or in the background elsewhere. */
+function scheduleAfterCommit(task: () => Promise<void>): void {
+  const run = () => task().catch((error) => console.warn("[Notifications] Deferred delivery failed:", error));
+  import("next/server")
+    .then(({ after }) => {
+      try {
+        after(run);
+      } catch {
+        void run(); // outside a request scope (scripts, tests)
+      }
+    })
+    .catch(() => void run());
+}
+
 /**
  * Creates a notification for any recipient (STUDENT, LIBRARIAN, ADMIN).
  * Provides atomic database writes for both Notification and RealtimeOutbox in a single transaction.
@@ -720,41 +795,14 @@ export async function createNotification(
       return created;
     });
 
-    // 3. Post-commit: Immediate best-effort publish to Supabase Realtime
-    // (If network fails or process terminates, the outbox record is ALREADY safely committed in PostgreSQL)
-    try {
-      await publishNotificationRealtime(notification, db);
-    } catch (realtimeErr) {
-      console.warn("[Notifications] Realtime publication non-critical warning:", realtimeErr);
-    }
-
-    // 4. Post-commit: Immediate best-effort dispatch to active Web Push endpoints
-    try {
-      await dispatchPendingPushForNotification(notification.id, db);
-    } catch (pushErr) {
-      console.warn("[Notifications] Immediate web push dispatch warning:", pushErr);
-    }
-
-    // 5. Post-commit: Immediate best-effort dispatch to Expo Mobile Push
-    if (!input.skipMobilePush) {
-      try {
-        const recipientId = notification.userId || notification.studentId;
-        if (recipientId) {
-          await dispatchMobilePushToUsers([recipientId], {
-            title: notification.title,
-            body: notification.message,
-            data: {
-              notificationId: notification.id,
-              eventId: notification.eventId,
-              broadcastId: notification.broadcastId,
-              type: notification.type,
-              url: notification.actionUrl,
-            },
-          });
-        }
-      } catch (mobilePushErr) {
-        console.warn("[Notifications] Mobile push dispatch warning:", mobilePushErr);
-      }
+    // 3. Deliver (realtime, web push, mobile push).
+    // When the caller passed its own transaction, nothing is committed yet:
+    // sending now would hold that transaction's locks during network calls and
+    // could announce a booking that later rolls back. Deliver after commit.
+    if (isCallerTransaction(client)) {
+      scheduleAfterCommit(() => deliverWhenCommitted(notification.id, input.skipMobilePush === true));
+    } else {
+      await deliverNotification(notification, input.skipMobilePush === true);
     }
 
     return { notification, isDuplicate: false };

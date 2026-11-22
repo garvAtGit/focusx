@@ -1,6 +1,7 @@
 'use server';
 
 import prisma from '@/lib/prisma';
+import { canAccessLibrary } from '@/lib/library-access';
 import { getSession } from './auth-actions';
 import { getActiveLibrary } from '@/lib/dashboard-utils';
 import { revalidatePath } from 'next/cache';
@@ -126,6 +127,9 @@ export async function getActiveGrantForLibrarian(
   studentId: string,
   libraryId: string
 ): Promise<ActiveExtraAccessGrant | null> {
+  // Exposed as a server action: only staff of this library may look up its grants.
+  const session = await getSession();
+  if (!(await canAccessLibrary(session, libraryId))) return null;
   const activeRequest = await prisma.studentInfoRequest.findFirst({
     where: {
       studentId,
