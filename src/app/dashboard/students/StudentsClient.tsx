@@ -1166,12 +1166,16 @@ export function StudentsClient({
               <div className="flex bg-slate-100 p-1 rounded-xl">
                 <button 
                   onClick={() => setViewMode('list')}
+                  aria-label="List view"
+                  aria-pressed={viewMode === 'list'}
                   className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors ${viewMode === 'list' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                 >
                   <List className="w-4 h-4" />
                 </button>
                 <button 
                   onClick={() => setViewMode('grid')}
+                  aria-label="Grid view"
+                  aria-pressed={viewMode === 'grid'}
                   className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors ${viewMode === 'grid' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                 >
                   <Grid className="w-4 h-4" />
@@ -1531,7 +1535,7 @@ export function StudentsClient({
                             )}
 
                             <DropdownMenu>
-                              <DropdownMenuTrigger disabled={loadingId === booking.id} className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-500 transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                              <DropdownMenuTrigger aria-label="More actions" disabled={loadingId === booking.id} className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-500 transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500">
                                 {loadingId === booking.id ? <span className="w-3.5 h-3.5 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" /> : <MoreHorizontal className="w-5 h-5" />}
                               </DropdownMenuTrigger>
                               <DropdownMenuContent align="end" className="w-48 p-1.5 rounded-xl border-slate-200 shadow-xl bg-white/90 backdrop-blur-xl">
@@ -1791,7 +1795,7 @@ export function StudentsClient({
                           </div>
                           
                           <DropdownMenu>
-                            <DropdownMenuTrigger disabled={loadingId === booking.id} className="w-8 h-8 flex items-center justify-center rounded-xl hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors focus:outline-none">
+                            <DropdownMenuTrigger aria-label="More actions" disabled={loadingId === booking.id} className="w-8 h-8 flex items-center justify-center rounded-xl hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors focus:outline-none">
                               {loadingId === booking.id ? <span className="w-3.5 h-3.5 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" /> : <MoreHorizontal className="w-5 h-5" />}
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="w-48 p-1.5 rounded-xl border-slate-200 shadow-xl bg-white/90 backdrop-blur-xl">

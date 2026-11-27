@@ -329,7 +329,7 @@ export function AccessQRModal({ libraryId, studentId, iconOnly, isCheckedIn: ini
       ) : (
         <DialogTrigger render={
           iconOnly ? (
-            <Button variant="ghost" className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-full flex-shrink-0 text-foreground hover:bg-muted">
+            <Button variant="ghost" aria-label="Show my entry QR code" className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-full flex-shrink-0 text-foreground hover:bg-muted">
               <QrCode size={24} strokeWidth={2.5} className="!w-6 !h-6" />
             </Button>
           ) : (

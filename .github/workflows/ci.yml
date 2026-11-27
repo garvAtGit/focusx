@@ -78,6 +78,9 @@ jobs:
       - name: Check Source Types
         run: npm run typecheck
 
+      - name: Check Asset Size Budget
+        run: npm run check:assets
+
       - name: Execute Entire Test Inventory
         run: npm run test:ci
 

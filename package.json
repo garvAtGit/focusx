@@ -18,6 +18,7 @@
     "test:governance": "tsx --test tests/query-governance.test.ts",
     "test:all": "node scripts/run-tests.mjs",
     "typecheck": "node scripts/check-types.mjs",
+    "check:assets": "node scripts/check-asset-budget.mjs",
     "predev": "node scripts/generate-api-route-patterns.mjs"
   },
   "dependencies": {
