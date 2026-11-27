@@ -45,13 +45,13 @@ export function DigitalPassCard({ student, currentStreak, libraryId, studentId, 
           {currentStreak > 0 && (
             <div className="flex flex-col items-end justify-center">
               <span className="text-xs font-semibold text-slate-500">Streak</span>
-              <span className="font-serif italic font-semibold text-2xl text-[#2781CA] leading-none mt-1">{currentStreak}</span>
+              <span className="font-serif italic font-semibold text-2xl text-[#2275BA] leading-none mt-1">{currentStreak}</span>
             </div>
           )}
         </div>
 
         {/* Photo Framing Area - Stylized blue block */}
-        <div className="relative w-full aspect-[4/3] bg-[#2781CA] flex flex-col items-center justify-end overflow-hidden p-6 pb-2">
+        <div className="relative w-full aspect-[4/3] bg-[#2275BA] flex flex-col items-center justify-end overflow-hidden p-6 pb-2">
           {/* Lanyard Hole Mockup */}
           <div className={`absolute top-4 left-1/2 -translate-x-1/2 w-16 h-3 rounded-full border-2 shadow-inner ${theme === 'dark' ? 'bg-[#111] border-black/50' : 'bg-[#ddd] border-black/10'}`}></div>
 
@@ -61,7 +61,7 @@ export function DigitalPassCard({ student, currentStreak, libraryId, studentId, 
           </div>
 
           <div className="absolute bottom-6 right-6 w-16 h-16 rounded-full bg-white flex items-center justify-center shadow-xl rotate-12">
-            <span className="text-[#2781CA] font-heading font-semibold text-xl leading-none text-center">FX<br/>48</span>
+            <span className="text-[#2275BA] font-heading font-semibold text-xl leading-none text-center">FX<br/>48</span>
           </div>
 
           {/* The Student Photo inside a graphic frame */}
@@ -93,7 +93,7 @@ export function DigitalPassCard({ student, currentStreak, libraryId, studentId, 
             <div className="flex flex-col">
               <span className="font-mono font-semibold text-2xl tracking-[0.1em]">{student.uniqueId}</span>
               {student.username && (
-                <span className="font-mono font-semibold text-xs text-[#2781CA] tracking-wider mt-0.5">@{student.username}</span>
+                <span className="font-mono font-semibold text-xs text-[#2275BA] tracking-wider mt-0.5">@{student.username}</span>
               )}
             </div>
           </div>
@@ -112,7 +112,7 @@ export function DigitalPassCard({ student, currentStreak, libraryId, studentId, 
                 <QrCode className="absolute inset-0 w-full h-full opacity-10 text-slate-800 scale-150 pointer-events-none transition-transform duration-500 group-hover:scale-125" strokeWidth={1} />
 
                 {/* Scanner line horizontal */}
-                <div className="absolute -left-[1px] -right-[1px] h-[1px] bg-[#2781CA] animate-scan z-20 opacity-50 group-hover:opacity-100"></div>
+                <div className="absolute -left-[1px] -right-[1px] h-[1px] bg-[#2275BA] animate-scan z-20 opacity-50 group-hover:opacity-100"></div>
 
                 <div className="relative z-10 flex items-center gap-3">
                   <ScanLine className="w-5 h-5 opacity-70 group-hover:opacity-100 transition-opacity" />

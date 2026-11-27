@@ -30,6 +30,8 @@ type PendingConfirm = ConfirmOptions & { resolve: (value: boolean) => void };
 export function ConfirmProvider({ children }: { children: React.ReactNode }) {
   const [pending, setPending] = React.useState<PendingConfirm | null>(null);
   const [open, setOpen] = React.useState(false);
+  const cancelRef = React.useRef<HTMLButtonElement>(null);
+  const confirmRef = React.useRef<HTMLButtonElement>(null);
 
   const confirm = React.useCallback<ConfirmFn>((options) => {
     const opts = typeof options === "string" ? { title: options } : options;
@@ -61,7 +63,10 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
       >
         <AlertDialog.Portal>
           <AlertDialog.Backdrop className="fixed inset-0 z-[100] bg-black/30 transition-opacity duration-200 data-[starting-style]:opacity-0 data-[ending-style]:opacity-0" />
-          <AlertDialog.Popup className="fixed left-1/2 top-1/2 z-[101] w-[calc(100%-2rem)] max-w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-border bg-card p-5 text-card-foreground shadow-xl outline-none transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.2,0,0,1)] data-[starting-style]:scale-[0.98] data-[starting-style]:opacity-0 data-[ending-style]:opacity-0">
+          <AlertDialog.Popup
+            // Destructive actions start on Cancel so Enter never deletes by accident.
+            initialFocus={pending?.destructive ? cancelRef : confirmRef}
+            className="fixed left-1/2 top-1/2 z-[101] w-[calc(100%-2rem)] max-w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-border bg-card p-5 text-card-foreground shadow-xl outline-none transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.2,0,0,1)] data-[starting-style]:scale-[0.98] data-[starting-style]:opacity-0 data-[ending-style]:opacity-0">
             <AlertDialog.Title className="font-heading text-[17px] font-semibold leading-snug text-foreground">
               {pending?.title}
             </AlertDialog.Title>
@@ -72,13 +77,14 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
             ) : null}
             <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <AlertDialog.Close
+                ref={cancelRef}
                 className="inline-flex h-10 items-center justify-center rounded-lg border border-border bg-card px-4 text-[14px] font-medium text-foreground transition-colors hover:bg-muted"
               >
                 {pending?.cancelLabel ?? "Cancel"}
               </AlertDialog.Close>
               <button
                 type="button"
-                autoFocus
+                ref={confirmRef}
                 onClick={() => settle(true)}
                 className={cn(
                   "inline-flex h-10 items-center justify-center rounded-lg px-4 text-[14px] font-medium transition-colors",

@@ -228,7 +228,7 @@ export function DashboardCompareChart() {
                 contentStyle={{ borderRadius: '12px', border: '1px solid #e2e8f0' }}
               />
               <Legend verticalAlign="top" height={36} />
-              <Bar dataKey="PeriodA" name="Period A" fill="#2781CA" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="PeriodA" name="Period A" fill="#2275BA" radius={[4, 4, 0, 0]} />
               <Bar dataKey="PeriodB" name="Period B" fill="#64748b" radius={[4, 4, 0, 0]} />
             </BarChart>
           ) : (
@@ -241,7 +241,7 @@ export function DashboardCompareChart() {
                 contentStyle={{ borderRadius: '12px', border: '1px solid #e2e8f0' }}
               />
               <Legend verticalAlign="top" height={36} />
-              <Bar dataKey="New" stackId="a" fill="#2781CA" radius={[0, 0, 4, 4]} />
+              <Bar dataKey="New" stackId="a" fill="#2275BA" radius={[0, 0, 4, 4]} />
               <Bar dataKey="Renewal" stackId="a" fill="#0ea5e9" radius={[4, 4, 0, 0]} />
             </BarChart>
           )}

@@ -1,5 +1,5 @@
 'use client';
-import { plural, formatHours } from "@/lib/format";
+import { plural, formatHours, startingPrice } from "@/lib/format";
 import { lockerChargePaise } from '@/lib/locker-pricing';
 
 import { useState, useEffect, useRef, useCallback } from "react"
@@ -1371,6 +1371,7 @@ export function LibraryClient({
             <h2 className="text-2xl font-semibold font-heading tracking-tight mb-6">Location</h2>
             <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-sm">
               <iframe 
+                title={`Map showing ${library.name}`}
                 src={mapEmbedUrl} 
                 width="100%" 
                 height="350" 
@@ -1485,14 +1486,8 @@ export function LibraryClient({
             {selectedPlan ? "Total Price" : "Starting from"}
           </div>
           <div className="text-lg font-semibold text-foreground">
-            ₹{selectedPlan ? totalAmount : (() => {
-              const monthlyPlans = library.plans.filter((plan) => plan.validityDays >= 28);
-              const plansToUse = monthlyPlans.length > 0 ? monthlyPlans : library.plans;
-              return plansToUse.length > 0
-                ? Math.min(...plansToUse.map((plan) => plan.price))
-                : 0;
-            })()} 
-            {!selectedPlan && <span className="text-sm font-medium text-muted-foreground font-sans"> / month</span>}
+            ₹{selectedPlan ? totalAmount : (startingPrice(library.plans)?.amount ?? 0)}
+            {!selectedPlan && startingPrice(library.plans) && <span className="text-sm font-medium text-muted-foreground font-sans"> / {startingPrice(library.plans)!.unit}</span>}
           </div>
         </div>
         {!selectedPlan ? (

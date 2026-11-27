@@ -26,7 +26,7 @@ export default function HardwareSetupClient({
   const confirmAction = useConfirm();
 
   const handleSelfDestruct = async (hwId: string) => {
-    if (!(await confirmAction({ title: "Factory reset this device?", description: "It erases its memory and restarts in setup mode. You will need to set it up again.", confirmLabel: "Factory reset", destructive: true }))) return;
+    if (!(await confirmAction({ title: "Factory reset this device?", description: "It erases its memory and restarts in setup mode.", confirmLabel: "Factory reset", destructive: true }))) return;
     
     setActionLoading(prev => ({ ...prev, [hwId]: 'reset' }));
     try {
@@ -76,7 +76,7 @@ export default function HardwareSetupClient({
   };
 
   const handleQueueOTA = async (hwId: string) => {
-    if (!(await confirmAction({ title: `Update this device to ${latestReleaseVersion}?`, description: "The update downloads the next time the device checks in, usually within a few minutes.", confirmLabel: "Queue update" }))) return;
+    if (!(await confirmAction({ title: `Update this device to ${latestReleaseVersion}?`, description: "The device downloads and checks the update the next time it connects.", confirmLabel: "Queue update" }))) return;
 
     setActionLoading(prev => ({ ...prev, [hwId]: 'ota' }));
     try {

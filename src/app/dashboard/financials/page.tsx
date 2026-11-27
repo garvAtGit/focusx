@@ -11,7 +11,7 @@ import DateRangeFilter from "@/components/DateRangeFilter";
 import { getActiveLibrary } from "@/lib/dashboard-utils";
 import { hasPermission } from "@/lib/permissions";
 
-const card = "bg-white rounded-3xl border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_rgba(15,23,42,0.04)]";
+const card = "bg-white rounded-xl border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_rgba(15,23,42,0.04)]";
 
 function periodLabel(from: string, to: string) {
   const f = new Date(`${from}T00:00:00Z`);
@@ -110,12 +110,11 @@ export default async function FinancialsPage({
 
       {/* Headline figures */}
       <section aria-label="Summary" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <div className="bg-slate-900 rounded-3xl p-6 text-white relative overflow-hidden">
-          <div className="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-primary/30 blur-3xl pointer-events-none" />
-          <div className="relative">
-            <p className="text-[13px] font-semibold text-slate-300">Net profit</p>
-            <p className={`text-[34px] font-semibold tracking-tight mt-3 tabular-nums ${totals.profitPaise < 0 ? 'text-rose-300' : 'text-white'}`}>{formatRupees(totals.profitPaise)}</p>
-            <p className="text-[12px] text-slate-400 mt-2">
+        <div className={`${card} p-6`}>
+          <div>
+            <p className="text-[13px] font-semibold text-slate-500">Net profit</p>
+            <p className={`text-[34px] font-semibold tracking-tight mt-3 tabular-nums ${totals.profitPaise < 0 ? 'text-rose-600' : 'text-slate-900'}`}>{formatRupees(totals.profitPaise)}</p>
+            <p className="text-[12px] text-slate-500 mt-2">
               {margin === null ? 'No money in yet' : totals.profitPaise >= 0 ? `${margin}% of money in kept as profit` : 'Expenses are more than money in'}
             </p>
           </div>

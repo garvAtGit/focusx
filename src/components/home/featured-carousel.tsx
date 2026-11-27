@@ -6,6 +6,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import type { PublicLibraryCard } from "@/lib/public-library";
+import { startingPrice } from "@/lib/format";
 type FeaturedLibrary = PublicLibraryCard;
 
 export function FeaturedCarousel({ libraries }: { libraries: FeaturedLibrary[] }) {
@@ -54,9 +55,7 @@ export function FeaturedCarousel({ libraries }: { libraries: FeaturedLibrary[] }
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {libraries.map((lib, idx) => {
-            const monthlyPlans = lib.plans?.filter((plan) => plan.validityDays >= 28) || [];
-            const plansToUse = monthlyPlans.length > 0 ? monthlyPlans : (lib.plans || []);
-            const minPrice = plansToUse.length > 0 ? Math.min(...plansToUse.map((plan) => plan.price)) : null;
+            const from = startingPrice(lib.plans || []);
             const image = lib.photos?.[0] || "/final-logo.svg";
             
             return (
@@ -96,7 +95,7 @@ export function FeaturedCarousel({ libraries }: { libraries: FeaturedLibrary[] }
                     <div>
                       <p className="text-xs text-slate-500 font-medium">Starting from</p>
                       <p className="text-lg font-semibold text-slate-900">
-                        {minPrice === null ? 'See plans' : `₹${minPrice}`}{minPrice !== null && <span className="text-sm font-medium text-slate-500 font-sans"> {monthlyPlans.length > 0 ? '/ month' : '/ plan'}</span>}
+                        {from === null ? 'See plans' : `₹${from.amount.toLocaleString("en-IN")}`}{from !== null && <span className="text-sm font-medium text-slate-500 font-sans"> / {from.unit}</span>}
                       </p>
                     </div>
                     <Link 

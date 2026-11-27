@@ -1,4 +1,5 @@
 "use client";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 
 import React, { useState, useMemo } from "react";
 import {
@@ -113,6 +114,7 @@ export function OtaFleetClient({
   initialActiveRollout: RolloutDetails | null;
 }) {
   const [releases] = useState<FirmwareRelease[]>(initialReleases);
+  const confirmAction = useConfirm();
   const [devices, setDevices] = useState<FleetDevice[]>(initialDevices);
   const [rollouts, setRollouts] = useState<any[]>(initialRollouts);
   const [activeRollout, setActiveRollout] = useState<RolloutDetails | null>(initialActiveRollout);
@@ -172,11 +174,11 @@ export function OtaFleetClient({
   const handleAdvanceBatch = async () => {
     if (!activeRollout) return;
     if (
-      !confirm(
-        `Are you sure you want to advance from Batch ${activeRollout.currentBatch} to Batch ${
-          activeRollout.currentBatch + 1
-        }? This will dispatch firmware commands to the next stage.`
-      )
+      !(await confirmAction({
+        title: `Advance to batch ${activeRollout.currentBatch + 1}?`,
+        description: "Firmware commands will be sent to the next stage of devices.",
+        confirmLabel: "Advance batch",
+      }))
     )
       return;
 
@@ -224,7 +226,7 @@ export function OtaFleetClient({
 
   const handleRetryAllFailed = async () => {
     if (!activeRollout) return;
-    if (!confirm("Retry all eligible failed and expired devices in current active batches?")) return;
+    if (!(await confirmAction({ title: "Retry failed devices?", description: "All eligible failed and expired devices in the active batches will be retried.", confirmLabel: "Retry" }))) return;
 
     setActionLoading("retry_all");
     try {
@@ -249,7 +251,7 @@ export function OtaFleetClient({
 
   const handleCancelRollout = async () => {
     if (!activeRollout) return;
-    if (!confirm("Are you sure you want to cancel this rollout? Undispatched devices will be halted.")) return;
+    if (!(await confirmAction({ title: "Cancel this rollout?", description: "Devices that have not been sent the update yet will be halted.", confirmLabel: "Cancel rollout", cancelLabel: "Keep rollout", destructive: true }))) return;
 
     setActionLoading("cancel");
     try {

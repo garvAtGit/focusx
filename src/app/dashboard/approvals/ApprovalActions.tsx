@@ -58,7 +58,7 @@ export default function ApprovalActions({ bookingId, totalAmount }: { bookingId:
   const confirmAction = useConfirm();
 
   const handleReject = async () => {
-    if (!(await confirmAction({ title: "Reject this request?", description: "The booking request is cancelled and the student is told.", confirmLabel: "Reject request", destructive: true }))) return;
+    if (!(await confirmAction({ title: "Reject this request?", description: "This booking request will be cancelled.", confirmLabel: "Reject request", destructive: true }))) return;
     setIsProcessing(true);
     try {
       const res = await fetch("/api/admin/booking/reject", {

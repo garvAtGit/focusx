@@ -1,4 +1,5 @@
 'use client';
+import { useConfirm } from "@/components/ui/confirm-dialog";
 
 import { useState, useTransition } from 'react';
 import {
@@ -96,6 +97,7 @@ export function AdminTeamClient({
   currentAdminId: string;
 }) {
   const [admins, setAdmins] = useState<AdminUser[]>(initialAdmins);
+  const confirmAction = useConfirm();
   const [modalOpen, setModalOpen] = useState(false);
   const [editingAdmin, setEditingAdmin] = useState<AdminUser | null>(null);
   const [editPermissions, setEditPermissions] = useState<string[]>([]);
@@ -216,13 +218,13 @@ export function AdminTeamClient({
     });
   };
 
-  const handleRevoke = (adminId: string, adminName: string) => {
+  const handleRevoke = async (adminId: string, adminName: string) => {
     if (adminId === currentAdminId) {
       toast.error('You cannot revoke your own Super Admin access.');
       return;
     }
 
-    if (!confirm(`Are you sure you want to revoke Super Admin privileges from ${adminName}?`)) {
+    if (!(await confirmAction({ title: `Revoke admin access for ${adminName}?`, description: "They will lose Super Admin access straight away.", confirmLabel: "Revoke access", destructive: true }))) {
       return;
     }
 

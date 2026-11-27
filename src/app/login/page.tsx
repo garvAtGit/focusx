@@ -514,7 +514,7 @@ export default function LoginPage() {
                       <div className="w-full border-t border-slate-200/80" />
                     </div>
                     <div className="relative flex justify-center text-xs">
-                      <span className="bg-white px-2.5 text-slate-400 font-medium">or</span>
+                      <span className="bg-white px-2.5 text-slate-500 font-medium">or</span>
                     </div>
                   </div>
 

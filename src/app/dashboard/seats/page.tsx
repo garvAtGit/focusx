@@ -311,7 +311,7 @@ export default function SeatsManagerPage() {
   const confirmAction = useConfirm();
 
   const handleReset = async () => {
-    if (await confirmAction({ title: "Reset the whole seat grid?", description: "Every seat becomes a normal seat and all lockers are cleared. Nothing is saved until you press Save.", confirmLabel: "Reset grid", destructive: true })) {
+    if (await confirmAction({ title: "Reset the whole seat grid?", description: "Every seat becomes a normal seat and all lockers are cleared.", confirmLabel: "Reset grid", destructive: true })) {
       setSeats(
         Array.from({ length: rows * cols }, (_, i) => {
           const x = i % cols;

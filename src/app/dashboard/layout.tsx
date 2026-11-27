@@ -125,12 +125,12 @@ async function DashboardAuthWrapper({ children }: { children: ReactNode }) {
               <Image src="/final-logo.svg" alt="FocusX Logo" width={34} height={34} className="object-contain shrink-0" />
               <span className="text-lg font-heading font-semibold text-sidebar-foreground tracking-tight">FocusX</span>
             </Link>
-            <div className="mt-2.5 flex items-center justify-between px-2.5 py-1.5 bg-background/60 hover:bg-background/90 border border-border/80 rounded-md text-xs text-muted-foreground shadow-2xs transition-colors cursor-pointer">
+            <div className="mt-2.5 flex items-center justify-between px-2.5 py-1.5 bg-background hover:bg-muted border border-border/80 rounded-md text-xs text-muted-foreground shadow-2xs transition-colors cursor-pointer">
               <div className="flex items-center gap-2">
                 <Search className="w-3.5 h-3.5 opacity-70" />
-                <span className="text-[12px]">Search...</span>
+                <span className="text-[13px] text-muted-foreground">Search…</span>
               </div>
-              <kbd className="font-sans text-xs bg-muted px-1.5 py-0.5 rounded border border-border/60 tracking-wider opacity-70 font-mono">⌘K</kbd>
+              <kbd className="font-sans text-xs bg-muted text-slate-600 px-1.5 py-0.5 rounded border border-border/60 font-mono">⌘K</kbd>
             </div>
             {session.role === 'ADMIN' && (
               <div className="space-y-1.5 mt-2">
@@ -183,7 +183,7 @@ async function DashboardAuthWrapper({ children }: { children: ReactNode }) {
             </div>
             <div className="flex items-center gap-3">
               <NotificationBell />
-              <span className="text-[12px] px-2.5 py-1 bg-primary/10 text-primary rounded-full font-medium">
+              <span className="text-[12px] px-2.5 py-1 bg-muted text-foreground rounded-full font-medium">
                 {String(displayRole ?? '').toLowerCase().replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase())}
               </span>
             </div>

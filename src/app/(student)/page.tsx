@@ -77,10 +77,10 @@ export default async function HomePage({
             
             {/* Left Content */}
             <div className="w-full lg:w-[60%] flex flex-col items-start lg:items-start z-10 text-center lg:text-left">
-              <h1 className="w-full text-[36px] sm:text-[48px] md:text-[60px] leading-[1.1] md:leading-[100%] font-semibold text-[#000000] tracking-tight uppercase" style={{ fontFamily: 'var(--font-sans), sans-serif' }}>
-                THE PERFECT SPACE<br className="hidden sm:block lg:block" />
+              <h1 className="w-full text-[36px] sm:text-[48px] md:text-[60px] leading-[1.1] md:leading-[100%] font-semibold font-heading text-foreground tracking-[-0.03em]">
+                The perfect space<br className="hidden sm:block lg:block" />
                 <span className="sm:hidden"> </span>
-                TO <span className="font-[300]">STUDY</span>
+                to <span className="font-[300]">study</span>
               </h1>
               
               <p className="mt-4 md:mt-6 text-[16px] md:text-[20px] text-[#000000] max-w-[512px] leading-[26px] md:leading-[30px] mx-auto lg:mx-0" style={{ fontFamily: 'var(--font-sans), sans-serif', fontWeight: 400 }}>
@@ -92,7 +92,7 @@ export default async function HomePage({
                   href="/libraries" 
                   className="inline-flex items-center gap-2 bg-primary text-white rounded-full px-6 py-3 md:px-8 md:py-3 font-medium text-[15px] md:text-[16px] hover:bg-blue-600 transition-colors shadow-sm"
                 >
-                  Book Your Space <ArrowRight className="w-5 h-5" />
+                  Find a library <ArrowRight className="w-5 h-5" />
                 </Link>
               </div>
             </div>

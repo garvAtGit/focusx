@@ -1,4 +1,5 @@
 "use client";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 
 import React, { useState, useEffect, useMemo } from "react";
 import {
@@ -92,6 +93,7 @@ export function AdminMachinesClient({
   initialModulesMap: Record<string, ModuleHealth>;
 }) {
   const [searchTerm, setSearchTerm] = useState("");
+  const confirmAction = useConfirm();
   const [activeFilter, setActiveFilter] = useState<FilterTab>("WITH_HARDWARE");
   const [modulesMap, setModulesMap] = useState<Record<string, ModuleHealth>>(initialModulesMap);
   const [liveRelays, setLiveRelays] = useState<Record<string, RelayData>>(() => {
@@ -989,8 +991,8 @@ export function AdminMachinesClient({
 
                                 <button
                                   type="button"
-                                  onClick={() => {
-                                    if (confirm("Send remote factory reset & reboot signal to this ESP32 controller?")) {
+                                  onClick={async () => {
+                                    if (await confirmAction({ title: "Factory reset this controller?", description: "A reset and reboot signal will be sent to the device.", confirmLabel: "Factory reset", destructive: true })) {
                                       handleCommand(relay.id, "factory_reset");
                                     }
                                   }}

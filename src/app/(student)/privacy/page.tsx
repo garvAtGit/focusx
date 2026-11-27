@@ -44,7 +44,7 @@ export default function PrivacyPolicyPage() {
             receives it, how long we keep it, and the choices and rights you have under applicable
             law, including India&rsquo;s Digital Personal Data Protection Act, 2023.
           </p>
-          <p>FocusX is operated by FocusDesk Private Limited, DTU IIF AB-4, Shahbad, Rohini, Delhi 110042.</p>
+          <p>FocusX is operated by FocusDesk Private Limited.</p>
         </Section>
 
         <Section title="Information we collect">

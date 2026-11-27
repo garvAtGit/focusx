@@ -11,7 +11,7 @@ import { redis } from "@/lib/redis"
 
 
 import { Suspense } from "react";
-import { formatHours } from "@/lib/format";
+import { formatHours, startingPrice } from "@/lib/format";
 
 type LibraryWithPlans = PublicLibraryCard;
 
@@ -190,12 +190,15 @@ export default async function LibrariesPage({ searchParams }: LibrariesPageProps
                         Open {formatHours(library.openingTime, library.closingTime)}
                       </p>
                     )}
-                    {library.plans.length > 0 && (
-                      <p className="mt-1 text-[14px] text-foreground tabular-nums">
-                        <span className="font-semibold">From ₹{minPrice.toLocaleString("en-IN")}</span>
-                        <span className="text-muted-foreground"> / {monthlyPlans.length > 0 ? "month" : "plan"}</span>
-                      </p>
-                    )}
+                    {(() => {
+                      const from = startingPrice(library.plans);
+                      return from ? (
+                        <p className="mt-1 text-[14px] text-foreground tabular-nums">
+                          <span className="font-semibold">From ₹{from.amount.toLocaleString("en-IN")}</span>
+                          <span className="text-muted-foreground"> / {from.unit}</span>
+                        </p>
+                      ) : null;
+                    })()}
                   </div>
                 </Link>
               )

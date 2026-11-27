@@ -161,7 +161,7 @@ export default function CozyWinterArcForm({ currentHours, isLoggedIn }: { curren
                       if (currentHours > 0 && league.hours < currentHours) {
                         return; // Cannot select lower
                       } else if (league.hours > currentHours) {
-                        if (await confirmAction({ title: "Upgrade to join this league?", description: "A higher league needs a longer daily plan at your library.", confirmLabel: "See plans" })) {
+                        if (await confirmAction({ title: "Upgrade to join this league?", description: "To join a higher league, you need to upgrade your library plan first.", confirmLabel: "See plans" })) {
                           router.push("/libraries");
                         }
                       } else {
