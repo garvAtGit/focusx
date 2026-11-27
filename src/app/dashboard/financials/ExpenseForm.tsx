@@ -1,7 +1,7 @@
 "use client"
-import { useConfirm } from "@/components/ui/confirm-dialog";
+import { toastWithUndo } from "@/components/ui/undo-toast";
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { addExpense, deleteExpense } from "@/app/actions/expense-actions"
 import toast from "react-hot-toast"
 import { Trash2 } from "lucide-react"
@@ -30,8 +30,8 @@ export function ExpenseForm({ libraryId }: { libraryId: string }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="grid grid-cols-2 sm:grid-cols-[1fr_120px_150px_auto] gap-3 items-end">
-      <div className="col-span-2 sm:col-span-1">
+    <form onSubmit={handleSubmit} className="grid grid-cols-2 gap-3 items-end">
+      <div className="col-span-2">
         <label htmlFor="expense-name" className="text-xs font-semibold text-slate-600 mb-1 block">What for</label>
         <input id="expense-name" required name="name" maxLength={120} placeholder="Electricity bill" className={field} />
       </div>
@@ -46,7 +46,7 @@ export function ExpenseForm({ libraryId }: { libraryId: string }) {
       <button
         type="submit"
         disabled={loading}
-        className="col-span-2 sm:col-span-1 min-h-10 bg-slate-900 text-white px-5 rounded-lg text-sm font-semibold hover:bg-slate-800 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        className="col-span-2 min-h-10 bg-slate-900 text-white px-5 rounded-lg text-sm font-semibold hover:bg-slate-800 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
         {loading ? "Adding…" : "Add expense"}
       </button>
@@ -56,21 +56,35 @@ export function ExpenseForm({ libraryId }: { libraryId: string }) {
 
 export function DeleteExpenseButton({ expenseId, libraryId, name }: { expenseId: string, libraryId: string, name: string }) {
   const [loading, setLoading] = useState(false);
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
-  const confirmAction = useConfirm();
-
-  async function handleDelete() {
-    if (!(await confirmAction({ title: `Delete the expense "${name}"?`, description: "It will be removed from your financials.", confirmLabel: "Delete expense", destructive: true }))) return;
+  // Hide the row at once and offer Undo for 5 seconds; the expense is only
+  // deleted on the server if Undo was not pressed.
+  function handleDelete() {
+    const row = buttonRef.current?.closest("li") as HTMLElement | null;
+    if (row) row.hidden = true;
     setLoading(true);
-    const res = await deleteExpense(expenseId, libraryId);
-    if (res?.success) toast.success("Expense deleted");
-    else toast.error(res?.error || "Could not delete the expense");
-    setLoading(false);
+    toastWithUndo({
+      message: `Expense "${name}" deleted`,
+      onUndo: () => {
+        if (row) row.hidden = false;
+        setLoading(false);
+      },
+      commit: async () => {
+        const res = await deleteExpense(expenseId, libraryId);
+        if (!res?.success) {
+          if (row) row.hidden = false;
+          toast.error(res?.error || "Could not delete the expense");
+        }
+        setLoading(false);
+      },
+    });
   }
 
   return (
     <button
       type="button"
+      ref={buttonRef}
       onClick={handleDelete}
       disabled={loading}
       aria-label={`Delete expense ${name}`}

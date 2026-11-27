@@ -39,13 +39,13 @@ export function DigitalPassCard({ student, currentStreak, libraryId, studentId, 
         {/* Top Graphic Header */}
         <div className={`w-full px-6 py-5 flex items-center justify-between border-b-[3px] ${theme === 'dark' ? 'border-[#333] bg-[#222]' : 'border-black bg-slate-100'}`}>
           <div className="flex flex-col justify-center">
-            <span className="font-serif font-semibold text-xl text-slate-800 tracking-tight mb-1">Welcome back,</span>
+            <span className="font-heading font-medium text-xl text-slate-800 tracking-tight mb-1">Welcome back,</span>
             <span className="font-heading font-semibold text-[2.5rem] uppercase tracking-tighter leading-none text-slate-900">{formattedName}</span>
           </div>
           {currentStreak > 0 && (
             <div className="flex flex-col items-end justify-center">
               <span className="text-xs font-semibold text-slate-500">Streak</span>
-              <span className="font-serif italic font-semibold text-2xl text-[#2275BA] leading-none mt-1">{currentStreak}</span>
+              <span className="font-heading font-semibold text-2xl text-[#2275BA] leading-none mt-1">{currentStreak}</span>
             </div>
           )}
         </div>

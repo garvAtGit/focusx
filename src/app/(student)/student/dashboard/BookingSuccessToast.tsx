@@ -9,7 +9,7 @@ export default function BookingSuccessToast() {
 
   useEffect(() => {
     if (searchParams.get('booking') === 'success') {
-      toast.success('Booking confirmed! Your seat is reserved.', { duration: 5000 })
+      toast.success('Booking confirmed! Your seat is reserved.', { duration: 5000, id: 'booking-success' })
       // Remove the query param without triggering a Next.js router cycle
       const url = new URL(window.location.href)
       url.searchParams.delete('booking')
