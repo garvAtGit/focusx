@@ -6,7 +6,7 @@ import {
   UserCheck, LayoutGrid, Timer, BellRing, 
   TrendingUp, ArrowUpRight, ArrowDownRight, ArrowRight,
   MoreHorizontal, ChevronDown, CheckCircle2, CheckSquare, Settings, Settings2, FileText, 
-  MapPin, LogIn, LogOut, CreditCard, Wallet, BookOpen, UserPlus, XCircle
+  MapPin, LogIn, LogOut, CreditCard, Wallet, BookOpen, UserPlus, XCircle, Users
 } from "lucide-react";
 import { 
   AreaChart, Area, XAxis, YAxis, CartesianGrid, 
@@ -343,47 +343,43 @@ export function DashboardOverviewClient({
       )}
 
       {/* Top Metric Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-5 relative">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 relative">
         
-        {/* 1. Students Inside Widget */}
+        {/* 1. Students Inside */}
         <div className="relative z-20" ref={studentsWidgetRef}>
-          <div 
-            className="bg-slate-900 p-7 rounded-2xl border border-slate-800 shadow-[0_8px_30px_rgba(0,0,0,0.12)] hover:border-slate-700 transition-all duration-300 group cursor-pointer flex flex-col justify-between h-full relative overflow-hidden"
+          <button
+            type="button"
+            aria-expanded={showInside}
+            className="bg-card p-5 rounded-xl border border-border shadow-sm hover:border-foreground/20 transition-colors group flex flex-col justify-between h-full w-full text-left cursor-pointer"
             onClick={() => setShowInside(!showInside)}
           >
-            <div className="absolute top-0 right-0 w-32 h-32 bg-primary opacity-20 blur-[50px] rounded-full pointer-events-none"></div>
-
-            <div className="flex justify-between items-start mb-6 relative z-10">
-              <span className="text-sm font-semibold text-slate-300">Students Inside</span>
-              <div className="p-2.5 bg-slate-800 rounded-xl group-hover:bg-slate-700 transition-colors">
-                <UserCheck className="w-5 h-5 text-primary transition-colors" />
-              </div>
+            <div className="flex justify-between items-start mb-4">
+              <span className="text-[14px] font-medium text-muted-foreground">Inside now</span>
+              <UserCheck className="w-4 h-4 text-primary" />
             </div>
-            
-            <h3 className="text-5xl font-semibold text-white tracking-tight relative z-10">{studentsInside.length}</h3>
-            
-            <div className="mt-4 flex items-center gap-3 relative z-10">
+            <div className="text-4xl font-semibold text-foreground tracking-tight tabular-nums">{studentsInside.length}</div>
+            <div className="mt-3 flex items-center gap-3">
               <div className="flex -space-x-2 overflow-hidden">
                  {studentsInside.slice(0, 4).map((student: any) => (
-                   <div key={student.id} className="inline-block h-8 w-8 rounded-full ring-2 ring-slate-900 bg-slate-200 flex items-center justify-center font-semibold text-xs shadow-sm overflow-hidden text-slate-600">
+                   <div key={student.id} className="inline-flex h-7 w-7 rounded-full ring-2 ring-card bg-muted items-center justify-center font-medium text-xs overflow-hidden text-muted-foreground">
                      {student.name.substring(0, 2).toUpperCase()}
                    </div>
                  ))}
                  {studentsInside.length > 4 && (
-                   <div className="inline-flex items-center justify-center h-8 w-8 rounded-full ring-2 ring-slate-900 bg-slate-800 text-xs font-semibold text-white z-10 shadow-sm">
+                   <div className="inline-flex items-center justify-center h-7 w-7 rounded-full ring-2 ring-card bg-foreground text-xs font-medium text-background">
                      +{studentsInside.length - 4}
                    </div>
                  )}
               </div>
-              <div className="text-xs font-semibold text-slate-400 group-hover:text-slate-300 transition-colors">Tap to view &rarr;</div>
+              <span className="text-[13px] text-muted-foreground group-hover:text-foreground transition-colors">See who &rarr;</span>
             </div>
-          </div>
+          </button>
 
           {showInside && (
-            <div className="absolute top-full left-0 mt-3 w-64 bg-white border border-slate-200 rounded-3xl shadow-xl p-4 z-50 flex flex-col gap-2 max-h-96 overflow-y-auto">
+            <div className="absolute top-full left-0 mt-2 w-64 bg-card border border-border rounded-xl shadow-lg p-3 z-50 flex flex-col gap-2 max-h-96 overflow-y-auto">
               <div className="flex justify-between items-center mb-2 px-2">
-                <span className="text-xs font-semibold text-slate-500">Currently Inside</span>
-                <button onClick={() => setShowInside(false)} className="text-slate-400 hover:text-slate-900"><MoreHorizontal className="w-4 h-4" /></button>
+                <span className="text-[13px] font-medium text-muted-foreground">Inside now</span>
+                <button onClick={() => setShowInside(false)} aria-label="Close" className="text-slate-400 hover:text-slate-900"><MoreHorizontal className="w-4 h-4" /></button>
               </div>
               {studentsInside.length === 0 && <div className="text-sm text-slate-500 text-center py-4">No one inside</div>}
               {studentsInside.map((student: any) => (
@@ -402,84 +398,55 @@ export function DashboardOverviewClient({
         </div>
 
         {/* 2. Active Students */}
-        <Link href="/dashboard/students" className="bg-[#C6F135] p-7 rounded-2xl border border-[#b5e022] shadow-[0_8px_30px_rgba(198,241,53,0.15)] hover:shadow-[0_8px_30px_rgba(198,241,53,0.25)] hover:-translate-y-1 transition-all duration-300 group flex flex-col justify-between relative overflow-hidden block">
-          <div className="absolute -right-6 -top-6 w-32 h-32 bg-white opacity-20 rounded-full blur-[40px] pointer-events-none"></div>
-          
-          <div className="absolute bottom-0 left-0 right-0 h-28 opacity-[0.08] pointer-events-none">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={chartData} margin={{ top: 0, right: 0, left: 0, bottom: 0 }}>
-                <Area type="monotone" dataKey="enrollments" stroke="none" fill="#000000" />
-              </AreaChart>
-            </ResponsiveContainer>
+        <Link href="/dashboard/students" className="bg-card p-5 rounded-xl border border-border shadow-sm hover:border-foreground/20 transition-colors group flex flex-col justify-between h-full">
+          <div className="flex justify-between items-start mb-4">
+            <span className="text-[14px] font-medium text-muted-foreground">Active students</span>
+            <Users className="w-4 h-4 text-muted-foreground" />
           </div>
-
-          <div className="flex justify-between items-start mb-6 relative z-10">
-            <span className="text-sm font-semibold text-slate-800">Active Students</span>
-            <div className="p-2.5 bg-white/40 backdrop-blur-sm rounded-xl">
-              <UserCheck className="w-5 h-5 text-slate-900" />
-            </div>
-          </div>
-          <div className="relative z-10 mt-auto">
-            <h3 className="text-5xl font-semibold text-slate-900 tracking-tight drop-shadow-sm">{studentCount}</h3>
-            <div className="mt-4 flex items-center gap-1.5 text-xs font-semibold">
-              <span className="text-slate-800/80 uppercase tracking-widest">Real-time count</span>
-            </div>
+          <div className="mt-auto">
+            <div className="text-4xl font-semibold text-foreground tracking-tight tabular-nums">{studentCount}</div>
+            <div className="mt-3 text-[13px] text-muted-foreground">With a plan running now</div>
           </div>
         </Link>
 
         {/* 3. Seat Occupancy */}
-        <Link href="/dashboard/seats" className="bg-white p-7 rounded-2xl border border-slate-200 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:-translate-y-1 transition-all duration-300 group flex flex-col justify-between block">
-          <div className="flex justify-between items-start mb-6">
-            <span className="text-sm font-semibold text-slate-500">Seat Occupancy</span>
-            <div className="p-2.5 bg-slate-50 rounded-xl group-hover:bg-slate-100 transition-colors">
-              <LayoutGrid className="w-5 h-5 text-slate-900" />
-            </div>
+        <Link href="/dashboard/seats" className="bg-card p-5 rounded-xl border border-border shadow-sm hover:border-foreground/20 transition-colors group flex flex-col justify-between h-full">
+          <div className="flex justify-between items-start mb-4">
+            <span className="text-[14px] font-medium text-muted-foreground">Seats booked</span>
+            <LayoutGrid className="w-4 h-4 text-muted-foreground" />
           </div>
           <div>
-            <div className="flex items-baseline gap-2">
-              <h3 className="text-5xl font-semibold text-slate-900 tracking-tight">{occupancyPercentage}%</h3>
+            <div className="text-4xl font-semibold text-foreground tracking-tight tabular-nums">{occupancyPercentage}%</div>
+            <div className="mt-3 w-full bg-muted rounded-full h-1.5 overflow-hidden">
+              <div className="bg-primary h-1.5 rounded-full" style={{ width: `${occupancyPercentage}%` }}></div>
             </div>
-            <div className="mt-4 w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
-              <div className="bg-slate-900 h-2.5 rounded-full" style={{ width: `${occupancyPercentage}%` }}></div>
-            </div>
-            <div className="mt-2.5 text-xs font-semibold text-slate-400">
-              {bookedSeats} of {totalSeats} seats booked
+            <div className="mt-2 text-[13px] text-muted-foreground tabular-nums">
+              {bookedSeats} of {totalSeats} seats
             </div>
           </div>
         </Link>
 
         {/* 4. Expiring Soon */}
-        <Link href="/dashboard/students?filter=expiring" className="bg-white p-7 rounded-2xl border border-slate-200/60 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:-translate-y-1 transition-all duration-300 group flex flex-col justify-between relative overflow-hidden block">
-          <div className="absolute -right-12 -top-12 w-72 h-72 bg-amber-500/15 rounded-full blur-[60px] pointer-events-none group-hover:bg-amber-500/25 transition-colors duration-500"></div>
-          <div className="flex justify-between items-start mb-6 relative z-10">
-            <span className="text-sm font-semibold text-slate-500">Expiring Soon</span>
-            <div className="p-2.5 bg-white border border-slate-100 shadow-sm rounded-xl">
-              <Timer className="w-5 h-5 text-amber-500" />
-            </div>
+        <Link href="/dashboard/students?filter=expiring" className="bg-card p-5 rounded-xl border border-border shadow-sm hover:border-foreground/20 transition-colors group flex flex-col justify-between h-full">
+          <div className="flex justify-between items-start mb-4">
+            <span className="text-[14px] font-medium text-muted-foreground">Plans ending soon</span>
+            <Timer className="w-4 h-4 text-amber-600" />
           </div>
-          <div className="relative z-10">
-            <h3 className="text-5xl font-semibold text-slate-900 tracking-tight">{expiringCount}</h3>
-            <div className="mt-4 flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-              <span className="text-xs font-semibold text-slate-500">In next 3 days</span>
-            </div>
+          <div>
+            <div className="text-4xl font-semibold text-foreground tracking-tight tabular-nums">{expiringCount}</div>
+            <div className="mt-3 text-[13px] text-muted-foreground">In the next 3 days</div>
           </div>
         </Link>
 
         {/* 5. New Queries */}
-        <Link href="/dashboard/queries" className="bg-white p-7 rounded-2xl border border-slate-200/60 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:-translate-y-1 transition-all duration-300 group flex flex-col justify-between relative overflow-hidden block">
-          <div className="absolute -right-12 -bottom-12 w-72 h-72 bg-primary/15 rounded-full blur-[60px] pointer-events-none group-hover:bg-primary/25 transition-colors duration-500"></div>
-          <div className="flex justify-between items-start mb-6 relative z-10">
-            <span className="text-sm font-semibold text-slate-500">New Queries (7d)</span>
-            <div className="p-2.5 bg-white border border-slate-100 shadow-sm rounded-xl">
-              <BellRing className="w-5 h-5 text-primary" />
-            </div>
+        <Link href="/dashboard/queries" className="bg-card p-5 rounded-xl border border-border shadow-sm hover:border-foreground/20 transition-colors group flex flex-col justify-between h-full">
+          <div className="flex justify-between items-start mb-4">
+            <span className="text-[14px] font-medium text-muted-foreground">New queries</span>
+            <BellRing className="w-4 h-4 text-muted-foreground" />
           </div>
-          <div className="relative z-10">
-            <h3 className="text-5xl font-semibold text-slate-900 tracking-tight">{pendingQueries}</h3>
-            <div className="mt-4 flex items-center gap-1.5 text-xs font-semibold text-slate-500">
-              Reviews & complaints
-            </div>
+          <div>
+            <div className="text-4xl font-semibold text-foreground tracking-tight tabular-nums">{pendingQueries}</div>
+            <div className="mt-3 text-[13px] text-muted-foreground">Reviews and complaints, last 7 days</div>
           </div>
         </Link>
       </div>
@@ -489,7 +456,7 @@ export function DashboardOverviewClient({
          <div className="xl:col-span-2 flex flex-col gap-6">
             
             {/* Admissions Chart */}
-            <div className="bg-white border border-slate-200/60 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden">
+            <div className="bg-white border border-slate-200/60 rounded-2xl shadow-sm overflow-hidden">
                 <div className="p-8 border-b border-slate-100 flex flex-col md:flex-row justify-between items-start md:items-center bg-slate-50/50 gap-4">
                   <div>
                     <h2 className="text-xl font-semibold text-slate-900 tracking-tight">Admissions Chart</h2>
@@ -606,7 +573,7 @@ export function DashboardOverviewClient({
             </div>
 
             {/* Today's Attendance */}
-            <div className="bg-gradient-to-b from-white to-indigo-50/40 border border-slate-200/60 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] flex flex-col overflow-hidden">
+            <div className="bg-card border border-slate-200/60 rounded-2xl shadow-sm flex flex-col overflow-hidden">
                 <div className="p-8 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-slate-50/50">
                    <div>
                      <h2 className="text-xl font-semibold text-slate-900 tracking-tight">Today&apos;s Attendance</h2>
@@ -824,7 +791,7 @@ export function DashboardOverviewClient({
             </div>
 
             {/* Transactions */}
-            <div className="bg-gradient-to-b from-white to-emerald-50/30 border border-slate-200/60 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] flex flex-col min-h-[400px] h-full overflow-hidden">
+            <div className="bg-card border border-slate-200/60 rounded-2xl shadow-sm flex flex-col min-h-[400px] h-full overflow-hidden">
                <div className="p-8 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
                   <div>
                     <h2 className="text-xl font-semibold text-slate-900 tracking-tight">Today&apos;s Transactions</h2>
@@ -877,11 +844,11 @@ export function DashboardOverviewClient({
          <div className="flex flex-col gap-6 h-full">
             
             {/* Pending Approvals */}
-            <div className="bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200 flex flex-col min-h-[420px] max-h-[500px] overflow-hidden">
+            <div className="bg-white rounded-2xl shadow-sm border border-slate-200 flex flex-col min-h-[420px] max-h-[500px] overflow-hidden">
                <div className="px-8 py-6 border-b border-slate-100 flex justify-between items-center bg-white z-10">
                   <h2 className="text-xl font-semibold text-slate-900 tracking-tight">Pending Approvals</h2>
                   {pendingApprovals.length > 0 && (
-                    <span className="text-xs font-semibold bg-primary text-white px-3 py-1 rounded-full shadow-sm">{pendingApprovals.length} NEW</span>
+                    <span className="text-xs font-semibold bg-primary text-white px-3 py-1 rounded-full shadow-sm">{pendingApprovals.length} new</span>
                   )}
                </div>
                <div className="p-6 flex-1 overflow-y-auto bg-slate-50/50">
@@ -901,7 +868,7 @@ export function DashboardOverviewClient({
                             </div>
                           </div>
                           <div className="grid grid-cols-1 gap-2 w-full">
-                             <Link href="/dashboard/approvals" className="w-full text-center px-4 py-2.5 text-[13px] font-semibold bg-[#C6F135] text-slate-900 rounded-2xl hover:brightness-95 transition-all shadow-sm hover:-translate-y-0.5 duration-300">Review</Link>
+                             <Link href="/dashboard/approvals" className="w-full text-center px-4 py-2 text-[14px] font-medium bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors">Review</Link>
                           </div>
                        </div>
                     ))}
@@ -910,7 +877,7 @@ export function DashboardOverviewClient({
             </div>
 
             {/* Live Access Feed */}
-            <div className="bg-white border border-slate-200/60 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] flex flex-col min-h-[400px] max-h-[500px] overflow-hidden">
+            <div className="bg-white border border-slate-200/60 rounded-2xl shadow-sm flex flex-col min-h-[400px] max-h-[500px] overflow-hidden">
                 <div className="p-8 border-b border-slate-100 flex justify-between items-center bg-slate-50/50 shrink-0">
                   <h2 className="text-xl font-semibold text-slate-900 tracking-tight flex items-center gap-3">
                     <span className="relative flex h-3 w-3">
@@ -957,7 +924,7 @@ export function DashboardOverviewClient({
             </div>
 
             {/* Recent Activity */}
-            <div className="bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200 flex flex-col min-h-[420px] max-h-[500px] overflow-hidden group relative">
+            <div className="bg-white rounded-2xl shadow-sm border border-slate-200 flex flex-col min-h-[420px] max-h-[500px] overflow-hidden group relative">
                <div className="px-8 py-6 border-b border-slate-100 flex justify-between items-center bg-white z-10">
                    <h2 className="text-xl font-semibold text-slate-900 tracking-tight">Recent Bookings</h2>
                 </div>

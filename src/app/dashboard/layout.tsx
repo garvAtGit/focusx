@@ -1,4 +1,4 @@
-import { NavItem } from "./NavItem";
+import { DashboardNav, DashboardBreadcrumb, InboxTabs } from "./DashboardNav";
 import Link from "next/link";
 import Image from "next/image";
 import { ReactNode } from "react";
@@ -9,24 +9,8 @@ import { Suspense } from "react";
 import { CommandPalette } from "@/components/command/CommandPalette";
 import {
   Search,
-  LayoutDashboard,
-  Users,
-  MessageSquare,
-  HelpCircle,
-  Wallet,
-  Grid,
-  List,
-  ShieldCheck,
-  UserCheck,
-  AppWindow,
-  Settings,
   LogOut,
-  Zap,
-  ScanLine,
-  Bell,
   Lock,
-  History,
-  LifeBuoy,
 } from "lucide-react";
 import prisma from "@/lib/prisma";
 import { getActiveLibrary } from "@/lib/dashboard-utils";
@@ -139,7 +123,7 @@ async function DashboardAuthWrapper({ children }: { children: ReactNode }) {
           <div className="px-4 pt-3.5 pb-2 shrink-0">
             <Link href="/dashboard" className="flex items-center gap-2 group">
               <Image src="/final-logo.svg" alt="FocusX Logo" width={34} height={34} className="object-contain shrink-0" />
-              <span className="text-lg font-heading font-semibold text-sidebar-primary tracking-tight">FocusX</span>
+              <span className="text-lg font-heading font-semibold text-sidebar-foreground tracking-tight">FocusX</span>
             </Link>
             <div className="mt-2.5 flex items-center justify-between px-2.5 py-1.5 bg-background/60 hover:bg-background/90 border border-border/80 rounded-md text-xs text-muted-foreground shadow-2xs transition-colors cursor-pointer">
               <div className="flex items-center gap-2">
@@ -165,103 +149,8 @@ async function DashboardAuthWrapper({ children }: { children: ReactNode }) {
             )}
           </div>
           
-          <nav className="flex-1 px-3 py-1 space-y-0.5 overflow-y-auto overflow-x-hidden min-h-0 focusx-sidebar-scroll">
-            <div className="px-2 pt-1 pb-1 text-xs font-semibold text-muted-foreground/60">
-              Menu
-            </div>
-            {isVisible('/dashboard') && (
-              <NavItem href="/dashboard" icon={<LayoutDashboard />}>
-                Overview
-              </NavItem>
-            )}
-            {isVisible('/dashboard/students') && (
-              <NavItem href="/dashboard/students" icon={<Users />}>
-                Students
-              </NavItem>
-            )}
-            {isVisible('/dashboard/history') && (
-              <NavItem href="/dashboard/history" icon={<History />}>
-                Activity History
-              </NavItem>
-            )}
-            {isVisible('/dashboard/notifications') && (
-              <NavItem href="/dashboard/notifications" icon={<Bell />}>
-                Notifications
-              </NavItem>
-            )}
-            {isVisible('/dashboard/queries') && (
-              <NavItem href="/dashboard/queries" icon={<MessageSquare />}>
-                Queries
-              </NavItem>
-            )}
-            {isVisible('/dashboard/inquiries') && (
-              <NavItem href="/dashboard/inquiries" icon={<HelpCircle />}>
-                Inquiries
-              </NavItem>
-            )}
-            {isVisible('/dashboard/tickets') && (
-              <NavItem href="/dashboard/tickets" icon={<LifeBuoy />}>
-                Support Tickets
-              </NavItem>
-            )}
-            {isVisible('/dashboard/financials') && (
-              <NavItem href="/dashboard/financials" icon={<Wallet />}>
-                Financials
-              </NavItem>
-            )}
-            {isVisible('/dashboard/seats') && (
-              <NavItem href="/dashboard/seats" icon={<Grid />}>
-                Manage Seats
-              </NavItem>
-            )}
-            {isVisible('/dashboard/plans') && (
-              <NavItem href="/dashboard/plans" icon={<List />}>
-                Manage Plans
-              </NavItem>
-            )}
-            {isVisible('/dashboard/approvals') && (
-              <NavItem href="/dashboard/approvals" icon={<ShieldCheck />}>
-                Pending Approvals
-              </NavItem>
-            )}
-            {isVisible('/dashboard/scanner') && (
-              <NavItem href="/dashboard/scanner" icon={<ScanLine />}>
-                Web Scanner
-              </NavItem>
-            )}
-            {isVisible('/dashboard/hardware') && (
-              <NavItem href="/dashboard/hardware" icon={<ScanLine />}>
-                Hardware Setup
-              </NavItem>
-            )}
-            {isVisible('/dashboard/rules') && (
-              <NavItem href="/dashboard/rules" icon={<Zap />}>
-                Automations
-              </NavItem>
-            )}
-
-            {(isVisible('/dashboard/staff') || isVisible('/dashboard/widgets') || isVisible('/dashboard/settings')) && (
-              <div className="pt-2">
-                <div className="px-2 pb-1 text-xs font-semibold text-muted-foreground/60 border-t border-sidebar-border/40 pt-2">
-                  System
-                </div>
-                {isVisible('/dashboard/staff') && (
-                  <NavItem href="/dashboard/staff" icon={<UserCheck />}>
-                    Staff & Roles
-                  </NavItem>
-                )}
-                {isVisible('/dashboard/widgets') && (
-                  <NavItem href="/dashboard/widgets" icon={<AppWindow />}>
-                    Widgets
-                  </NavItem>
-                )}
-                {isVisible('/dashboard/settings') && (
-                  <NavItem href="/dashboard/settings" icon={<Settings />}>
-                    Settings
-                  </NavItem>
-                )}
-              </div>
-            )}
+          <nav aria-label="Dashboard" className="flex-1 px-3 py-1 overflow-y-auto overflow-x-hidden min-h-0 focusx-sidebar-scroll">
+            <DashboardNav allowedRoutes={allowedRoutes} />
           </nav>
 
           <div className="p-2.5 border-t border-sidebar-border shrink-0 bg-sidebar/50">
@@ -274,9 +163,8 @@ async function DashboardAuthWrapper({ children }: { children: ReactNode }) {
                   <span className="w-4 h-4 flex items-center justify-center shrink-0 [&>svg]:w-4 [&>svg]:h-4">
                     <LogOut className="w-4 h-4" />
                   </span>
-                  <span>Logout</span>
+                  <span>Sign out</span>
                 </div>
-                <span className="text-xs text-muted-foreground group-hover:text-destructive opacity-70">Sign out</span>
               </button>
             </form>
           </div>
@@ -287,9 +175,11 @@ async function DashboardAuthWrapper({ children }: { children: ReactNode }) {
           {/* Desktop Top Header Bar with Live Bell */}
           <header className="hidden md:flex h-14 border-b border-sidebar-border bg-card/60 backdrop-blur-md items-center justify-between px-8 sticky top-0 z-30 shrink-0">
             <div className="flex items-center gap-2">
-              <span className="text-[14px] font-medium text-foreground truncate max-w-[40ch]">
+              <span className="text-[14px] font-medium text-foreground truncate max-w-[32ch]">
                 {activeLib?.name || 'Dashboard'}
               </span>
+              <span aria-hidden="true" className="text-border">|</span>
+              <DashboardBreadcrumb />
             </div>
             <div className="flex items-center gap-3">
               <NotificationBell />
@@ -336,7 +226,10 @@ async function DashboardAuthWrapper({ children }: { children: ReactNode }) {
                 </form>
               </div>
             ) : (
-              children
+              <>
+                <InboxTabs allowedRoutes={allowedRoutes} />
+                {children}
+              </>
             )}
           </div>
         </main>
