@@ -509,7 +509,7 @@ export default function CozyWinterDashboard({ student, pledge, recentLogs, topSc
               <h2 className={`${playfair.className} text-xl text-[#f5ecd8]`}>The Arc Ledger</h2>
             </div>
             <span className={`${inter.className} text-[10px] tracking-widest text-[#a39687] uppercase`}>
-              {allLedgerLogs.length} of {TOTAL_ARC_DAYS} Days Active
+              {todayIST > ARC_END_KEY ? `${totalActiveDays} Total Active Days` : `${arcActiveDays} of ${TOTAL_ARC_DAYS} Days Active`}
             </span>
           </div>
 
