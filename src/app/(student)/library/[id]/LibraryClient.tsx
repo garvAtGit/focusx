@@ -1101,6 +1101,15 @@ export function LibraryClient({
                           scrollToSection('seat-section', 'start');
                         }
                       }}
+                      role="button"
+                      tabIndex={0}
+                      aria-pressed={isSelected}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          (e.currentTarget as HTMLElement).click();
+                        }
+                      }}
                       className={`flex flex-row bg-white rounded-2xl border transition-all duration-200 cursor-pointer overflow-hidden group relative active:scale-[0.99] active:bg-slate-50/50 ${isSelected ? 'border-primary shadow-md ring-1 ring-primary' : 'border-slate-200 shadow-sm hover:shadow-md hover:border-primary/50'}`}
                     >
                       
@@ -1312,24 +1321,24 @@ export function LibraryClient({
         </div>
 
         <Sheet open={showPaymentSheet} onOpenChange={setShowPaymentSheet}>
-          <SheetContent side="bottom" className="rounded-t-3xl max-h-[90vh]">
-            <SheetHeader className="px-1 text-left pb-4">
-              <SheetTitle className="text-2xl font-semibold">Choose Payment Method</SheetTitle>
+          <SheetContent side="bottom" className="rounded-t-2xl max-h-[90vh] px-5 pt-6 sm:mx-auto sm:max-w-lg sm:rounded-2xl sm:bottom-6">
+            <SheetHeader className="p-0 text-left pb-2">
+              <SheetTitle className="text-xl font-semibold">How would you like to pay?</SheetTitle>
               <SheetDescription>
-                How would you like to pay ₹{totalAmount.toFixed(0)} for your booking?
+                Your booking total is ₹{totalAmount.toFixed(0)}.
               </SheetDescription>
             </SheetHeader>
-            <div className="flex flex-col gap-3 pb-8 px-1">
+            <div className="flex flex-col gap-3 pb-6">
               <button
                 onClick={() => {
                   setPaymentMode("ONLINE");
                   setShowPaymentSheet(false);
                   setTimeout(() => handleCheckout("ONLINE"), 100);
                 }}
-                className="w-full py-4 px-4 bg-primary text-primary-foreground rounded-2xl font-semibold text-lg hover:opacity-90 transition-opacity flex justify-between items-center shadow-md"
+                className="w-full py-3.5 px-4 bg-primary text-primary-foreground rounded-xl font-semibold text-base hover:bg-primary/90 transition-colors flex justify-between items-center"
               >
-                <span>Pay Online-QR Code</span>
-                <span className="bg-primary-foreground/20 px-2 py-1 rounded text-sm tracking-widest font-semibold">₹{totalAmount.toFixed(0)}</span>
+                <span>Pay online now</span>
+                <span className="bg-primary-foreground/20 px-2 py-1 rounded text-sm font-semibold tabular-nums">₹{totalAmount.toFixed(0)}</span>
               </button>
               <button
                 onClick={() => {
@@ -1337,9 +1346,9 @@ export function LibraryClient({
                   setShowPaymentSheet(false);
                   setTimeout(() => handleCheckout("RECEPTION"), 100);
                 }}
-                className="w-full py-4 px-4 bg-muted text-foreground border border-border rounded-2xl font-semibold text-lg hover:bg-muted/80 transition-colors flex justify-between items-center"
+                className="w-full py-3.5 px-4 bg-card text-foreground border border-border rounded-xl font-semibold text-base hover:bg-muted transition-colors flex justify-between items-center"
               >
-                <span>Pay at Reception (Cash/Online)</span>
+                <span>Pay at reception (cash or online)</span>
               </button>
             </div>
           </SheetContent>

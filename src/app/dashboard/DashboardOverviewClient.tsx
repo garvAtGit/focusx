@@ -305,15 +305,43 @@ export function DashboardOverviewClient({
       {/* Page Title & Actions */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-[28px] font-semibold text-slate-900 tracking-tight leading-none">Dashboard Overview</h1>
-          <p className="text-sm font-medium text-slate-500 mt-2">Welcome back, {library.name}. Here is your library&apos;s pulse.</p>
+          <h1 className="text-[28px] font-semibold text-slate-900 tracking-tight leading-none">Today</h1>
+          <p className="text-sm text-slate-500 mt-2">{new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })} at {library.name}</p>
         </div>
         <div className="flex items-center gap-3">
-          <Link href="/dashboard/students" className="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-white text-sm font-semibold shadow-[0_2px_10px_-4px_var(--color-primary)] hover:opacity-90 transition-all active:scale-[0.98]">
-            + New Booking
+          <Link href="/dashboard/students" className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors">
+            + New booking
           </Link>
         </div>
       </div>
+
+      {/* Needs attention today: only what the owner should act on */}
+      {(() => {
+        const items = [
+          { count: pendingApprovals.length, label: pendingApprovals.length === 1 ? "booking request waiting for approval" : "booking requests waiting for approval", href: "/dashboard/approvals" },
+          { count: expiringCount, label: expiringCount === 1 ? "plan ends in the next 3 days" : "plans end in the next 3 days", href: "/dashboard/students?filter=expiring" },
+          { count: pendingQueries, label: pendingQueries === 1 ? "new query in the last 7 days" : "new queries in the last 7 days", href: "/dashboard/queries" },
+        ].filter((i) => i.count > 0);
+        return (
+          <section aria-label="Needs attention" className="rounded-xl border border-border bg-card shadow-sm">
+            <div className="px-5 pt-4 pb-2 text-[14px] font-medium text-muted-foreground">Needs attention</div>
+            {items.length === 0 ? (
+              <p className="px-5 pb-4 text-[14px] text-foreground">All clear. Nothing is waiting on you right now.</p>
+            ) : (
+              <ul className="divide-y divide-border">
+                {items.map((i) => (
+                  <li key={i.href}>
+                    <Link href={i.href} className="flex items-center justify-between gap-3 px-5 py-3 text-[14px] text-foreground hover:bg-muted/60 transition-colors">
+                      <span><span className="font-semibold tabular-nums">{i.count}</span> {i.label}</span>
+                      <ArrowRight className="w-4 h-4 text-muted-foreground shrink-0" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        );
+      })()}
 
       {/* Unassigned RFID Quick Assignment Banner */}
       {unassignedRfidLogs.length > 0 && (

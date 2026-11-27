@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   X,
@@ -16,6 +16,8 @@ import {
   CheckCircle2,
   AlertCircle,
   PauseCircle,
+  ChevronUp,
+  ChevronDown,
 } from "lucide-react";
 import { format } from "date-fns";
 
@@ -39,6 +41,11 @@ interface StudentDetailDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   onAction?: (action: string, student: StudentDrawerData) => void;
+  /** Move to the previous/next student in the current list (also ↑/↓ keys). */
+  onPrev?: () => void;
+  onNext?: () => void;
+  /** e.g. "3 of 16" */
+  position?: string;
 }
 
 export function StudentDetailDrawer({
@@ -46,7 +53,24 @@ export function StudentDetailDrawer({
   isOpen,
   onClose,
   onAction,
+  onPrev,
+  onNext,
+  position,
 }: StudentDetailDrawerProps) {
+  // Escape closes; ↑/↓ move between students while the panel is open.
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+      if (e.key === "Escape") onClose();
+      else if (e.key === "ArrowDown" && onNext) { e.preventDefault(); onNext(); }
+      else if (e.key === "ArrowUp" && onPrev) { e.preventDefault(); onPrev(); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isOpen, onClose, onNext, onPrev]);
+
   if (!student) return null;
 
   const startFormatted = student.startTime
@@ -91,13 +115,38 @@ export function StudentDetailDrawer({
                 </div>
               </div>
 
-              <button
-                onClick={onClose}
-                className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
-                aria-label="Close drawer"
-              >
-                <X className="w-5 h-5" />
-              </button>
+              <div className="flex items-center gap-1">
+                {(onPrev || onNext) && (
+                  <>
+                    {position && <span className="mr-1 text-[13px] text-muted-foreground tabular-nums">{position}</span>}
+                    <button
+                      onClick={onPrev}
+                      disabled={!onPrev}
+                      title="Previous student (↑)"
+                      aria-label="Previous student"
+                      className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors disabled:opacity-40 disabled:pointer-events-none"
+                    >
+                      <ChevronUp className="w-5 h-5" />
+                    </button>
+                    <button
+                      onClick={onNext}
+                      disabled={!onNext}
+                      title="Next student (↓)"
+                      aria-label="Next student"
+                      className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors disabled:opacity-40 disabled:pointer-events-none"
+                    >
+                      <ChevronDown className="w-5 h-5" />
+                    </button>
+                  </>
+                )}
+                <button
+                  onClick={onClose}
+                  className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+                  aria-label="Close panel"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
             </div>
 
             {/* Scrollable details */}

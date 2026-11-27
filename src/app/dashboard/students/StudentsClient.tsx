@@ -193,6 +193,7 @@ export function StudentsClient({
   const [search, setSearch] = useState(searchQuery)
   const [drawerStudent, setDrawerStudent] = useState<StudentDrawerData | null>(null)
   const [isDrawerOpen, setIsDrawerOpen] = useState(false)
+  const [drawerIndex, setDrawerIndex] = useState<number | null>(null)
   const [fullDirectoryBookings, setFullDirectoryBookings] = useState<BookingWithDetails[]>([])
   const [isClickLocked, setIsClickLocked] = useState(false)
   const [newlyAddedId, setNewlyAddedId] = useState<string | null>(null)
@@ -658,6 +659,30 @@ export function StudentsClient({
   }
 
   const displayedBookings = getFilteredBookings();
+
+  // Opens the side panel for the student at `index` in the current list, so
+  // ↑/↓ and the panel's previous/next buttons can walk the list.
+  const openDrawerAt = (index: number) => {
+    const booking = displayedBookings[index];
+    if (!booking) return;
+    const assignedSeat = seats.find(s => s.id === booking.seatId);
+    setDrawerStudent({
+      id: booking.student.id,
+      name: booking.student.name,
+      phone: booking.student.phone,
+      email: booking.student.email,
+      rfidTag: booking.student.rfidTag,
+      seatNumber: assignedSeat?.name ?? null,
+      planName: booking.plan?.name ?? null,
+      status: booking.status,
+      startTime: booking.startTime,
+      endTime: booking.endTime,
+      isPaused: booking.isPaused,
+      notes: booking.student.crmNote,
+    });
+    setDrawerIndex(index);
+    setIsDrawerOpen(true);
+  };
 
   // Renew Plan Math
   const renewBookingData = bookings.find(b => b.id === renewModalBookingId);
@@ -1401,21 +1426,7 @@ export function StudentsClient({
                         key={booking.id} 
                         onClick={() => {
                           if (isClickLocked) return;
-                          setDrawerStudent({
-                            id: booking.student.id,
-                            name: booking.student.name,
-                            phone: booking.student.phone,
-                            email: booking.student.email,
-                            rfidTag: booking.student.rfidTag,
-                            seatNumber: assignedSeat?.name ?? null,
-                            planName: booking.plan?.name ?? null,
-                            status: booking.status,
-                            startTime: booking.startTime,
-                            endTime: booking.endTime,
-                            isPaused: booking.isPaused,
-                            notes: booking.student.crmNote,
-                          });
-                          setIsDrawerOpen(true);
+                          openDrawerAt(index);
                         }}
                         className={`group bg-white px-8 py-5 border-b border-slate-50 last:border-0 hover:bg-slate-50/70 transition-all duration-300 flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6 relative overflow-hidden hover:shadow-[inset_4px_0_0_0_#4f46e5] cursor-pointer ${isClickLocked ? 'pointer-events-none opacity-85' : ''}`}
                       >
@@ -1762,21 +1773,7 @@ export function StudentsClient({
                         key={booking.id}
                         onClick={() => {
                           if (isClickLocked) return;
-                          setDrawerStudent({
-                            id: booking.student.id,
-                            name: booking.student.name,
-                            phone: booking.student.phone,
-                            email: booking.student.email,
-                            rfidTag: booking.student.rfidTag,
-                            seatNumber: assignedSeat?.name ?? null,
-                            planName: booking.plan?.name ?? null,
-                            status: booking.status,
-                            startTime: booking.startTime,
-                            endTime: booking.endTime,
-                            isPaused: booking.isPaused,
-                            notes: booking.student.crmNote,
-                          });
-                          setIsDrawerOpen(true);
+                          openDrawerAt(index);
                         }}
                         className={`group bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-100 hover:shadow-[0_20px_40px_rgb(0,0,0,0.08)] hover:-translate-y-1 transition-all duration-300 relative overflow-hidden flex flex-col cursor-pointer ${isClickLocked ? 'pointer-events-none opacity-85' : ''}`}
                       >
@@ -2759,6 +2756,9 @@ export function StudentsClient({
         student={drawerStudent}
         isOpen={isDrawerOpen}
         onClose={() => setIsDrawerOpen(false)}
+        position={drawerIndex !== null && displayedBookings.length > 1 ? `${drawerIndex + 1} of ${displayedBookings.length}` : undefined}
+        onPrev={drawerIndex !== null && drawerIndex > 0 ? () => openDrawerAt(drawerIndex - 1) : undefined}
+        onNext={drawerIndex !== null && drawerIndex < displayedBookings.length - 1 ? () => openDrawerAt(drawerIndex + 1) : undefined}
       />
     </>
   )
