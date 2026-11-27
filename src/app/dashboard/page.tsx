@@ -160,7 +160,7 @@ export default async function LibrarianDashboardPage() {
       studentId: log.userId,
       name: log.user?.name || 'Unknown',
       phone: log.user?.phone || '',
-      action: (log.status === 'OUT' ? 'CHECK_OUT' : 'CHECK_IN') as 'CHECK_IN' | 'CHECK_OUT',
+      action: (log.status === 'DENIED' ? 'DENIED' : log.status === 'OUT' ? 'CHECK_OUT' : 'CHECK_IN') as 'CHECK_IN' | 'CHECK_OUT' | 'DENIED',
       timestamp: log.timestamp
     }))
   ];
@@ -186,7 +186,7 @@ export default async function LibrarianDashboardPage() {
 
   // Formatting Today's Attendance
   // Formatting Today's Attendance
-  const todaysLogs = combinedLogs.filter(log => new Date(log.timestamp) >= startOfDay);
+  const todaysLogs = combinedLogs.filter(log => new Date(log.timestamp) >= startOfDay && (log.action as string) !== 'DENIED');
   const studentAttendanceMap = new Map();
 
   todaysLogs.forEach(log => {

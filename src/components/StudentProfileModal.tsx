@@ -436,7 +436,7 @@ export function StudentProfileModal({ studentId, open, onOpenChange, onChangeSea
             {/* Drawer Footer Actions */}
             <div className="p-5 bg-white border-t border-slate-200 shrink-0 flex flex-col gap-2.5">
               <div className="grid grid-cols-2 gap-2.5">
-                {onRenewPlan && (currentBooking?.status === 'CONFIRMED' || currentBooking?.status === 'COMPLETED') && (
+                {onRenewPlan && (currentBooking?.status === 'CONFIRMED' || currentBooking?.status === 'COMPLETED' || currentBooking?.status === 'CANCELLED') && (
                   <button 
                     onClick={() => {
                       onRenewPlan(currentBooking.id, currentBooking.planId, currentBooking.seatId || "NONE", currentBooking.hasLocker, currentBooking.standaloneLockerId);

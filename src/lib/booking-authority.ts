@@ -364,7 +364,10 @@ async function prepareSelection(
   const actor = { role: 'ADMIN' as const, isLibraryOwner: true } // Authorized beforehand
   const facts = await loadBookingFacts(draft, actor, tx)
 
-  if (input.sourceBookingId && (!facts.sourceBooking || facts.sourceBooking.studentId !== input.studentId || facts.sourceBooking.libraryId !== input.libraryId || facts.sourceBooking.status !== "CONFIRMED")) {
+  const allowedSourceStatuses: BookingStatus[] = draft.operation === "UPGRADE_PLAN"
+    ? [BookingStatus.CONFIRMED]
+    : [BookingStatus.CONFIRMED, BookingStatus.COMPLETED, BookingStatus.CANCELLED]
+  if (input.sourceBookingId && (!facts.sourceBooking || facts.sourceBooking.studentId !== input.studentId || facts.sourceBooking.libraryId !== input.libraryId || !allowedSourceStatuses.includes(facts.sourceBooking.status))) {
     throw new BookingAuthorityError("INVALID_BOOKING_STATE", "The source booking is not available for this account.")
   }
   if (draft.operation === "UPGRADE_PLAN" && (!facts.sourceBooking || facts.sourceBooking.endTime <= facts.authoritativeCurrentTime || facts.sourceBooking.startTime > facts.authoritativeCurrentTime)) {

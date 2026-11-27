@@ -172,31 +172,33 @@ export async function processAttendanceIntent(intent: AttendanceIntent) {
         }
       });
 
-      // Atomically trigger student notification for attendance event
-      try {
-        const { notifyAttendanceEvent } = await import("@/lib/notification-triggers");
-        await notifyAttendanceEvent({
-          checkinLogId: newCheckinLog.id,
-          studentId,
-          libraryId,
-          status: action,
-          timestamp,
-          isOfflineSync: intent.isOfflineSync === true,
-        }, tx);
-      } catch (notifErr) {
-        console.warn("[attendance-core] Attendance notification trigger warning:", notifErr);
-      }
-
       return {
         newStatus: action,
         logId: newCheckinLog.id,
-        outboxEventId: logicalEventId
+        outboxEventId: logicalEventId,
+        timestamp,
       };
     }, {
-      isolationLevel: 'Serializable'
+      isolationLevel: 'Serializable',
+      maxWait: 10000,
+      timeout: 20000,
     });
 
     // 5. Publish Realtime & Post-Processing
+    try {
+      const { notifyAttendanceEvent } = await import("@/lib/notification-triggers");
+      await notifyAttendanceEvent({
+        checkinLogId: txResult.logId,
+        studentId,
+        libraryId,
+        status: action,
+        timestamp: txResult.timestamp,
+        isOfflineSync: intent.isOfflineSync === true,
+      });
+    } catch (notifErr) {
+      console.warn("[attendance-core] Attendance notification trigger warning:", notifErr);
+    }
+
     try {
       const { publishOutbox } = await import("@/lib/realtime-publisher");
       await publishOutbox(txResult.outboxEventId);
