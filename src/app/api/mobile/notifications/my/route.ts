@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { adminAuth } from '@/lib/firebase/firebaseAdmin';
 import prisma from '@/lib/prisma';
+import { authFailureResponse } from '@/lib/mobile-request';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,8 +19,8 @@ export async function GET(req: Request) {
         return NextResponse.json({ error: 'Auth service unconfigured' }, { status: 503 });
       }
       decodedToken = await adminAuth.verifyIdToken(token);
-    } catch (error) {
-      return NextResponse.json({ error: 'Unauthorized: Invalid Firebase token' }, { status: 401 });
+    } catch (authError) {
+      return authFailureResponse(authError);
     }
 
     const user = await prisma.user.findFirst({

@@ -28,7 +28,9 @@ export default async function PendingApprovalsPage() {
       student: true,
       plan: true,
       seat: true,
-      standaloneLocker: true
+      standaloneLocker: true,
+      // The quoted price is the source of truth for what this booking costs.
+      bookingIntent: { select: { expectedAmountPaise: true } }
     },
     orderBy: { createdAt: "desc" }
   });
@@ -64,7 +66,7 @@ export default async function PendingApprovalsPage() {
               </thead>
               <tbody className="divide-y divide-border">
                 {pendingBookings.map((b) => (
-                  <tr key={b.id} className="hover:bg-muted/10 transition-colors">
+                  <tr key={b.id} data-testid={`booking-${b.id}`} className="hover:bg-muted/10 transition-colors">
                     <td className="p-4">
                       <StudentProfileTrigger studentId={b.studentId}>
                         <div className="font-medium text-primary hover:underline">{b.student.name}</div>

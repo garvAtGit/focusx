@@ -6,7 +6,7 @@ import {
   UserCheck, LayoutGrid, Timer, BellRing, 
   TrendingUp, ArrowUpRight, ArrowDownRight, ArrowRight,
   MoreHorizontal, ChevronDown, CheckCircle2, CheckSquare, Settings, Settings2, FileText, 
-  MapPin, LogIn, LogOut, CreditCard, Wallet, BookOpen, UserPlus
+  MapPin, LogIn, LogOut, CreditCard, Wallet, BookOpen, UserPlus, XCircle
 } from "lucide-react";
 import { 
   AreaChart, Area, XAxis, YAxis, CartesianGrid, 
@@ -932,8 +932,8 @@ export function DashboardOverviewClient({
                                {log.name.substring(0, 2).toUpperCase()}
                            </div>
                            <div className="absolute -bottom-1 -right-1 p-1 bg-white rounded-full shadow-sm">
-                             <div className={`p-1 rounded-full ${log.action === 'CHECK_IN' ? 'bg-emerald-500' : 'bg-slate-400'} text-white`}>
-                               {log.action === 'CHECK_IN' ? <LogIn className="w-3 h-3" /> : <LogOut className="w-3 h-3" />}
+                             <div className={`p-1 rounded-full ${log.action === 'CHECK_IN' ? 'bg-emerald-500' : log.action === 'DENIED' ? 'bg-rose-500' : 'bg-slate-400'} text-white`}>
+                               {log.action === 'CHECK_IN' ? <LogIn className="w-3 h-3" /> : log.action === 'DENIED' ? <XCircle className="w-3 h-3" /> : <LogOut className="w-3 h-3" />}
                              </div>
                            </div>
                          </div>
@@ -946,8 +946,8 @@ export function DashboardOverviewClient({
                                <span className="text-[11px] font-bold text-slate-400">{log.time}</span>
                              </div>
                            </div>
-                           <div className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-widest shrink-0 ml-2 ${log.action === 'CHECK_IN' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>
-                             {log.action === 'CHECK_IN' ? 'CHECK IN' : 'CHECK OUT'}
+                           <div className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-widest shrink-0 ml-2 ${log.action === 'CHECK_IN' ? 'bg-emerald-100 text-emerald-700' : log.action === 'DENIED' ? 'bg-rose-100 text-rose-700' : 'bg-rose-100 text-rose-700'}`}>
+                             {log.action === 'CHECK_IN' ? 'CHECK IN' : log.action === 'DENIED' ? 'DENIED' : 'CHECK OUT'}
                            </div>
                          </div>
                        </div>

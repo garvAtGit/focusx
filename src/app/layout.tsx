@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   description: "Find and book premium study libraries starting at ₹500/mo. Compare seats, amenities & ratings on FocusX — India's study space platform.",
   openGraph: {
     title: "FocusX | Book Premium Study Libraries",
-    description: "Find and book premium study libraries starting at ₹500/mo. Compare seats, amenities & ratings on FocusX.",
+    description: "Find study libraries, compare their listed plans and amenities, and book a seat on FocusX.",
     url: "https://www.focusx.in",
     siteName: "FocusX",
     images: [
@@ -43,7 +43,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "FocusX | Book Premium Study Libraries",
-    description: "Find and book premium study libraries starting at ₹500/mo. Compare seats, amenities & ratings on FocusX.",
+    description: "Find study libraries, compare their listed plans and amenities, and book a seat on FocusX.",
     images: ["/final-logo.svg"],
   },
   icons: {

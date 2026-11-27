@@ -42,11 +42,23 @@ export async function addExpense(formData: FormData): Promise<ExpenseActionResul
       return { success: false, error: authCheck.error };
     }
 
+    // Optional bill date (YYYY-MM-DD, India time); defaults to now. No future dates.
+    const dateStr = formData.get("date");
+    let date: Date | undefined;
+    if (typeof dateStr === "string" && dateStr) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return { success: false, error: "Invalid date" };
+      date = new Date(`${dateStr}T12:00:00+05:30`);
+      if (!Number.isFinite(date.getTime()) || date.getTime() > Date.now() + 86_400_000) {
+        return { success: false, error: "Choose a date that is not in the future" };
+      }
+    }
+
     await prisma.expense.create({
       data: {
         libraryId,
-        name,
+        name: name.trim().slice(0, 120),
         amount,
+        ...(date ? { date } : {}),
       }
     });
 

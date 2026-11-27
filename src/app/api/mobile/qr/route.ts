@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
 import { adminAuth } from '@/lib/firebase/firebaseAdmin';
 import prisma from '@/lib/prisma';
+import { authFailureResponse } from '@/lib/mobile-request';
 
 export async function GET(req: Request) {
   try {
@@ -15,7 +16,7 @@ export async function GET(req: Request) {
     try {
       decodedToken = await adminAuth!.verifyIdToken(token);
     } catch (error) {
-      return NextResponse.json({ error: 'Invalid token' }, { status: 401 });
+      return authFailureResponse(error);
     }
 
     const user = await prisma.user.findUnique({

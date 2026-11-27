@@ -11,8 +11,21 @@
 // Force test environment safely without triggering TypeScript readonly constraint
 Reflect.set(process.env, 'NODE_ENV', 'test');
 
+// A developer shell can inherit provider credentials even without loading .env.
+// Unit/integration workers must never send real OTPs, payments or device events.
+for (const key of Object.keys(process.env)) {
+  if (/^(WHATSAPP_|RAZORPAY_|NEXT_PUBLIC_RAZORPAY_|CASHFREE_|FIREBASE_|MQTT_)/.test(key)
+    || ['EXPO_ACCESS_TOKEN', 'SENTRY_DSN', 'NEXT_PUBLIC_SENTRY_DSN'].includes(key)) {
+    delete process.env[key];
+  }
+}
+
 // Isolated local database URL (points to local test container only, never cloud Supabase)
-process.env.DATABASE_URL = process.env.TEST_DATABASE_URL || 'postgresql://postgres:testpassword@127.0.0.1:5432/focusx_test';
+const isolatedDatabase = process.env.TEST_DATABASE_URL || 'postgresql://postgres:testpassword@127.0.0.1:5432/focusx_test';
+if (!['localhost', '127.0.0.1', '[::1]', 'postgres'].includes(new URL(isolatedDatabase).hostname)) {
+  throw new Error('Test isolation refused a non-local TEST_DATABASE_URL');
+}
+process.env.DATABASE_URL = isolatedDatabase;
 process.env.DIRECT_URL = process.env.DATABASE_URL;
 
 // Fake mock Upstash credentials (tests will never connect to live Upstash)

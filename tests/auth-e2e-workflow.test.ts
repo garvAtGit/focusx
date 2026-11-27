@@ -1,4 +1,5 @@
-import { describe, it } from 'node:test';
+import { describe, it, before, after, mock } from 'node:test';
+import { redis } from '../src/lib/redis';
 import assert from 'node:assert/strict';
 import {
   generateNumericOtp,
@@ -6,6 +7,27 @@ import {
   verifyWhatsAppOtp,
 } from '../src/lib/whatsapp-otp-service';
 import { verifyFirebaseIdToken } from '../src/lib/verify-firebase-token';
+
+// OTP security is exercised against an expiring Redis fixture. Network retries
+// are transport behavior and must not mask attempt-count or single-use checks.
+const otpRedis = new Map<string, { value: unknown; until: number }>();
+before(() => {
+  const read = (key: string) => { const row = otpRedis.get(key); if (row && row.until > Date.now()) return row; otpRedis.delete(key); return undefined; };
+  // Upstash's auto-pipeline proxy intercepts instance methods. Mock its HTTP
+  // transport so the actual command serialization/deserialization still runs.
+  const transport = (redis as unknown as { client: { request: (input: unknown) => Promise<unknown> } }).client;
+  const execute = (command: unknown[]) => {
+    const [raw, key, value, ...options] = command;
+    const name = String(raw).toLowerCase();
+    if (name === 'get') return { result: read(String(key))?.value ?? null };
+    if (name === 'ttl') { const row = read(String(key)); return { result: row ? Math.ceil((row.until - Date.now()) / 1000) : -2 }; }
+    if (name === 'set') { const ex = options.findIndex(option => String(option).toLowerCase() === 'ex'); otpRedis.set(String(key), { value, until: Date.now() + (ex < 0 ? 300 : Number(options[ex + 1])) * 1000 }); return { result: 'OK' }; }
+    if (name === 'del') return { result: command.slice(1).reduce<number>((count, item) => count + Number(otpRedis.delete(String(item))), 0) };
+    throw new Error('Unsupported OTP fixture command: ' + name);
+  };
+  mock.method(transport, 'request', async (input: { path?: string[]; body: unknown[] }) => input.path?.includes('pipeline') ? input.body.map(command => execute(command as unknown[])) : execute(input.body));
+});
+after(() => mock.restoreAll());
 
 describe('End-to-End Authentication Workflow & Edge Cases Suite', () => {
   // Helper: simulate phone normalization matching login/page.tsx & whatsapp-otp/verify
@@ -70,7 +92,7 @@ describe('End-to-End Authentication Workflow & Edge Cases Suite', () => {
       // Immediate second request must trigger cooldown error
       const second = await createAndStoreWhatsAppOtp(phone);
       assert.ok(second.error, 'Second immediate request must return rate-limit error');
-      assert.match(second.error, /Please wait \d+ seconds/);
+      assert.match(second.error, /Please wait \d+(?:s| seconds)/);
     });
   });
 
@@ -79,12 +101,12 @@ describe('End-to-End Authentication Workflow & Edge Cases Suite', () => {
       const phone = `+9177777${Math.floor(10000 + Math.random() * 90000)}`;
       const { otp } = await createAndStoreWhatsAppOtp(phone);
 
-      const wrong = verifyWhatsAppOtp(phone, '000000');
+      const wrong = await verifyWhatsAppOtp(phone, '000000');
       assert.equal(wrong.valid, false);
       assert.match(wrong.error!, /Incorrect OTP code/);
 
       // Successful verification with correct OTP after 1 wrong attempt
-      const correct = verifyWhatsAppOtp(phone, otp);
+      const correct = await verifyWhatsAppOtp(phone, otp);
       assert.equal(correct.valid, true);
     });
 
@@ -94,17 +116,17 @@ describe('End-to-End Authentication Workflow & Edge Cases Suite', () => {
 
       // Attempt 5 incorrect tries (attempts reach 5)
       for (let i = 0; i < 5; i++) {
-        const res = verifyWhatsAppOtp(phone, '111111');
+        const res = await verifyWhatsAppOtp(phone, '111111');
         assert.equal(res.valid, false);
       }
 
       // Next attempt exceeds limit and burns the OTP
-      const exceeded = verifyWhatsAppOtp(phone, '111111');
+      const exceeded = await verifyWhatsAppOtp(phone, '111111');
       assert.equal(exceeded.valid, false);
       assert.match(exceeded.error!, /Too many incorrect attempts/);
 
       // Even correct OTP is now burned and rejected
-      const burned = verifyWhatsAppOtp(phone, otp);
+      const burned = await verifyWhatsAppOtp(phone, otp);
       assert.equal(burned.valid, false);
       assert.match(burned.error!, /OTP expired or not found/);
     });
@@ -113,11 +135,11 @@ describe('End-to-End Authentication Workflow & Edge Cases Suite', () => {
       const phone = `+9155555${Math.floor(10000 + Math.random() * 90000)}`;
       const { otp } = await createAndStoreWhatsAppOtp(phone);
 
-      const firstTry = verifyWhatsAppOtp(phone, otp);
+      const firstTry = await verifyWhatsAppOtp(phone, otp);
       assert.equal(firstTry.valid, true, 'First attempt must succeed');
 
       // Replay attack / double-click with identical OTP must fail immediately
-      const replayTry = verifyWhatsAppOtp(phone, otp);
+      const replayTry = await verifyWhatsAppOtp(phone, otp);
       assert.equal(replayTry.valid, false, 'Consumed OTP must not be reusable');
       assert.match(replayTry.error!, /OTP expired or not found/);
     });

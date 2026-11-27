@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   RecaptchaVerifier,
@@ -40,6 +41,8 @@ function getErrorMessage(error: unknown, fallback: string) {
 }
 
 export default function LoginPage() {
+  const searchParams = useSearchParams()
+  const partnerIntent = searchParams.get('intent') === 'partner' || searchParams.get('returnUrl') === '/onboarding'
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
   const [otp, setOtp] = useState('')
@@ -106,7 +109,7 @@ export default function LoginPage() {
               window.location.href = returnUrl;
               return;
             } else {
-              const dest = await getPostLoginRedirect();
+              const dest = await getPostLoginRedirect(new URLSearchParams(window.location.search).get('intent') === 'partner' ? 'partner' : undefined);
               if (dest && dest !== '/login' && dest !== window.location.pathname) {
                 window.location.href = dest;
                 return;
@@ -375,7 +378,7 @@ export default function LoginPage() {
           window.location.href = returnUrl
         } else {
           try {
-            const dest = await getPostLoginRedirect()
+            const dest = await getPostLoginRedirect(new URLSearchParams(window.location.search).get('intent') === 'partner' ? 'partner' : undefined)
             window.location.href = dest || '/student/dashboard'
           } catch {
             window.location.href = '/student/dashboard'
@@ -452,7 +455,7 @@ export default function LoginPage() {
               <Image src="/final-logo.svg" alt="FocusX Logo" width={26} height={26} className="object-contain" />
             </div>
             <h1 className="text-2xl font-bold tracking-tight text-slate-900">Welcome</h1>
-            <p className="text-sm text-slate-500 mt-1">Sign in or create your student account</p>
+            <p className="text-sm text-slate-500 mt-1">{partnerIntent ? 'Sign in to list and manage your library' : 'Sign in or create your student account'}</p>
           </div>
 
           <AnimatePresence mode="wait">

@@ -537,6 +537,8 @@ export function LibraryClient({
       ? selectedPlan.price - (selectedPlan.price * selectedPlan.discount / 100) 
       : selectedPlan.price;
 
+    // A seat locker and a standalone locker are mutually exclusive (the booking
+    // engine blocks choosing both), so only one is ever charged.
     if (seatHasMandatoryLocker) {
       lockerCost = (selectedSeat.lockerPriceDaily || 0) * selectedPlan.validityDays;
     } else if (selectedStandaloneLockerId) {
@@ -544,12 +546,13 @@ export function LibraryClient({
         (item) => item.id === selectedStandaloneLockerId,
       );
       if (locker) {
-        // Prorate standalone lockers based on 28-day month (matches server pricing-policy.ts)
+        // Standalone lockers are priced per 30-day month (matches server pricing-policy.ts)
         lockerCost = lockerChargePaise(locker.price, selectedPlan.validityDays) / 100;
       }
     }
     
-    if (selectedSeat?.type === 'PREMIUM' && selectedSeat?.premiumPriceDaily) {
+    // The premium surcharge applies to reserved (FIXED) plans only, as on the server.
+    if (selectedPlan.type === 'FIXED' && selectedSeat?.type === 'PREMIUM' && selectedSeat?.premiumPriceDaily) {
       premiumSurcharge = selectedSeat.premiumPriceDaily * selectedPlan.validityDays;
       if (selectedSeat.syncPremiumOffers !== false && selectedPlan.discount) {
         premiumSurcharge -= (premiumSurcharge * selectedPlan.discount / 100);
@@ -896,7 +899,7 @@ export function LibraryClient({
                 <span className="flex items-center gap-1 text-success bg-success/10 px-2 py-0.5 rounded text-xs border border-success/20"><Check className="w-3 h-3" /> Verified</span>
               )}
               <span className="flex items-center gap-1"><MapPin className="w-4 h-4" /> {library.locality || library.address.split(',')[0]} {library.metroStation ? `· ${library.metroDistance} km from ${library.metroStation}` : ''}</span>
-              <span className="flex items-center gap-1"><Clock className="w-4 h-4" /> {library.openingTime || "08:00"} – {library.closingTime || "22:00"}</span>
+              <span className="flex items-center gap-1"><Clock className="w-4 h-4" /> {library.openingTime && library.closingTime ? `${library.openingTime} – ${library.closingTime}` : 'Hours not listed'}</span>
             </div>
           </div>
           
@@ -923,7 +926,7 @@ export function LibraryClient({
           <section className="space-y-4">
             <h2 className="text-2xl font-bold font-heading tracking-tight">About</h2>
             <div className="flex flex-wrap gap-4 text-sm font-medium text-muted-foreground bg-muted/30 p-4 rounded-xl border border-border">
-              <span className="flex items-center gap-1.5"><Clock className="w-4 h-4 text-primary" /> {library.openingTime || "08:00"} - {library.closingTime || "22:00"}</span>
+              <span className="flex items-center gap-1.5"><Clock className="w-4 h-4 text-primary" /> {library.openingTime && library.closingTime ? `${library.openingTime} – ${library.closingTime}` : 'Hours not listed'}</span>
               {library.managerPhone && <span className="flex items-center gap-1.5"><Phone className="w-4 h-4 text-primary" /> {library.managerPhone}</span>}
               {library.seatsAvailable && <span className="flex items-center gap-1.5"><Check className="w-4 h-4 text-primary" /> {library.seatsAvailable} Seats Available</span>}
             </div>
@@ -1084,7 +1087,8 @@ export function LibraryClient({
                   
                   return (
                     <div 
-                      key={plan.id} 
+                      key={plan.id}
+                      data-testid={`plan-${plan.id}`}
                       onClick={() => {
                         setSelectedPlan(plan);
                         if (plan.type === "FLEXIBLE") {

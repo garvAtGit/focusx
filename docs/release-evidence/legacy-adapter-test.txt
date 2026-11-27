@@ -1,0 +1,82 @@
+Recorded log completion time (UTC): 2026-11-21T22:35:42.578Z
+
+TAP version 13
+# [db] pool -> 127.0.0.1:5432 (session/direct mode)
+# ===============================================================
+# FOCUSX PHASE 3: PRODUCTION RELIABILITY & EVENT DELIVERY TESTS
+# ===============================================================
+# Suite 1: Outbox Retry Policy, DLQ & Error Sanitization
+#   [PASS] Test 1: Exponential backoff scales geometrically (2s, 4s, 8s, 16s)
+#   [PASS] Test 2: Backoff is bounded at 300,000ms max ceiling
+#   [PASS] Test 3: Transitions to DEAD_LETTER when attempts reach maxAttempts
+#   [PASS] Test 4: Sanitizer redacts JWT service role keys and auth tokens
+#   [PASS] Test 5: Sanitizer redacts Bearer headers and database connection strings
+# Suite 2: Database Outbox Concurrency & Lock Leases
+#   [FAIL] Test 6: Claim outbox batch using PostgreSQL FOR UPDATE SKIP LOCKED
+#          
+# Invalid `prisma.realtimeOutbox.create()` invocation in
+# C:\\Users\\thees\\Compound\\Desktop\\01_Active Projects\\Library Near\\dashboard\\tests\\test_phase3_reliability.ts:106:47
+#   103 // Insert 5 test outbox records
+#   104 const testIds: string[] = [];
+#   105 for (let i = 0; i < 5; i++) {
+# ΓåÆ 106   const rec = await prisma.realtimeOutbox.create(
+# connect EACCES 127.0.0.1:5432
+#   [FAIL] Test 7: Expired lease reclamation allows recovery from worker crash
+#          
+# Invalid `prisma.realtimeOutbox.create()` invocation in
+# C:\\Users\\thees\\Compound\\Desktop\\01_Active Projects\\Library Near\\dashboard\\tests\\test_phase3_reliability.ts:180:53
+#   177 
+#   178 await runAsyncTest("Expired lease reclamation allows recovery from worker crash", async () => {
+#   179   // Create an item with an expired lease (locked 120 seconds ago)
+# ΓåÆ 180   const expiredItem = await prisma.realtimeOutbox.create(
+# connect EACCES 127.0.0.1:5432
+# Suite 3: Idempotent Event Ingestion & Database Idempotency
+#   [FAIL] Test 8: Postgres unique constraint on eventId prevents duplicate CheckinLog records
+#          
+# Invalid `prisma.library.findFirst()` invocation in
+# C:\\Users\\thees\\Compound\\Desktop\\01_Active Projects\\Library Near\\dashboard\\tests\\test_phase3_reliability.ts:224:40
+#   221 console.log("\\nSuite 3: Idempotent Event Ingestion & Database Idempotency");
+#   222 
+#   223 await runAsyncTest("Postgres unique constraint on eventId prevents duplicate CheckinLog records", async () => {
+# ΓåÆ 224   let library = await prisma.library.findFirst(
+# connect EACCES 127.0.0.1:5432
+# Suite 4: Heartbeat Telemetry & Authorization Reconciliation
+#   [FAIL] Test 9: Heartbeat updates Relay online status and telemetry metrics in Postgres
+#          
+# Invalid `prisma.library.findFirst()` invocation in
+# C:\\Users\\thees\\Compound\\Desktop\\01_Active Projects\\Library Near\\dashboard\\tests\\test_phase3_reliability.ts:280:40
+#   277 console.log("\\nSuite 4: Heartbeat Telemetry & Authorization Reconciliation");
+#   278 
+#   279 await runAsyncTest("Heartbeat updates Relay online status and telemetry metrics in Postgres", async () => {
+# ΓåÆ 280   let library = await prisma.library.findFirst(
+# connect EACCES 127.0.0.1:5432
+#   [PASS] Test 10: Reconciliation is required when server revision > client revision
+#   [PASS] Test 11: Reconciliation is rejected when server revision <= client revision
+# Suite 5: Firmware Journal Replay & Compaction Algorithm
+#   [PASS] Test 12: Journal parser loads unacknowledged events and prunes ACKed events
+#   [PASS] Test 13: Journal compaction correctly identifies when all entries are ACKed
+#   [PASS] Test 14: HTTP 400 response quarantines invalid payload without queue deadlock
+# ===============================================================
+# RESULTS: 10 / 14 TESTS PASSED
+# ===============================================================
+# Subtest: tests\\test_phase3_reliability.js
+not ok 1 - tests\\test_phase3_reliability.js
+  ---
+  duration_ms: 1486.7786
+  type: 'test'
+  location: 'C:\\Users\\thees\\Compound\\Desktop\\01_Active Projects\\Library Near\\dashboard\\tests\\test_phase3_reliability.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1496.5838

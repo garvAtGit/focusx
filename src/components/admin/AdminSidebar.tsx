@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import {
+  Gauge,
   LayoutDashboard,
   Building2,
   Users,
@@ -79,6 +80,11 @@ const NAV_ITEMS = [
     label: 'System & Outbox',
     href: '/admin/system',
     icon: Activity,
+  },
+  {
+    label: 'Service Status',
+    href: '/admin/status',
+    icon: Gauge,
   },
 ];
 

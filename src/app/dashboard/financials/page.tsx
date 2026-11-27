@@ -1,390 +1,294 @@
 import { formatStandardDate } from "@/lib/date-utils";
-import { calculateBookingTotal } from "@/lib/pricing-utils";
+import { getFinanceReport, FINANCE_PAGE_SIZE, type FinanceTransaction } from '@/lib/finance-report';
+import { formatRupees, reportDates, reportPage } from '@/lib/finance-money';
 import { getSession } from "@/app/actions/auth-actions";
-import prisma from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { Wallet, TrendingUp, DollarSign, TrendingDown, CreditCard, Info } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Download, Info, ReceiptIndianRupee, ShieldAlert, Wallet } from "lucide-react";
 import FinancialCharts from "./FinancialCharts";
 import { ExpenseForm, DeleteExpenseButton } from "./ExpenseForm";
 import DateRangeFilter from "@/components/DateRangeFilter";
 import { getActiveLibrary } from "@/lib/dashboard-utils";
 import { hasPermission } from "@/lib/permissions";
-import { MathReveal } from "./MathReveal";
+
+const card = "bg-white rounded-3xl border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_rgba(15,23,42,0.04)]";
+
+function periodLabel(from: string, to: string) {
+  const f = new Date(`${from}T00:00:00Z`);
+  const t = new Date(`${to}T00:00:00Z`);
+  const opts = { day: 'numeric', month: 'short', timeZone: 'UTC' } as const;
+  if (from === to) return f.toLocaleDateString('en-IN', { ...opts, year: 'numeric' });
+  const sameYear = f.getUTCFullYear() === t.getUTCFullYear();
+  return `${f.toLocaleDateString('en-IN', sameYear ? opts : { ...opts, year: 'numeric' })} – ${t.toLocaleDateString('en-IN', { ...opts, year: 'numeric' })}`;
+}
+
+function source(ref: string | null) {
+  if (!ref) return 'Added by staff';
+  if (ref.startsWith('pay_') || ref.startsWith('order_')) return 'App payment';
+  if (ref.startsWith('plink_')) return 'Payment link';
+  if (ref.startsWith('RENEWAL_')) return 'Renewal';
+  if (ref.startsWith('RECEPTION_')) return 'Desk request';
+  return 'Added by staff';
+}
+
+function Amount({ t }: { t: FinanceTransaction }) {
+  const m = t.money;
+  if (!m.counted) {
+    return <div className="text-right"><div className="text-[14px] font-semibold text-slate-400 line-through">{formatRupees(m.pricePaise)}</div><div className="text-[11px] text-slate-400 mt-0.5">Cancelled · not counted</div></div>;
+  }
+  const paid = m.cashPaise + m.onlinePaise + m.otherPaise;
+  const method = m.cashPaise && m.onlinePaise ? 'Cash + online' : m.cashPaise ? 'Cash' : m.onlinePaise ? 'Online' : 'Paid';
+  return (
+    <div className="text-right">
+      <div className="text-[15px] font-bold text-slate-900 tabular-nums">{formatRupees(paid)}</div>
+      <div className="text-[11px] text-slate-500 mt-0.5">
+        {method}{m.basis === 'inferred' && <span title="The amount was not saved on this booking, so its price and payment method are used."> · from plan price</span>}
+      </div>
+      {m.duePaise > 0 && <div className="text-[11px] font-semibold text-amber-700 mt-0.5">{formatRupees(m.duePaise)} due</div>}
+    </div>
+  );
+}
 
 export default async function FinancialsPage({
   searchParams
 }: {
-  searchParams: Promise<{ from?: string, to?: string, page?: string }>
+  searchParams: Promise<{ from?: string, to?: string, page?: string, expensePage?: string }>
 }) {
   const session = await getSession();
-  if (!session) {
-    redirect("/login");
-  }
+  if (!session) redirect("/login");
 
   const library = await getActiveLibrary(session);
   if (!library) redirect("/onboarding");
 
-  const canViewFinancials = await hasPermission(session, library.id, 'financials.view');
-  if (!canViewFinancials) {
-    redirect("/dashboard");
-  }
-
+  if (!await hasPermission(session, library.id, 'financials.view')) redirect("/dashboard");
   const canManageFinancials = await hasPermission(session, library.id, 'financials.manage');
 
   const sp = await searchParams;
-  const fromDate = sp?.from ? new Date(sp.from) : undefined;
-  const toDate = sp?.to ? new Date(sp.to) : undefined;
-  
-  if (toDate) {
-    toDate.setHours(23, 59, 59, 999);
+  const currentPage = reportPage(sp.page);
+  const expensePage = reportPage(sp.expensePage);
+  const pageLink = (page: number, expenses: number) => '?' + new URLSearchParams({ ...(sp.from ? { from: sp.from } : {}), ...(sp.to ? { to: sp.to } : {}), page: String(page), expensePage: String(expenses) });
+
+  const header = (
+    <div>
+      <h1 className="text-[28px] font-black text-slate-900 tracking-tight leading-none">Financials</h1>
+      <p className="text-sm text-slate-500 mt-2">Money in from plans sold, minus refunds and expenses.</p>
+    </div>
+  );
+  const filter = (
+    <div className={`${card} px-4 sm:px-5 py-3`}>
+      <Suspense fallback={<div className="h-9" />}><DateRangeFilter /></Suspense>
+    </div>
+  );
+
+  let range;
+  try { range = reportDates(sp.from, sp.to); }
+  catch (error) {
+    return <div className="w-full space-y-6 pb-10">{header}{filter}<p role="alert" className="text-sm font-medium text-rose-600">{error instanceof Error ? error.message : 'Choose a valid date range'}</p></div>;
   }
 
-  const dateFilter = fromDate || toDate ? {
-    gte: fromDate,
-    lte: toDate
-  } : undefined;
-
-  const bookings = await prisma.booking.findMany({
-    where: { 
-      libraryId: library.id,
-      status: { in: ['CONFIRMED', 'COMPLETED'] },
-      ...(dateFilter ? { createdAt: dateFilter } : {})
-    },
-    include: {
-      plan: true,
-      standaloneLocker: true,
-      student: true,
-      seat: true,
-      bookingIntent: true
-    },
-    orderBy: { createdAt: 'desc' }
-  });
-
-  const cancelledBookings = await prisma.booking.findMany({
-    where: { 
-      libraryId: library.id,
-      status: 'CANCELLED',
-      ...(dateFilter ? { createdAt: dateFilter } : {})
-    },
-    include: {
-      plan: true,
-      student: true,
-      bookingIntent: true
-    },
-    orderBy: { updatedAt: 'desc' }
-  });
-
-  // Fetch expenses
-  const expensesList = await prisma.expense.findMany({
-    where: { 
-      libraryId: library.id,
-      ...(dateFilter ? { date: dateFilter } : {})
-    },
-    orderBy: { createdAt: 'desc' }
-  });
-
-  const currentPage = parseInt(sp?.page || '1', 10);
-  const perPage = 15;
-  const totalPages = Math.ceil(bookings.length / perPage);
-  const paginatedBookings = bookings.slice((currentPage - 1) * perPage, currentPage * perPage);
-
-  let totalRealizedRevenue = 0;
-  let totalCashCollected = 0;
-  let totalOnlineCollected = 0;
-  let totalDuesPending = 0;
-
-  bookings.forEach(b => {
-    const total = calculateBookingTotal(b);
-    totalRealizedRevenue += total;
-
-    if (b.amountPaidCashPaise != null || b.amountPaidOnlinePaise != null || b.amountDuePaise != null) {
-      totalCashCollected += (b.amountPaidCashPaise || 0) / 100;
-      totalOnlineCollected += (b.amountPaidOnlinePaise || 0) / 100;
-      totalDuesPending += (b.amountDuePaise || 0) / 100;
-    } else {
-      // Legacy bookings fallback
-      if (b.paymentRef?.startsWith('RECEPTION_')) {
-        totalCashCollected += total;
-      } else {
-        totalOnlineCollected += total;
-      }
-    }
-  });
-
-  let totalLostRevenue = 0;
-  cancelledBookings.forEach(b => {
-    totalLostRevenue += calculateBookingTotal(b);
-  });
-
-  const suspiciousRevocations = cancelledBookings.filter(b => {
-    const diffInHours = (new Date(b.updatedAt).getTime() - new Date(b.createdAt).getTime()) / (1000 * 60 * 60);
-    return diffInHours > 24;
-  });
-
-  const totalExpenses = expensesList.reduce((acc, curr) => acc + curr.amount, 0);
-  const netProfit = totalRealizedRevenue - totalExpenses;
+  const report = await getFinanceReport(library.id, range.from, range.until, currentPage, expensePage);
+  const { totals, transactions, expenses, count } = report;
+  const totalPages = Math.max(1, Math.ceil(count / FINANCE_PAGE_SIZE));
+  const expensePages = Math.max(1, Math.ceil(report.expenseCount / FINANCE_PAGE_SIZE));
+  const margin = totals.collectedPaise > 0 ? Math.round((totals.profitPaise / totals.collectedPaise) * 100) : null;
+  const inShare = (part: number) => totals.collectedPaise > 0 ? `${(part / totals.collectedPaise) * 100}%` : '0%';
+  const exportHref = '/api/dashboard/financials/export?' + new URLSearchParams({ libraryId: library.id, from: range.fromDay, to: range.toDay });
 
   return (
-    <div className="w-full space-y-8 font-sans pb-10">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-[28px] font-black text-slate-900 tracking-tight leading-none">Financial Overview</h1>
-          <p className="text-sm font-medium text-slate-500 mt-2">Track your real cash flow, expenses, and net profit.</p>
+    <div className="w-full space-y-6 font-sans pb-10">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
+        {header}
+        <div className="flex items-center gap-3">
+          <span className="text-sm font-semibold text-slate-700">{periodLabel(range.fromDay, range.toDay)}</span>
+          <a href={exportHref} className="inline-flex items-center gap-2 min-h-10 px-4 rounded-xl border border-slate-200 bg-white text-[13px] font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-[#2D64F5]">
+            <Download className="w-4 h-4" aria-hidden /> Export CSV
+          </a>
         </div>
       </div>
 
-      <div className="bg-white px-6 py-3 rounded-full shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200">
-        <Suspense fallback={<div className="h-10" />}>
-          <DateRangeFilter />
-        </Suspense>
+      {filter}
+
+      {/* Headline figures */}
+      <section aria-label="Summary" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div className="bg-slate-900 rounded-3xl p-6 text-white relative overflow-hidden">
+          <div className="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-[#2D64F5]/30 blur-3xl pointer-events-none" />
+          <div className="relative">
+            <p className="text-[13px] font-semibold text-slate-300">Net profit</p>
+            <p className={`text-[34px] font-black tracking-tight mt-3 tabular-nums ${totals.profitPaise < 0 ? 'text-rose-300' : 'text-white'}`}>{formatRupees(totals.profitPaise)}</p>
+            <p className="text-[12px] text-slate-400 mt-2">
+              {margin === null ? 'No money in yet' : totals.profitPaise >= 0 ? `${margin}% of money in kept as profit` : 'Expenses are more than money in'}
+            </p>
+          </div>
+        </div>
+
+        <div className={`${card} p-6`}>
+          <div className="flex items-start justify-between">
+            <p className="text-[13px] font-semibold text-slate-500">Money in</p>
+            <span className="p-2 rounded-xl bg-emerald-50"><ArrowUpRight className="w-4 h-4 text-emerald-600" aria-hidden /></span>
+          </div>
+          <p className="text-[30px] font-black text-slate-900 tracking-tight mt-1 tabular-nums">{formatRupees(totals.collectedPaise)}</p>
+          <div className="mt-3 h-2 rounded-full bg-slate-100 overflow-hidden flex" aria-hidden>
+            <div className="bg-emerald-500" style={{ width: inShare(totals.cashPaise) }} />
+            <div className="bg-[#2D64F5]" style={{ width: inShare(totals.onlinePaise) }} />
+            <div className="bg-slate-400" style={{ width: inShare(totals.otherPaise) }} />
+          </div>
+          <dl className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-slate-600">
+            <div className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-emerald-500" /><dt>Cash</dt><dd className="font-semibold text-slate-900 tabular-nums">{formatRupees(totals.cashPaise)}</dd></div>
+            <div className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-[#2D64F5]" /><dt>Online</dt><dd className="font-semibold text-slate-900 tabular-nums">{formatRupees(totals.onlinePaise)}</dd></div>
+            {totals.otherPaise > 0 && <div className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-slate-400" /><dt>Method not saved</dt><dd className="font-semibold text-slate-900 tabular-nums">{formatRupees(totals.otherPaise)}</dd></div>}
+          </dl>
+        </div>
+
+        <div className={`${card} p-6`}>
+          <div className="flex items-start justify-between">
+            <p className="text-[13px] font-semibold text-slate-500">Expenses</p>
+            <span className="p-2 rounded-xl bg-rose-50"><ArrowDownRight className="w-4 h-4 text-rose-600" aria-hidden /></span>
+          </div>
+          <p className="text-[30px] font-black text-slate-900 tracking-tight mt-1 tabular-nums">{formatRupees(totals.expensesPaise)}</p>
+          <p className="text-[12px] text-slate-500 mt-3">{report.expenseCount} {report.expenseCount === 1 ? 'bill' : 'bills'} dated in this period</p>
+          {totals.refundsPaise > 0 && <p className="text-[12px] text-slate-500 mt-1">+ {formatRupees(totals.refundsPaise)} refunded to students</p>}
+        </div>
+
+        <div className={`${card} p-6`}>
+          <div className="flex items-start justify-between">
+            <p className="text-[13px] font-semibold text-slate-500">Still to collect</p>
+            <span className="p-2 rounded-xl bg-amber-50"><Wallet className="w-4 h-4 text-amber-600" aria-hidden /></span>
+          </div>
+          <p className={`text-[30px] font-black tracking-tight mt-1 tabular-nums ${totals.duePaise > 0 ? 'text-amber-700' : 'text-slate-900'}`}>{formatRupees(totals.duePaise)}</p>
+          <p className="text-[12px] text-slate-500 mt-3">Unpaid dues on plans sold in this period. Not counted in profit until paid.</p>
+        </div>
+      </section>
+
+      {/* How profit is worked out, and the trend */}
+      <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
+        <section aria-labelledby="breakdown" className={`${card} p-6 lg:col-span-2`}>
+          <h2 id="breakdown" className="text-[16px] font-bold text-slate-900">How profit is worked out</h2>
+          <dl className="mt-4 divide-y divide-slate-100 text-[14px]">
+            <div className="flex justify-between py-2.5"><dt className="font-semibold text-slate-900">Money in</dt><dd className="font-bold text-slate-900 tabular-nums">{formatRupees(totals.collectedPaise)}</dd></div>
+            <div className="flex justify-between py-2.5"><dt className="text-slate-600">Refunds</dt><dd className="font-semibold text-slate-900 tabular-nums">− {formatRupees(totals.refundsPaise)}</dd></div>
+            <div className="flex justify-between py-2.5"><dt className="text-slate-600">Expenses</dt><dd className="font-semibold text-slate-900 tabular-nums">− {formatRupees(totals.expensesPaise)}</dd></div>
+            <div className="flex justify-between pt-3"><dt className="font-bold text-slate-900">Net profit</dt><dd className={`font-black tabular-nums ${totals.profitPaise < 0 ? 'text-rose-600' : 'text-emerald-700'}`}>{formatRupees(totals.profitPaise)}</dd></div>
+          </dl>
+          <p className="text-[12px] text-slate-500 mt-3">
+            {totals.bookings} {totals.bookings === 1 ? 'plan' : 'plans'} sold, worth {formatRupees(totals.salesPaise)}{totals.duePaise > 0 ? `; ${formatRupees(totals.duePaise)} of that is still to collect` : ''}.
+          </p>
+          <div className="mt-4 rounded-2xl bg-slate-50 p-3.5 text-[12px] leading-relaxed text-slate-600 flex gap-2.5">
+            <Info className="w-4 h-4 shrink-0 mt-0.5 text-slate-400" aria-hidden />
+            <p>
+              Counts plans sold in this period and the bills dated in it. Cancelled bookings (wrong dates, re-entries, unpaid requests) bring in nothing.
+              {totals.inferred > 0 && <> For {totals.inferred} {totals.inferred === 1 ? 'booking' : 'bookings'} the amount paid was not saved, so the plan price and the payment method chosen (cash or online) are used.</>}
+            </p>
+          </div>
+        </section>
+
+        <section aria-labelledby="trend" className={`${card} p-6 lg:col-span-3`}>
+          <div className="flex items-center justify-between gap-4">
+            <h2 id="trend" className="text-[16px] font-bold text-slate-900">Money in vs expenses</h2>
+            <div className="flex items-center gap-4 text-[12px] text-slate-600">
+              <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-[#16a34a]" />Money in</span>
+              <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-[#f43f5e]" />Expenses</span>
+            </div>
+          </div>
+          <div className="mt-4"><FinancialCharts days={report.daily} from={range.fromDay} to={range.toDay} /></div>
+        </section>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 relative">
-        
-        {/* 1. Net Profit (Hero) */}
-        <div className="bg-slate-900 p-7 rounded-[3rem] border border-slate-800 shadow-[0_8px_30px_rgba(0,0,0,0.12)] hover:border-slate-700 transition-all duration-300 group flex flex-col justify-between h-full relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-[#0085FF] opacity-20 blur-[50px] rounded-full pointer-events-none"></div>
-          <div className="flex justify-between items-start mb-6 relative z-10">
-            <span className="text-sm font-bold text-slate-300">Net Profit</span>
-            <div className="p-2.5 bg-slate-800 rounded-xl group-hover:bg-slate-700 transition-colors tooltip-trigger relative">
-              <DollarSign className="w-5 h-5 text-[#0085FF]" />
-            </div>
-          </div>
-          <div className="relative z-10">
-            <h3 className="text-4xl font-black text-white tracking-tight">₹{netProfit.toLocaleString()}</h3>
-            <div className="mt-4 flex items-center gap-2">
-              <span className={`w-1.5 h-1.5 rounded-full ${netProfit >= 0 ? 'bg-emerald-400' : 'bg-rose-400'}`}></span>
-              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">{netProfit >= 0 ? "Profitable" : "Operating at a loss"}</span>
-            </div>
-            <MathReveal mathText="REALIZED REVENUE - TOTAL EXPENSES" theme="dark" />
-          </div>
-        </div>
-
-        {/* 2. Realized Revenue */}
-        <div className="bg-[#C6F135] p-7 rounded-[3rem] border border-[#b5e022] shadow-[0_8px_30px_rgba(198,241,53,0.15)] hover:-translate-y-1 transition-all duration-300 group flex flex-col justify-between relative overflow-hidden">
-          <div className="absolute -right-6 -top-6 w-32 h-32 bg-white opacity-20 rounded-full blur-[40px] pointer-events-none"></div>
-          <div className="flex justify-between items-start mb-6 relative z-10">
-            <span className="text-sm font-bold text-slate-800">Realized Revenue</span>
-            <div className="p-2.5 bg-white/40 backdrop-blur-sm rounded-xl">
-              <TrendingUp className="w-5 h-5 text-slate-900" />
-            </div>
-          </div>
-          <div className="relative z-10 mt-auto">
-            <h3 className="text-4xl font-black text-slate-900 tracking-tight drop-shadow-sm">₹{(totalCashCollected + totalOnlineCollected).toLocaleString()}</h3>
-            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-bold text-slate-700">
-              <span className="bg-white/50 px-2 py-1 rounded-md">Cash: ₹{totalCashCollected.toLocaleString()}</span>
-              <span className="bg-white/50 px-2 py-1 rounded-md">Online: ₹{totalOnlineCollected.toLocaleString()}</span>
-              {totalDuesPending > 0 && <span className="bg-rose-500 text-white px-2 py-1 rounded-md">Dues: ₹{totalDuesPending.toLocaleString()}</span>}
-            </div>
-          </div>
-        </div>
-
-        {/* 3. Total Expenses */}
-        <div className="bg-white p-7 rounded-[3rem] border border-slate-200 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:-translate-y-1 transition-all duration-300 group flex flex-col justify-between">
-          <div className="flex justify-between items-start mb-6">
-            <span className="text-sm font-bold text-slate-500">Total Expenses</span>
-            <div className="p-2.5 bg-slate-50 rounded-xl group-hover:bg-slate-100 transition-colors">
-              <Wallet className="w-5 h-5 text-slate-900" />
-            </div>
-          </div>
-          <div className="mt-auto">
-            <h3 className="text-4xl font-black text-slate-900 tracking-tight">₹{totalExpenses.toLocaleString()}</h3>
-            <MathReveal mathText="SUM OF ALL RECORDED EXPENSES (BILLS, RENT)." theme="light" />
-          </div>
-        </div>
-
-        {/* 4. Lost / Revoked */}
-        <div className="bg-white p-7 rounded-[3rem] border border-slate-200 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:-translate-y-1 transition-all duration-300 group flex flex-col justify-between relative overflow-hidden">
-          <div className="absolute -right-12 -top-12 w-72 h-72 bg-rose-500/10 rounded-full blur-[60px] pointer-events-none"></div>
-          <div className="flex justify-between items-start mb-6 relative z-10">
-            <span className="text-sm font-bold text-slate-500">Lost / Revoked</span>
-            <div className="p-2.5 bg-white border border-slate-100 shadow-sm rounded-xl">
-              <TrendingDown className="w-5 h-5 text-rose-500" />
-            </div>
-          </div>
-          <div className="relative z-10 mt-auto">
-            <h3 className="text-4xl font-black text-slate-900 tracking-tight">₹{totalLostRevenue.toLocaleString()}</h3>
-            <MathReveal mathText="SUM OF ALL CANCELLED BOOKINGS. ALREADY EXCLUDED FROM REVENUE." theme="light" />
-          </div>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6 items-start">
-        
-        {/* Expenses Manager */}
-        <div className="bg-white border border-slate-200/60 rounded-[3rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] flex flex-col overflow-hidden h-[500px]">
-          <div className="p-8 border-b border-slate-100 bg-slate-50/50 flex-shrink-0">
-            <h2 className="text-xl font-black text-slate-900 tracking-tight">Manage Expenses</h2>
-            <p className="text-[13px] font-semibold text-slate-500 mt-1">Add monthly bills or one-time expenses here.</p>
-          </div>
-          
-          <div className="p-8 flex-1 overflow-y-auto">
-            <ExpenseForm libraryId={library.id} />
-
-            <div className="mt-8">
-              <h3 className="text-[11px] font-black text-slate-400 mb-4 uppercase tracking-widest">Recent Expenses</h3>
-              {expensesList.length === 0 ? (
-                <div className="text-sm text-slate-500 py-8 text-center border-2 border-dashed border-slate-100 rounded-2xl">
-                  No expenses recorded yet.
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  {expensesList.map(exp => (
-                    <div key={exp.id} className="flex items-center justify-between p-4 border border-slate-100 rounded-2xl bg-white shadow-sm hover:shadow-md transition-shadow">
-                      <div>
-                        <p className="font-bold text-[15px] text-slate-900 leading-tight">{exp.name}</p>
-                        <p className="text-xs font-semibold text-slate-500 mt-0.5">{formatStandardDate(exp.date)}</p>
-                      </div>
-                      <div className="flex items-center gap-4">
-                        <span className="font-black text-[15px] text-rose-500">₹{exp.amount.toLocaleString()}</span>
-                        <DeleteExpenseButton expenseId={exp.id} libraryId={library.id} />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Charts */}
-        <div className="bg-white border border-slate-200/60 rounded-[3rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] flex flex-col overflow-hidden h-[500px]">
-          <div className="p-8 border-b border-slate-100 bg-slate-50/50 flex-shrink-0">
-            <h2 className="text-xl font-black text-slate-900 tracking-tight">Profit vs Expenses</h2>
-            <p className="text-[13px] font-semibold text-slate-500 mt-1">Visual breakdown of your financial health.</p>
-          </div>
-          
-          <div className="p-6 flex-1 flex items-center justify-center">
-            <FinancialCharts revenue={totalRealizedRevenue} expenses={totalExpenses} netProfit={netProfit} />
-          </div>
-        </div>
-      </div>
-
-      {session.role === 'ADMIN' && suspiciousRevocations.length > 0 && (
-        <div className="bg-rose-50 border border-rose-200/60 rounded-[3rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] flex flex-col overflow-hidden">
-          <div className="p-8 border-b border-rose-100 flex items-center justify-between bg-white/50">
+      {session.role === 'ADMIN' && report.suspiciousRevocations.length > 0 && (
+        <section aria-labelledby="revocations" className="rounded-3xl border border-rose-200 bg-rose-50/60 p-6">
+          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
             <div>
-              <h2 className="text-xl font-black text-rose-600 tracking-tight flex items-center gap-3">
-                <TrendingDown className="w-6 h-6" /> Suspicious Revocations
-              </h2>
-              <p className="text-[13px] font-semibold text-rose-500/80 mt-1 max-w-2xl">
-                These plans were revoked more than 24 hours after they were purchased. This could indicate a librarian collected cash for a long-term plan, then manually cancelled it later to pocket the difference.
-              </p>
+              <h2 id="revocations" className="text-[16px] font-bold text-rose-700 flex items-center gap-2"><ShieldAlert className="w-5 h-5" aria-hidden /> Plans cancelled more than a day after sale</h2>
+              <p className="text-[13px] text-rose-700/80 mt-1 max-w-2xl">Worth a check: a plan paid in cash and cancelled days later takes that money out of these totals.</p>
             </div>
-            <span className="bg-rose-600 text-white text-[10px] uppercase tracking-widest px-3 py-1.5 rounded-full font-black shadow-sm shrink-0">Requires Audit</span>
+            <span className="self-start bg-rose-600 text-white text-[11px] font-bold px-3 py-1 rounded-full">Admin review</span>
           </div>
-          
-          <div className="p-8 bg-white/30 space-y-4">
-            {suspiciousRevocations.map(b => {
-              const diffInDays = Math.floor((new Date(b.updatedAt).getTime() - new Date(b.createdAt).getTime()) / (1000 * 60 * 60 * 24));
-              const hoursDiff = Math.floor((new Date(b.updatedAt).getTime() - new Date(b.createdAt).getTime()) / (1000 * 60 * 60)) % 24;
-              let price = b.plan?.price || 0;
-              if (b.plan?.discount) price -= (price * b.plan.discount / 100);
-              
+          <ul className="mt-4 space-y-2">
+            {report.suspiciousRevocations.map((b) => {
+              const hours = Math.floor((new Date(b.updatedAt).getTime() - new Date(b.createdAt).getTime()) / 3_600_000);
               return (
-                <div key={b.id} className="bg-white rounded-2xl p-5 border border-rose-100 shadow-sm flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center hover:border-rose-300 transition-colors">
+                <li key={b.id} className="bg-white rounded-2xl border border-rose-100 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
-                    <div className="font-black text-slate-900 text-[15px]">{b.student?.name} <span className="text-slate-400 font-mono text-[11px] ml-2 font-semibold">{b.student?.uniqueId}</span></div>
-                    <div className="text-[13px] font-semibold text-slate-500 mt-1">Plan: <span className="font-bold text-slate-900">{b.plan?.name}</span> (₹{price})</div>
-                    <div className="text-[13px] font-semibold text-slate-500 mt-1">Reason: <span className="italic text-rose-500">&ldquo;{b.revokedReason || 'No reason provided'}&rdquo;</span></div>
+                    <p className="font-semibold text-slate-900 text-[14px]">{b.studentName ?? 'Unknown'} <span className="text-slate-400 font-mono text-[11px] ml-1">{b.uniqueId}</span></p>
+                    <p className="text-[12px] text-slate-500 mt-0.5">{b.planName} · {formatRupees(b.pricePaise)} · “{b.revokedReason || 'No reason given'}”</p>
                   </div>
-                  <div className="flex flex-col items-end gap-1.5">
-                    <span className="font-black text-rose-600 bg-rose-50 border border-rose-100 px-3 py-1.5 rounded-xl text-[11px] uppercase tracking-wider">
-                      Revoked {diffInDays > 0 ? `${diffInDays} days ` : ''}{hoursDiff} hours late
-                    </span>
-                    <span className="text-[11px] font-bold text-slate-400">{formatStandardDate(b.updatedAt)}</span>
-                  </div>
-                </div>
+                  <span className="text-[12px] font-semibold text-rose-700">Cancelled {hours >= 24 ? `${Math.floor(hours / 24)}d ${hours % 24}h` : `${hours}h`} after sale</span>
+                </li>
               );
             })}
-          </div>
-        </div>
+          </ul>
+        </section>
       )}
 
-      <div className="bg-white rounded-[3rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200 flex flex-col overflow-hidden">
-        <div className="px-8 py-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/50 z-10">
-           <h2 className="text-xl font-black text-slate-900 tracking-tight">Transaction History</h2>
-        </div>
-        
-        <div className="overflow-x-auto p-0">
-          <table className="w-full text-left border-collapse min-w-[800px]">
-            <thead className="bg-white border-b border-slate-100">
-              <tr>
-                <th className="p-6 text-[10px] uppercase tracking-widest font-black text-slate-400">Date & Time</th>
-                <th className="p-6 text-[10px] uppercase tracking-widest font-black text-slate-400">Student & Plan</th>
-                <th className="p-6 text-[10px] uppercase tracking-widest font-black text-slate-400">Payment Ref</th>
-                <th className="p-6 text-[10px] uppercase tracking-widest font-black text-slate-400 text-right">Amount</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {paginatedBookings.length === 0 ? (
-                <tr><td colSpan={4} className="p-8 text-center text-[13px] font-semibold text-slate-500">No transactions found for this period.</td></tr>
-              ) : (
-                paginatedBookings.map((b) => {
-                  const price = calculateBookingTotal(b);
-                  
-                  const isRazorpay = b.paymentRef?.startsWith('pay_');
-                  const isManual = b.paymentRef?.startsWith('MANUAL_');
-                  const isRenewal = b.paymentRef?.startsWith('RENEWAL_');
-                  const isReception = b.paymentRef?.startsWith('RECEPTION_');
-                  
-                  let payMethod = "Cash/Manual";
-                  if (isRazorpay) payMethod = "Razorpay";
-                  else if (isRenewal) payMethod = b.paymentRef?.includes('ONLINE') ? "Renewal (Online)" : "Renewal (Cash)";
-                  else if (isReception) payMethod = b.paymentRef?.includes('ONLINE') ? "Reception (Online)" : "Reception (Cash)";
-                  else if (isManual && b.paymentRef?.includes('ONLINE')) payMethod = "Manual (Online)";
-
-                  return (
-                    <tr key={b.id} className="hover:bg-slate-50/50 transition-colors group">
-                      <td className="px-6 py-5 whitespace-nowrap">
-                        <div className="text-[14px] font-bold text-slate-900">{formatStandardDate(b.createdAt)}</div>
-                        <div className="text-[11px] font-semibold text-slate-500 mt-1">{b.createdAt.toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' })}</div>
-                      </td>
-                      <td className="px-6 py-5">
-                        <div className="text-[15px] font-bold text-slate-900">{b.student?.name || 'Unknown'}</div>
-                        <div className="text-[12px] font-semibold text-slate-500 mt-1">{b.plan?.name || 'Custom Plan'}</div>
-                      </td>
-                      <td className="px-6 py-5">
-                        <div className="font-mono text-[12px] font-bold text-slate-600">{b.paymentRef || 'No Ref'}</div>
-                        <div className="mt-1.5 flex">
-                          <span className="bg-slate-100 px-2 py-1 rounded-md text-[9px] uppercase font-black text-slate-500 tracking-wider">
-                            {payMethod}
-                          </span>
-                        </div>
-                      </td>
-                      <td className="px-6 py-5 text-right">
-                        <div className="text-[16px] font-black text-emerald-500 bg-emerald-50 inline-block px-3 py-1 rounded-xl">+₹{price.toFixed(0)}</div>
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        {totalPages > 1 && (
-          <div className="flex flex-col sm:flex-row justify-between items-center p-6 border-t border-slate-100 bg-slate-50/50 gap-4">
-            <p className="text-[13px] font-semibold text-slate-500">
-              Showing <span className="font-bold text-slate-900">{((currentPage - 1) * perPage) + 1}</span> to <span className="font-bold text-slate-900">{Math.min(currentPage * perPage, bookings.length)}</span> of <span className="font-bold text-slate-900">{bookings.length}</span> transactions
-            </p>
-            <div className="flex gap-2">
-              <a 
-                href={`?from=${sp?.from || ''}&to=${sp?.to || ''}&page=${Math.max(1, currentPage - 1)}`}
-                className={`px-4 py-2 rounded-xl border border-slate-200 text-[13px] font-bold shadow-sm ${currentPage === 1 ? 'opacity-50 cursor-not-allowed pointer-events-none bg-slate-50' : 'bg-white hover:bg-slate-50 text-slate-900 transition-colors'}`}
-              >
-                Previous
-              </a>
-              <a 
-                href={`?from=${sp?.from || ''}&to=${sp?.to || ''}&page=${Math.min(totalPages, currentPage + 1)}`}
-                className={`px-4 py-2 rounded-xl border border-slate-200 text-[13px] font-bold shadow-sm ${currentPage === totalPages ? 'opacity-50 cursor-not-allowed pointer-events-none bg-slate-50' : 'bg-white hover:bg-slate-50 text-slate-900 transition-colors'}`}
-              >
-                Next
-              </a>
-            </div>
+      <div className="grid grid-cols-1 xl:grid-cols-5 gap-4 items-start">
+        {/* Transactions */}
+        <section aria-labelledby="transactions" className={`${card} xl:col-span-3 overflow-hidden`}>
+          <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
+            <h2 id="transactions" className="text-[16px] font-bold text-slate-900">Plans sold</h2>
+            <span className="text-[12px] text-slate-500">{count} {count === 1 ? 'booking' : 'bookings'}</span>
           </div>
-        )}
+          {transactions.length === 0 ? (
+            <p className="p-10 text-center text-sm text-slate-500">No plans sold in this period.</p>
+          ) : (
+            <ul className="divide-y divide-slate-100">
+              {transactions.map((t) => (
+                <li key={t.id} className={`px-6 py-4 flex items-center justify-between gap-4 ${t.money.counted ? '' : 'bg-slate-50/60'}`}>
+                  <div className="min-w-0">
+                    <p className="text-[14px] font-semibold text-slate-900 truncate">{t.studentName || 'Unknown student'}</p>
+                    <p className="text-[12px] text-slate-500 mt-0.5 truncate">{t.planName || 'Plan'} · {source(t.paymentRef)} · {formatStandardDate(t.createdAt)}</p>
+                  </div>
+                  <Amount t={t} />
+                </li>
+              ))}
+            </ul>
+          )}
+          {totalPages > 1 && (
+            <div className="flex items-center justify-between px-6 py-4 border-t border-slate-100 bg-slate-50/50 gap-4">
+              <p className="text-[12px] text-slate-500">{(currentPage - 1) * FINANCE_PAGE_SIZE + 1}–{Math.min(currentPage * FINANCE_PAGE_SIZE, count)} of {count}</p>
+              <div className="flex gap-2">
+                <a href={pageLink(Math.max(1, currentPage - 1), expensePage)} aria-disabled={currentPage === 1}
+                  className={`inline-flex items-center min-h-9 px-3.5 rounded-lg border border-slate-200 text-[13px] font-semibold ${currentPage === 1 ? 'pointer-events-none opacity-40 bg-slate-50' : 'bg-white hover:bg-slate-50 text-slate-900'}`}>Previous</a>
+                <a href={pageLink(Math.min(totalPages, currentPage + 1), expensePage)} aria-disabled={currentPage === totalPages}
+                  className={`inline-flex items-center min-h-9 px-3.5 rounded-lg border border-slate-200 text-[13px] font-semibold ${currentPage === totalPages ? 'pointer-events-none opacity-40 bg-slate-50' : 'bg-white hover:bg-slate-50 text-slate-900'}`}>Next</a>
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* Expenses */}
+        <section aria-labelledby="expenses" className={`${card} xl:col-span-2 overflow-hidden`}>
+          <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
+            <h2 id="expenses" className="text-[16px] font-bold text-slate-900 flex items-center gap-2"><ReceiptIndianRupee className="w-4 h-4 text-slate-400" aria-hidden />Expenses</h2>
+            <span className="text-[12px] text-slate-500">{formatRupees(totals.expensesPaise)}</span>
+          </div>
+          {canManageFinancials && <div className="px-6 py-5 border-b border-slate-100"><ExpenseForm libraryId={library.id} /></div>}
+          {expenses.length === 0 ? (
+            <p className="p-10 text-center text-sm text-slate-500">No expenses in this period.{canManageFinancials ? ' Add rent, electricity, salaries and other bills above.' : ''}</p>
+          ) : (
+            <ul className="divide-y divide-slate-100">
+              {expenses.map((e) => (
+                <li key={e.id} className="px-6 py-3.5 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-[14px] font-semibold text-slate-900 truncate capitalize">{e.name}</p>
+                    <p className="text-[12px] text-slate-500 mt-0.5">{formatStandardDate(e.date)}</p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[14px] font-bold text-slate-900 tabular-nums">{formatRupees(e.amountPaise)}</span>
+                    {canManageFinancials && <DeleteExpenseButton expenseId={e.id} libraryId={library.id} name={e.name} />}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+          {expensePages > 1 && (
+            <div className="flex items-center justify-between px-6 py-4 border-t border-slate-100 bg-slate-50/50">
+              <p className="text-[12px] text-slate-500">Page {expensePage} of {expensePages}</p>
+              <div className="flex gap-2">
+                {expensePage > 1 && <a className="inline-flex items-center min-h-9 px-3.5 rounded-lg border border-slate-200 bg-white text-[13px] font-semibold" href={pageLink(currentPage, expensePage - 1)}>Previous</a>}
+                {expensePage < expensePages && <a className="inline-flex items-center min-h-9 px-3.5 rounded-lg border border-slate-200 bg-white text-[13px] font-semibold" href={pageLink(currentPage, expensePage + 1)}>Next</a>}
+              </div>
+            </div>
+          )}
+        </section>
       </div>
     </div>
   )

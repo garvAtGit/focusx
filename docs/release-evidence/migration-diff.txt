@@ -1,0 +1,10 @@
+Read-only schema comparison attempted 2026-11-21T22:32:04.409Z
+Status: 1
+Loaded Prisma config from prisma.config.ts.
+
+Error: P1001
+
+Can't reach database server at `aws-1-ap-southeast-1.pooler.supabase.com:5432`
+
+Please make sure your database server is running at `aws-1-ap-southeast-1.pooler.supabase.com:5432`.
+

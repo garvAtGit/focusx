@@ -11,8 +11,6 @@ export const metadata: Metadata = {
   description: 'Raise and manage B2B operations and hardware support tickets for your library.',
 };
 
-export const maxDuration = 30;
-
 export default async function DashboardTicketsPage() {
   const session = await getSession();
   if (!session) redirect('/login');
@@ -31,7 +29,7 @@ export default async function DashboardTicketsPage() {
         select: { name: true, phone: true, profilePhotoUrl: true },
       },
       messages: {
-        where: getTicketMessageWhereClause(false),
+        where: getTicketMessageWhereClause(session.role === 'ADMIN'),
         orderBy: { createdAt: 'desc' },
         take: 1,
         select: { content: true, senderRole: true, createdAt: true },

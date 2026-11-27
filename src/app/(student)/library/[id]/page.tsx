@@ -1,3 +1,4 @@
+import { libraryStructuredData, jsonLd } from '@/lib/public-seo';
 import { notFound } from "next/navigation"
 import type { Metadata } from "next"
 import { cache } from "react"
@@ -30,9 +31,9 @@ export async function generateMetadata({
   const plansToUse = monthlyPlans.length > 0 ? monthlyPlans : library.plans;
   const minPrice = plansToUse.length > 0
     ? Math.min(...plansToUse.map((plan) => plan.price))
-    : 500;
+    : null;
   const title = `${library.name} — Study Library in ${area}`;
-  const description = `Book a seat at ${library.name}, a premium study library in ${area}${library.city ? `, ${library.city}` : ''}. Plans from ₹${minPrice}/mo with verified amenities. Reserve on FocusX.`;
+  const description = `Book a seat at ${library.name}, a premium study library in ${area}${library.city ? `, ${library.city}` : ''}. ${minPrice === null ? 'See current plans and amenities.' : `Listed plans from ₹${minPrice}.`} Reserve on FocusX.`;
   const canonical = `${APP_URL}/library/${id}`;
   const image = library.photos.length > 0 ? library.photos[0] : "/final-logo.svg";
 
@@ -69,47 +70,13 @@ export default async function LibraryDetailsPage({
     return notFound()
   }
 
-  // Generate JSON-LD Structured Data
-  const monthlyPlansLD = library.plans.filter((plan) => plan.validityDays >= 28);
-  const plansToUseLD = monthlyPlansLD.length > 0 ? monthlyPlansLD : library.plans;
-  const minPriceLD = plansToUseLD.length > 0 
-    ? Math.min(...plansToUseLD.map((plan) => plan.price))
-    : 500;
-  const maxPrice = library.plans.length > 0 
-    ? Math.max(...library.plans.map((plan) => plan.price))
-    : 2000;
-
-  const schema = {
-    "@context": "https://schema.org",
-    "@type": ["LocalBusiness", "Library"],
-    "name": library.name,
-    "image": library.photos.length > 0 ? library.photos[0] : "/final-logo.svg",
-    "address": {
-      "@type": "PostalAddress",
-      "streetAddress": library.address,
-      "addressLocality": library.locality || library.city || "Delhi",
-      "addressRegion": library.state || "Delhi",
-      "postalCode": library.pinCode || "110001",
-      "addressCountry": "IN"
-    },
-    "priceRange": `₹${minPriceLD} - ₹${maxPrice}`,
-    "telephone": library.managerPhone || "",
-    "url": `${APP_URL}/library/${library.id}`,
-    "openingHoursSpecification": [
-      {
-        "@type": "OpeningHoursSpecification",
-        "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-        "opens": library.openingTime || "06:00",
-        "closes": library.closingTime || "22:00"
-      }
-    ]
-  };
+  const schema = libraryStructuredData(library);
 
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(schema) }}
       />
       <LibraryClient 
         library={library} 

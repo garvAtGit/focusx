@@ -133,7 +133,7 @@ describe('Professional E2E & Depth Verification Suite', () => {
     test('Cache keys conform to expected namespacing', () => {
       const libId = 'lib_test_123';
       assert.equal(activeBookingsCacheKey(libId), 'library:lib_test_123:active_bookings');
-      assert.equal(libraryDetailsCacheKey(libId), 'library:lib_test_123');
+      assert.equal(libraryDetailsCacheKey(libId), 'library:public:v2:lib_test_123');
       assert.equal(librarySeatLayoutCacheKey(libId), 'library:lib_test_123:seat_layout');
     });
   });

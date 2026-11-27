@@ -17,7 +17,7 @@ const steps = [
   {
     icon: CheckCircle2,
     title: "Start Focusing",
-    description: "Walk in, tap your phone on the NFC card to check-in, and enjoy a distraction-free environment."
+    description: "Walk in, check in automatically with Bluetooth or use your QR code, and enjoy a distraction-free environment."
   }
 ]
 

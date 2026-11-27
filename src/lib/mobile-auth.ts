@@ -1,5 +1,6 @@
 import { adminAuth } from "@/lib/firebase/firebaseAdmin"
 import prisma from "@/lib/prisma"
+import { isCredentialError } from "@/lib/mobile-request"
 
 export type MobileAuthResult = {
   userId: string
@@ -19,6 +20,7 @@ export type MobileAuthResult = {
  */
 export async function authenticateMobileRequest(
   req: Request,
+  options: { checkRevoked?: boolean } = {},
 ): Promise<MobileAuthResult | null> {
   const authHeader = req.headers.get("authorization")
   if (!authHeader?.startsWith("Bearer ")) return null
@@ -27,7 +29,8 @@ export async function authenticateMobileRequest(
   if (!idToken || !adminAuth) return null
 
   try {
-    const decoded = await adminAuth.verifyIdToken(idToken, true)
+    // Revocation checks add a round trip to Firebase; reserve them for money-moving routes.
+    const decoded = await adminAuth.verifyIdToken(idToken, options.checkRevoked === true)
     const user = await prisma.user.findUnique({
       where: { authId: decoded.uid },
       select: { id: true, role: true, employerLibraryId: true },
@@ -40,7 +43,11 @@ export async function authenticateMobileRequest(
       employerLibraryId: user.employerLibraryId,
     }
   } catch (error) {
-    console.error("[mobile-auth] Firebase token verification failed:", error)
-    return null
+    // A bad credential is "not signed in". Anything else (Firebase or database
+    // outage) is rethrown so the route answers 5xx and the app retries,
+    // instead of a misleading 401.
+    if (isCredentialError(error)) return null
+    console.error("[mobile-auth] Authentication infrastructure error:", error)
+    throw error
   }
 }

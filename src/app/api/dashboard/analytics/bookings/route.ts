@@ -92,7 +92,7 @@ export async function GET(request: NextRequest) {
     )
     SELECT
       TO_CHAR(
-        DATE_TRUNC('day', "createdAt" AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Kolkata'),
+        DATE_TRUNC('day', "createdAt" AT TIME ZONE 'Asia/Kolkata'),
         'YYYY-MM-DD'
       ) AS date,
       COUNT(*) FILTER (WHERE "isFirst")::int AS "newCount",

@@ -2,6 +2,7 @@ import { getSession } from '@/app/actions/auth-actions';
 import prisma from '@/lib/prisma';
 import { redirect } from 'next/navigation';
 import { AdminTicketsClient } from './AdminTicketsClient';
+import { isOverdue, slaView } from '@/lib/support-sla';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -43,12 +44,16 @@ export default async function AdminTicketsPage() {
       _count: {
         select: { messages: true },
       },
+      assignedTo: { select: { name: true } },
     },
   });
 
+  const now = new Date();
+  const withDeadlines = tickets.map((t) => ({ ...t, overdue: isOverdue(slaView(t, now)) }));
+
   return (
     <div className="space-y-6">
-      <AdminTicketsClient tickets={tickets as any} />
+      <AdminTicketsClient tickets={withDeadlines as any} />
     </div>
   );
 }

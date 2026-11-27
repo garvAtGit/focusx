@@ -35,7 +35,7 @@ async function BlogIndexContent() {
 
       <section className="container mx-auto px-6 py-10 md:px-10 md:py-16 max-w-[680px]">
         <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-black mb-4 font-sans">
-          LibraryNear Blog
+          FocusX Blog
         </h1>
         <p className="text-lg leading-7 text-gray-500 mb-12 font-sans border-b border-gray-200 pb-12">
           Guides, tips, and insights on finding the perfect study space in Delhi.
@@ -59,9 +59,9 @@ async function BlogIndexContent() {
                   <div className="flex flex-col flex-1 min-w-0 pr-4">
                     <div className="flex items-center gap-2 mb-2">
                       <div className="w-5 h-5 rounded-full overflow-hidden bg-gray-100 shrink-0">
-                        <Image src="/logo-icon.webp" alt="LibraryNear" width={20} height={20} className="object-cover w-full h-full" />
+                        <Image src="/logo-icon.webp" alt="FocusX" width={20} height={20} className="object-cover w-full h-full" />
                       </div>
-                      <span className="text-xs font-medium text-gray-900 font-sans">LibraryNear Team</span>
+                      <span className="text-xs font-medium text-gray-900 font-sans">FocusX Team</span>
                     </div>
                     
                     <h2 className="text-xl md:text-2xl font-bold text-gray-900 mb-2 font-sans leading-snug group-hover:underline decoration-gray-300 underline-offset-4 line-clamp-2">

@@ -1,4 +1,5 @@
 'use client'
+import { toast } from "react-hot-toast"
 import { formatStandardDate } from "@/lib/date-utils";
 
 import { MessageSquare, Star, AlertTriangle } from "lucide-react"
@@ -45,14 +46,24 @@ export function QueriesClient({ queries }: { queries: DashboardQuery[] }) {
   const submitReply = async () => {
     if (!replyingTo || !replyMessage.trim()) return;
     setSending(true);
-    await sendNotification(
-      replyingTo.studentId,
-      "Reply to your Query/Feedback",
-      replyMessage
-    );
-    setSending(false);
-    setReplyOpen(false);
-    alert("Reply sent as an in-app notification!");
+    try {
+      // Report the real outcome: this used to say "sent" even when it failed.
+      const res: any = await sendNotification(
+        replyingTo.studentId,
+        "Reply to your Query/Feedback",
+        replyMessage
+      );
+      if (res?.error) {
+        toast.error(res.error);
+        return;
+      }
+      setReplyOpen(false);
+      toast.success("Reply sent as an in-app notification");
+    } catch {
+      toast.error("Couldn't send the reply. Please try again.");
+    } finally {
+      setSending(false);
+    }
   };
 
   return (

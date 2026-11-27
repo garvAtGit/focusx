@@ -3,11 +3,21 @@
 import prisma from '@/lib/prisma';
 import { getSession } from './auth-actions';
 import { revalidatePath } from 'next/cache';
-import { after } from 'next/server';
 import { TicketCategory, TicketPriority, TicketStatus } from '@prisma/client';
-import { autoResolveTicket } from '@/lib/ticket-auto-resolver';
-import { computeReplyEscalation } from '@/lib/ticket-auto-resolver/escalation';
-import { addTicketMessageInternal } from '@/lib/ticket-auto-resolver/message-service';
+import { clockOnStatusChange, initialDeadlines } from '@/lib/support-sla';
+
+/** The admin with the fewest open tickets owns a new ticket. */
+async function pickOwner(): Promise<string | null> {
+  const admins = await prisma.user.findMany({ where: { role: 'ADMIN' }, select: { id: true }, take: 20 });
+  if (admins.length === 0) return null;
+  const load = await prisma.supportTicket.groupBy({
+    by: ['assignedToId'],
+    where: { assignedToId: { in: admins.map(a => a.id) }, status: { notIn: ['RESOLVED', 'CLOSED'] } },
+    _count: { _all: true },
+  });
+  const counts = new Map(load.map(l => [l.assignedToId, l._count._all]));
+  return admins.sort((a, b) => (counts.get(a.id) ?? 0) - (counts.get(b.id) ?? 0))[0].id;
+}
 
 export interface CreateTicketInput {
   libraryId: string;
@@ -60,6 +70,8 @@ export async function createTicketAction(input: CreateTicketInput) {
       }
     }
 
+    const now = new Date();
+    const ownerId = await pickOwner();
     const ticket = await prisma.supportTicket.create({
       data: {
         title: title.trim(),
@@ -70,6 +82,8 @@ export async function createTicketAction(input: CreateTicketInput) {
         libraryId,
         creatorId: session.userId,
         deviceMac: deviceMac?.trim() || null,
+        assignedToId: ownerId,
+        ...initialDeadlines(priority, now),
         messages: {
           create: {
             senderId: session.userId,
@@ -129,19 +143,6 @@ export async function createTicketAction(input: CreateTicketInput) {
     revalidatePath('/dashboard/tickets');
     revalidatePath('/admin/tickets');
 
-    // Trigger autonomous ticket triage/resolution non-blockingly
-    try {
-      after(async () => {
-        try {
-          await autoResolveTicket(ticket.id);
-        } catch (botErr) {
-          console.error('[createTicketAction] Auto-resolver background error:', botErr);
-        }
-      });
-    } catch (afterErr) {
-      console.warn('[createTicketAction] Failed to schedule after() job:', afterErr);
-    }
-
     return {
       success: true,
       ticketId: ticket.id,
@@ -155,21 +156,138 @@ export async function createTicketAction(input: CreateTicketInput) {
 
 /**
  * Adds a new message / reply to an existing support ticket thread.
- * Thin server action wrapper around internal message service.
  */
-export async function addTicketMessageAction(
-  ticketId: string,
-  content: string,
-  isInternalNote = false
-) {
+export async function addTicketMessageAction(ticketId: string, content: string, isInternalNote = false) {
   const session = await getSession();
   if (!session) {
     return { success: false, error: 'Unauthorized: Please log in.' };
   }
 
-  return addTicketMessageInternal(ticketId, content, isInternalNote, session, {
-    revalidateFn: revalidatePath,
-  });
+  if (!content?.trim()) {
+    return { success: false, error: 'Message cannot be empty.' };
+  }
+
+  try {
+    const ticket = await prisma.supportTicket.findUnique({
+      where: { id: ticketId },
+      include: {
+        library: { select: { id: true, name: true, librarianId: true } },
+        creator: { select: { id: true, name: true } },
+      },
+    });
+
+    if (!ticket) {
+      return { success: false, error: 'Support ticket not found.' };
+    }
+
+    const isAdmin = session.role === 'ADMIN';
+    const isOwner = ticket.library.librarianId === session.userId;
+    const isCreator = ticket.creatorId === session.userId;
+
+    if (!isAdmin && !isOwner && !isCreator) {
+      const staffMembership = await prisma.libraryStaff.findFirst({
+        where: { libraryId: ticket.libraryId, userId: session.userId, status: 'ACTIVE' },
+      });
+      if (!staffMembership) {
+        return { success: false, error: 'You do not have permission to view or reply to this ticket.' };
+      }
+    }
+
+    const senderRole = isAdmin ? 'SUPPORT' : 'LIBRARIAN';
+
+    const message = await prisma.ticketMessage.create({
+      data: {
+        ticketId,
+        senderId: session.userId,
+        senderRole,
+        content: content.trim(),
+        isInternalNote: isAdmin ? isInternalNote : false,
+      },
+      include: {
+        sender: {
+          select: { id: true, name: true, role: true, profilePhotoUrl: true },
+        },
+      },
+    });
+
+    // Update ticket status intelligently based on who replied
+    let nextStatus = ticket.status;
+    if (!isInternalNote) {
+      if (isAdmin) {
+        // Support replied -> status moves to WAITING_ON_LIBRARIAN unless already closed
+        if (ticket.status !== 'CLOSED' && ticket.status !== 'RESOLVED') {
+          nextStatus = 'WAITING_ON_LIBRARIAN';
+        }
+      } else {
+        // Librarian replied -> status moves to IN_PROGRESS so support knows new info arrived
+        if (ticket.status === 'WAITING_ON_LIBRARIAN' || ticket.status === 'RESOLVED') {
+          nextStatus = 'IN_PROGRESS';
+        }
+      }
+    }
+
+    const now = new Date();
+    await prisma.supportTicket.update({
+      where: { id: ticketId },
+      data: {
+        status: nextStatus,
+        updatedAt: now,
+        ...clockOnStatusChange(ticket, nextStatus, now),
+        // The first public reply from support stops the response clock.
+        ...(isAdmin && !isInternalNote && !ticket.firstRespondedAt ? { firstRespondedAt: now } : {}),
+      },
+    });
+
+    // Notification dispatch:
+    try {
+      if (isAdmin && !isInternalNote) {
+        // Support replied -> notify the ticket creator / librarian
+        await prisma.notification.create({
+          data: {
+            studentId: ticket.creatorId,
+            userId: ticket.creatorId,
+            title: `Support update on Ticket #FX-${ticket.ticketNumber}`,
+            message: `FocusX Support replied to "${ticket.title}". Tap to view discussion.`,
+            type: 'SUPPORT_REPLY',
+            actionLabel: 'Open Ticket',
+            actionUrl: `/dashboard/tickets/${ticket.id}`,
+          },
+        });
+      } else if (!isAdmin) {
+        // Librarian replied -> notify admins
+        const admins = await prisma.user.findMany({
+          where: { role: 'ADMIN' },
+          select: { id: true },
+          take: 10,
+        });
+        for (const admin of admins) {
+          await prisma.notification.create({
+            data: {
+              studentId: admin.id,
+              userId: admin.id,
+              title: `New reply on Ticket #FX-${ticket.ticketNumber}`,
+              message: `${session.phone || 'Librarian'} replied to "${ticket.title}".`,
+              type: 'SUPPORT_REPLY',
+              actionLabel: 'View Ticket',
+              actionUrl: `/admin/tickets/${ticket.id}`,
+            },
+          });
+        }
+      }
+    } catch (notifErr) {
+      console.warn('[Ticket] Failed to dispatch reply notification:', notifErr);
+    }
+
+    revalidatePath(`/dashboard/tickets/${ticketId}`);
+    revalidatePath(`/admin/tickets/${ticketId}`);
+    revalidatePath('/dashboard/tickets');
+    revalidatePath('/admin/tickets');
+
+    return { success: true, message };
+  } catch (error: any) {
+    console.error('[addTicketMessageAction] Error:', error);
+    return { success: false, error: error?.message || 'Failed to post message.' };
+  }
 }
 
 /**
@@ -202,18 +320,17 @@ export async function updateTicketStatusAction(ticketId: string, status: TicketS
       return { success: false, error: 'Permission denied.' };
     }
 
+    const now = new Date();
     const data: any = {
       status,
-      autoResolved: false, // Reset autoResolved to false on any human status update
-      updatedAt: new Date(),
+      updatedAt: now,
+      ...clockOnStatusChange(ticket, status, now),
     };
 
     if (status === 'RESOLVED') {
       data.resolvedAt = new Date();
-      data.escalatedAt = null; // Cleared on resolution
     } else if (status === 'CLOSED') {
       data.closedAt = new Date();
-      data.escalatedAt = null; // Cleared on close
     } else if (status === 'OPEN' || status === 'IN_PROGRESS') {
       data.closedAt = null;
     }
@@ -234,12 +351,10 @@ export async function updateTicketStatusAction(ticketId: string, status: TicketS
       },
     });
 
-    try {
-      revalidatePath(`/dashboard/tickets/${ticketId}`);
-      revalidatePath(`/admin/tickets/${ticketId}`);
-      revalidatePath('/dashboard/tickets');
-      revalidatePath('/admin/tickets');
-    } catch {}
+    revalidatePath(`/dashboard/tickets/${ticketId}`);
+    revalidatePath(`/admin/tickets/${ticketId}`);
+    revalidatePath('/dashboard/tickets');
+    revalidatePath('/admin/tickets');
 
     return { success: true, status: updated.status };
   } catch (error: any) {
@@ -257,10 +372,23 @@ export async function updateTicketPriorityAction(ticketId: string, priority: Tic
     return { success: false, error: 'Unauthorized.' };
   }
 
+  // Priority sets the deadlines, so only FocusX support may change it.
+  if (session.role !== 'ADMIN') {
+    return { success: false, error: 'Only FocusX support can change priority.' };
+  }
+
   try {
+    const ticket = await prisma.supportTicket.findUnique({
+      where: { id: ticketId },
+      select: { createdAt: true, slaPausedMinutes: true },
+    });
+    if (!ticket) return { success: false, error: 'Support ticket not found.' };
+
+    // Recompute both deadlines from the ticket's start, keeping time already paused.
+    const shift = new Date(ticket.createdAt.getTime() + ticket.slaPausedMinutes * 60_000);
     await prisma.supportTicket.update({
       where: { id: ticketId },
-      data: { priority, updatedAt: new Date() },
+      data: { priority, updatedAt: new Date(), ...initialDeadlines(priority, shift) },
     });
 
     revalidatePath(`/dashboard/tickets/${ticketId}`);
@@ -271,132 +399,23 @@ export async function updateTicketPriorityAction(ticketId: string, priority: Tic
   }
 }
 
-/**
- * Explicitly reopens a ticket for Human Admin support.
- */
-export async function reopenTicketAction(ticketId: string, reason?: string) {
+/** Gives a ticket a named owner. FocusX support only. */
+export async function assignTicketAction(ticketId: string, ownerId: string) {
   const session = await getSession();
-  if (!session) {
-    return { success: false, error: 'Unauthorized: Please log in.' };
+  if (!session || session.role !== 'ADMIN') {
+    return { success: false, error: 'Only FocusX support can assign tickets.' };
   }
+  const owner = await prisma.user.findFirst({ where: { id: ownerId, role: 'ADMIN' }, select: { id: true, name: true } });
+  if (!owner) return { success: false, error: 'That person is not on the support team.' };
 
-  const ticket = await prisma.supportTicket.findUnique({
-    where: { id: ticketId },
-    select: {
-      id: true,
-      ticketNumber: true,
-      title: true,
-      description: true,
-      category: true,
-      priority: true,
-      status: true,
-      autoResolved: true,
-      libraryId: true,
-      creatorId: true,
-      botAction: true,
-    },
-  });
-
-  if (!ticket) {
-    return { success: false, error: 'Ticket not found.' };
-  }
-
-  const isAdmin = session.role === 'ADMIN';
-  const isOwner = ticket.creatorId === session.userId;
-
-  if (!isAdmin && !isOwner) {
-    const staffMembership = await prisma.libraryStaff.findFirst({
-      where: { libraryId: ticket.libraryId, userId: session.userId, status: 'ACTIVE' },
-    });
-    if (!staffMembership) {
-      return { success: false, error: 'You do not have permission to reopen this ticket.' };
-    }
-  }
-
-  const isBotReplied = ticket.status === 'BOT_REPLIED';
-  const isBotResolved = ticket.status === 'RESOLVED' && ticket.autoResolved;
-  const isClosedBotHandled =
-    ticket.status === 'CLOSED' &&
-    Boolean(
-      (ticket.botAction && !ticket.botAction.startsWith('SHADOW_') && ticket.botAction !== 'UNPROCESSED') ||
-      ticket.autoResolved
-    );
-
-  // Strict check: Only bot-replied, bot-resolved, or closed bot-handled tickets (ignoring SHADOW_ actions) may be reopened by librarians
-  if (!isAdmin && !isBotReplied && !isBotResolved && !isClosedBotHandled) {
-    return {
-      success: false,
-      error: 'Only bot-handled or bot-resolved tickets can be reopened. For other tickets, please reply in the discussion thread.',
-    };
-  }
-
-  const isMoneyRelated =
-    ticket.category === 'BILLING_PAYOUTS' ||
-    (ticket.botAction && ticket.botAction.startsWith('PAYMENT_')) ||
-    /\b(payment|paise|rupees|rs|inr|razorpay|refund|deducted)\b/i.test(`${ticket.title} ${ticket.description}`);
-
-  // Priority may ONLY be raised (never lower an existing URGENT to HIGH)
-  let nextPriority: TicketPriority = ticket.priority;
-  if (isMoneyRelated) {
-    nextPriority = 'URGENT';
-  } else if (ticket.priority !== 'URGENT') {
-    nextPriority = 'HIGH';
-  }
-
-  await prisma.$transaction(async (tx) => {
-    await tx.supportTicket.update({
-      where: { id: ticketId },
-      data: {
-        status: 'OPEN',
-        priority: nextPriority,
-        escalatedAt: new Date(),
-        autoResolved: false, // Reset on human reopen
-        closedAt: null,
-        updatedAt: new Date(),
-      },
-    });
-
-    await tx.ticketMessage.create({
-      data: {
-        ticketId,
-        senderId: session.userId,
-        senderRole: isAdmin ? 'SUPPORT' : 'LIBRARIAN',
-        content: reason?.trim()
-          ? `[Reopened for Human Support]: ${reason.trim()}`
-          : 'Reopened for Human Support assistance.',
-        isInternalNote: false,
-      },
-    });
-  });
-
-  // Notify admins about the escalation
-  try {
-    const admins = await prisma.user.findMany({
-      where: { role: 'ADMIN' },
-      select: { id: true },
-      take: 10,
-    });
-    for (const admin of admins) {
-      await prisma.notification.create({
-        data: {
-          studentId: admin.id,
-          userId: admin.id,
-          title: `[ESCALATED #FX-${ticket.ticketNumber}] ${ticket.title}`,
-          message: `${session.phone || 'Librarian'} escalated ticket for human support.`,
-          type: 'SUPPORT_TICKET',
-          actionLabel: 'View Ticket',
-          actionUrl: `/admin/tickets/${ticket.id}`,
-        },
-      });
-    }
-  } catch (err) {
-    console.warn('[reopenTicketAction] Failed to dispatch admin notifications:', err);
-  }
-
-  revalidatePath(`/dashboard/tickets/${ticketId}`);
+  await prisma.$transaction([
+    prisma.supportTicket.update({ where: { id: ticketId }, data: { assignedToId: owner.id, updatedAt: new Date() } }),
+    prisma.ticketMessage.create({
+      data: { ticketId, senderId: session.userId, senderRole: 'SYSTEM', content: `${owner.name || 'A support engineer'} now owns this ticket.` },
+    }),
+  ]);
   revalidatePath(`/admin/tickets/${ticketId}`);
-  revalidatePath('/dashboard/tickets');
+  revalidatePath(`/dashboard/tickets/${ticketId}`);
   revalidatePath('/admin/tickets');
-
   return { success: true };
 }

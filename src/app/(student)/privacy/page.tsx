@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | FocusX",
+  title: "Privacy Policy",
   description:
     "How FocusX collects, uses, shares and protects personal information, and the choices and rights you have.",
   alternates: { canonical: "/privacy" },

@@ -2,6 +2,7 @@
 
 import prisma from "@/lib/prisma";
 import { getSession } from "./auth-actions";
+import { canAccessLibrary } from "@/lib/library-access";
 import { getActiveLibrary } from "@/lib/dashboard-utils";
 
 export interface ActivityHistoryItem {
@@ -32,19 +33,25 @@ export async function getLibraryActivityHistory(params: {
   error?: string;
 }> {
   const session = await getSession();
-  if (!session) {
+  if (!session || !['LIBRARIAN', 'RECEPTIONIST', 'ADMIN'].includes(session.role)) {
     return { activities: [], totalCount: 0, page: 1, totalPages: 0, error: "Unauthorized" };
   }
 
-  // Resolve target library reliably using session context and active library cookies
-  let targetLibraryId: string | null | undefined = params.libraryId;
-  if (!targetLibraryId) {
+  // Resolve the target library from the session. A library ID sent by the
+  // caller is honoured only if this session may access that library.
+  let targetLibraryId: string | null | undefined = null;
+  if (params.libraryId) {
+    if (!(await canAccessLibrary(session, params.libraryId))) {
+      return { activities: [], totalCount: 0, page: 1, totalPages: 0, error: "Forbidden" };
+    }
+    targetLibraryId = params.libraryId;
+  } else {
     const activeLib = await getActiveLibrary(session);
     targetLibraryId = activeLib?.id || null;
   }
 
-  if (!targetLibraryId) {
-    // Fallback: pick first library in system for admin testing
+  if (!targetLibraryId && session.role === 'ADMIN') {
+    // Admin convenience only: never expose another library's history to staff.
     const anyLib = await prisma.library.findFirst({ select: { id: true } });
     targetLibraryId = anyLib?.id || null;
   }

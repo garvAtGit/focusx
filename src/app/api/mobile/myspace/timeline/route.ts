@@ -1,21 +1,14 @@
 export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
 import prisma from '../../../../../lib/prisma';
-import { adminAuth } from '../../../../../lib/firebase/firebaseAdmin';
+import { verifyMobileToken } from '../../../../../lib/mobile-request';
 
 export async function GET(req: Request) {
   try {
-    const authHeader = req.headers.get('Authorization');
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+    const auth = await verifyMobileToken(req);
+    if (!auth.ok) return auth.response;
+    const decodedToken = auth.user;
 
-    const token = authHeader.split('Bearer ')[1];
-    if (!adminAuth) {
-      return NextResponse.json({ error: 'Firebase admin not initialized' }, { status: 500 });
-    }
-    const decodedToken = await adminAuth.verifyIdToken(token);
-    
     const user = await prisma.user.findUnique({
       where: { authId: decodedToken.uid }
     });
@@ -31,10 +24,12 @@ export async function GET(req: Request) {
     }
 
     // Parse date (e.g. 2024-08-29)
-    const targetDate = new Date(dateParam);
-    targetDate.setHours(0, 0, 0, 0);
-    const endDate = new Date(targetDate);
-    endDate.setHours(23, 59, 59, 999);
+    // The date is a calendar day in India: 00:00-23:59:59.999 IST, regardless of server time zone.
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateParam)) {
+      return NextResponse.json({ error: 'Date must be YYYY-MM-DD' }, { status: 400 });
+    }
+    const targetDate = new Date(`${dateParam}T00:00:00+05:30`);
+    const endDate = new Date(targetDate.getTime() + 86_400_000 - 1);
 
     const logs = await prisma.checkinLog.findMany({
       where: {

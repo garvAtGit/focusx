@@ -5,13 +5,8 @@ import { ArrowRight, Heart, Star, MapPin } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import type { Prisma } from "@prisma/client"
-
-type FeaturedLibrary = Prisma.LibraryGetPayload<{
-  include: {
-    plans: true;
-  };
-}>;
+import type { PublicLibraryCard } from "@/lib/public-library";
+type FeaturedLibrary = PublicLibraryCard;
 
 export function FeaturedCarousel({ libraries }: { libraries: FeaturedLibrary[] }) {
   const router = useRouter();
@@ -29,7 +24,7 @@ export function FeaturedCarousel({ libraries }: { libraries: FeaturedLibrary[] }
               viewport={{ once: true }}
               className="text-4xl font-extrabold tracking-tight font-heading text-slate-900"
             >
-              Top Rated Libraries
+              Explore study libraries
             </motion.h2>
             <motion.p 
               initial={{ opacity: 0, y: 20 }}
@@ -38,7 +33,7 @@ export function FeaturedCarousel({ libraries }: { libraries: FeaturedLibrary[] }
               transition={{ delay: 0.1 }}
               className="mt-3 text-lg text-slate-600 max-w-xl"
             >
-              Discover the most popular study spaces in your city, vetted for quality and comfort.
+              Compare study spaces, their listed plans and current photos.
             </motion.p>
           </div>
           <motion.div
@@ -61,8 +56,8 @@ export function FeaturedCarousel({ libraries }: { libraries: FeaturedLibrary[] }
           {libraries.map((lib, idx) => {
             const monthlyPlans = lib.plans?.filter((plan) => plan.validityDays >= 28) || [];
             const plansToUse = monthlyPlans.length > 0 ? monthlyPlans : (lib.plans || []);
-            const minPrice = plansToUse.length > 0 ? Math.min(...plansToUse.map((plan) => plan.price)) : 500;
-            const image = lib.photos?.[0] || "https://images.unsplash.com/photo-1568667256549-094345857637?w=800&q=80";
+            const minPrice = plansToUse.length > 0 ? Math.min(...plansToUse.map((plan) => plan.price)) : null;
+            const image = lib.photos?.[0] || "/final-logo.svg";
             
             return (
               <motion.div
@@ -82,10 +77,6 @@ export function FeaturedCarousel({ libraries }: { libraries: FeaturedLibrary[] }
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                     className="object-cover group-hover:scale-105 transition-transform duration-500"
                   />
-                  <div className="absolute top-4 left-4 bg-white/95 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold shadow-sm text-slate-900 flex items-center gap-1">
-                    <Star className="w-3.5 h-3.5 text-orange-400 fill-orange-400" />
-                    4.9
-                  </div>
                   <div className="absolute top-4 right-4 bg-black/40 backdrop-blur-sm p-2 rounded-full cursor-pointer hover:bg-black/60 transition-colors">
                     <Heart className="w-4 h-4 text-white" />
                   </div>
@@ -99,7 +90,7 @@ export function FeaturedCarousel({ libraries }: { libraries: FeaturedLibrary[] }
                   </div>
                   <div className="flex items-center gap-1.5 text-sm text-slate-500 mt-1">
                     <MapPin className="w-4 h-4" />
-                    {lib.locality || "Delhi"}, {lib.city || "Delhi NCR"}
+                    {[lib.locality, lib.city].filter(Boolean).join(', ')}
                   </div>
                   
                   <div className="w-full h-px bg-slate-100 my-3" />
@@ -108,7 +99,7 @@ export function FeaturedCarousel({ libraries }: { libraries: FeaturedLibrary[] }
                     <div>
                       <p className="text-xs text-slate-500 font-medium">Starting from</p>
                       <p className="text-lg font-black text-slate-900">
-                        ₹{minPrice} <span className="text-sm font-medium text-slate-500 font-sans">/ mo</span>
+                        {minPrice === null ? 'See plans' : `₹${minPrice}`} <span className="text-sm font-medium text-slate-500 font-sans">/ plan</span>
                       </p>
                     </div>
                     <Link 

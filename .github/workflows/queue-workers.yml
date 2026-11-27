@@ -1,0 +1,31 @@
+name: Refund and outbox workers
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: focusx-production-queue-workers
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  process:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CRON_SECRET: ${{ secrets.CRON_SECRET }}
+    steps:
+      - name: Call authorized workers
+        shell: bash
+        run: |
+          if [ -z "$CRON_SECRET" ]; then
+            echo 'CRON_SECRET must be configured before the scheduler can run.'
+            exit 1
+          fi
+          curl --fail --silent --show-error --max-time 90 -H "Authorization: Bearer $CRON_SECRET" https://www.focusx.in/api/cron/process-refunds
+          curl --fail --silent --show-error --max-time 90 -H "Authorization: Bearer $CRON_SECRET" https://www.focusx.in/api/cron/process-outbox

@@ -3,6 +3,10 @@ import { NextResponse } from 'next/server';
 import { adminAuth } from '@/lib/firebase/firebaseAdmin';
 import prisma from "@/lib/prisma";
 import { processAttendanceIntent } from '@/lib/attendance-core';
+import { authFailureResponse } from '@/lib/mobile-request';
+
+/** How long an offline check-in may wait on the phone before it is refused. */
+const OFFLINE_MAX_AGE_MS = 12 * 60 * 60 * 1000;
 
 export async function GET(req: Request) {
   try {
@@ -40,7 +44,7 @@ export async function POST(req: Request) {
     try {
       decodedToken = await adminAuth!.verifyIdToken(token);
     } catch (error) {
-      return NextResponse.json({ error: 'Invalid token' }, { status: 401 });
+      return authFailureResponse(error);
     }
 
     const user = await prisma.user.findUnique({
@@ -52,10 +56,22 @@ export async function POST(req: Request) {
     }
 
     const body = await req.json();
-    const { method, action, eventId, readerId } = body;
+    const { method, action, eventId, readerId, occurredAt } = body;
 
     if (!method || !action || !eventId || !readerId) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+    }
+
+    // Offline check-ins arrive later with the time they happened at the door.
+    // Accept only recent events, so a queue cannot be replayed days later.
+    let offlineTimestamp: Date | undefined;
+    if (occurredAt != null) {
+      const t = new Date(occurredAt);
+      const age = Date.now() - t.getTime();
+      if (Number.isNaN(t.getTime()) || age < -2 * 60_000 || age > OFFLINE_MAX_AGE_MS) {
+        return NextResponse.json({ error: 'This offline check-in is too old to record.', code: 'OFFLINE_EVENT_EXPIRED' }, { status: 422 });
+      }
+      offlineTimestamp = t > new Date() ? new Date() : t;
     }
 
     // Resolve Canonical Reader Identity
@@ -78,12 +94,13 @@ export async function POST(req: Request) {
       action,
       method,
       eventId,
-      relayId: relay.id
+      relayId: relay.id,
+      ...(offlineTimestamp ? { timestamp: offlineTimestamp, isOfflineSync: true } : {}),
     });
 
     if (!result.success) {
       // Map business failures to 409 Conflict per requirements for state conflicts
-      const status = result.code === 'ALREADY_CHECKED_IN' || result.code === 'ALREADY_CHECKED_OUT' ? 409 : 403;
+      const status = result.code === 'ALREADY_CHECKED_IN' || result.code === 'ALREADY_CHECKED_OUT' || result.code === 'STALE_OFFLINE_EVENT' ? 409 : 403;
       return NextResponse.json({ 
         error: result.error, 
         code: result.code 

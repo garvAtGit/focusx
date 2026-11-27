@@ -7,30 +7,30 @@ datasource db {
 }
 
 model User {
-  id                          String             @id @default(uuid())
-  authId                      String?            @unique
-  role                        Role               @default(STUDENT)
-  email                       String?            @unique
+  id                          String                  @id @default(uuid())
+  authId                      String?                 @unique
+  role                        Role                    @default(STUDENT)
+  email                       String?                 @unique
   name                        String
-  phone                       String?            @unique
+  phone                       String?                 @unique
   area                        String?
-  uniqueId                    String?            @unique
-  createdAt                   DateTime           @default(now())
-  updatedAt                   DateTime           @updatedAt
+  uniqueId                    String?                 @unique
+  createdAt                   DateTime                @default(now()) @db.Timestamptz(3)
+  updatedAt                   DateTime                @updatedAt @db.Timestamptz(3)
   password                    String?
   address                     String?
-  dob                         DateTime?
+  dob                         DateTime?               @db.Timestamptz(3)
   gender                      String?
   profilePhotoUrl             String?
   locality                    String?
   organization                String?
   qualification               String?
-  digilockerVerified          Boolean            @default(false)
+  digilockerVerified          Boolean                 @default(false)
   employerLibraryId           String?
-  consecutiveFailures         Int                @default(0)
+  consecutiveFailures         Int                     @default(0)
   failureReasons              String?
-  rfidTag                     String?            @unique
-  kycAadhaarDob               DateTime?
+  rfidTag                     String?                 @unique
+  kycAadhaarDob               DateTime?               @db.Timestamptz(3)
   kycAadhaarDocumentConsent   String?
   kycAadhaarDocumentRequested String?
   kycAadhaarGender            String?
@@ -42,48 +42,48 @@ model User {
   kycAadhaarVerificationId    String?
   kycEAadhaar                 String?
   crmNote                     String?
-  isExpiredLead               Boolean            @default(false)
-  referralCode                String?            @unique
+  isExpiredLead               Boolean                 @default(false)
+  referralCode                String?                 @unique
   referredById                String?
-  walletBalance               Int                @default(0)
-  currentStreak               Int                @default(0)
-  lastActiveDate              DateTime?
-  adminPermissions            String[]           @default([])
-  username                    String             @unique
-  usernameConfirmed           Boolean            @default(false)
+  walletBalance               Int                     @default(0)
+  currentStreak               Int                     @default(0)
+  lastActiveDate              DateTime?               @db.Timestamptz(3)
+  adminPermissions            String[]                @default([])
+  username                    String                  @unique
+  usernameConfirmed           Boolean                 @default(false)
   displayName                 String?
   legalName                   String?
   aadhaarLast4                String?
-  kycStatus                   String             @default("NOT_STARTED")
-  kycVerifiedAt               DateTime?
+  kycStatus                   String                  @default("NOT_STARTED")
+  kycVerifiedAt               DateTime?               @db.Timestamptz(3)
   kycReferenceId              String?
   guardianName                String?
   guardianContactNumber       String?
   usernameChangeLogs          UsernameChangeLog[]
-  studentInfoRequests         StudentInfoRequest[] @relation("StudentInfoRequests")
-  librarianInfoRequests       StudentInfoRequest[] @relation("LibrarianInfoRequests")
+  studentInfoRequests         StudentInfoRequest[]    @relation("StudentInfoRequests")
+  librarianInfoRequests       StudentInfoRequest[]    @relation("LibrarianInfoRequests")
   winterArcEnrollment         WinterArcEnrollment?
   bookings                    Booking[]
   bookingIntents              BookingIntent[]
   canvasState                 CanvasState?
-  checkins                    CheckinLog[]       @relation("StudentCheckins")
+  checkins                    CheckinLog[]            @relation("StudentCheckins")
   entryLogs                   EntryLog[]
-  libraries                   Library[]          @relation("LibrarianLibraries")
+  libraries                   Library[]               @relation("LibrarianLibraries")
   notifications               Notification[]
   sentBroadcasts              NotificationBroadcast[] @relation("SentBroadcasts")
-  platformFeedbacks           PlatformFeedback[] @relation("SubmitterPlatformFeedback")
+  platformFeedbacks           PlatformFeedback[]      @relation("SubmitterPlatformFeedback")
   queries                     Query[]
-  employerLibrary             Library?           @relation("LibraryStaff", fields: [employerLibraryId], references: [id])
-  referredBy                  User?              @relation("UserReferrals", fields: [referredById], references: [id])
-  referredUsers               User[]             @relation("UserReferrals")
+  employerLibrary             Library?                @relation("LibraryStaff", fields: [employerLibraryId], references: [id])
+  referredBy                  User?                   @relation("UserReferrals", fields: [referredById], references: [id])
+  referredUsers               User[]                  @relation("UserReferrals")
   pushSubscriptions           PushSubscription[]
-  browserPushEnabled          Boolean            @default(true)
+  browserPushEnabled          Boolean                 @default(true)
   pushDeliveries              PushDeliveryQueue[]
-  staffMemberships            LibraryStaff[]     @relation("UserStaffMemberships")
-  grantedStaff                LibraryStaff[]     @relation("StaffGrants")
-  staffAuditLogs              StaffAuditLog[]    @relation("StaffAuditActor")
-  createdTickets              SupportTicket[]    @relation("TicketCreator")
-  assignedTickets             SupportTicket[]    @relation("TicketAssignee")
+  staffMemberships            LibraryStaff[]          @relation("UserStaffMemberships")
+  grantedStaff                LibraryStaff[]          @relation("StaffGrants")
+  staffAuditLogs              StaffAuditLog[]         @relation("StaffAuditActor")
+  createdTickets              SupportTicket[]         @relation("TicketCreator")
+  assignedTickets             SupportTicket[]         @relation("TicketAssignee")
   ticketMessages              TicketMessage[]
 
   @@index([name])
@@ -92,76 +92,78 @@ model User {
 }
 
 model Library {
-  authRevision Int @default(0)
-  id                String             @id @default(uuid())
-  librarianId       String
-  name              String
-  managerName       String?
-  managerPhone      String?
-  address           String
-  metroStation      String?
-  googleMapsUrl     String?
-  facilities        String[]
-  paymentAccountId  String?
-  createdAt         DateTime           @default(now())
-  updatedAt         DateTime           @updatedAt
-  city              String?
-  closingTime       String?
-  description       String?
-  district          String?
-  locality          String?
-  metroDistance     Float?
-  openingTime       String?
-  photos            String[]
-  pinCode           String?
-  seatsAvailable    Int?
-  state             String?
-  whatsapp          String?
-  kycStatus         KycStatus          @default(PENDING)
-  passbookPhoto     String?
-  compactSeatMap    Boolean            @default(false)
-  seatNaming        SeatNaming         @default(ALPHANUMERIC)
-  adminNotes        String?
-  wifiSsid          String?
-  wifiPassword      String?
-  bookings          Booking[]
-  bookingIntents    BookingIntent[]
-  checkinLogs       CheckinLog[]
-  entryLogs         EntryLog[]
-  expenses          Expense[]
-  inquiries         Inquiry[]
-  librarian         User               @relation("LibrarianLibraries", fields: [librarianId], references: [id])
-  plans             Plan[]
-  queries           Query[]
-  relays            Relay[]
-  rules             LibraryRule[]
-  seats             Seat[]
-  standaloneLockers StandaloneLocker[]
-  staff             User[]             @relation("LibraryStaff")
-  staffMemberships  LibraryStaff[]     @relation("LibraryStaffMemberships")
+  authRevision        Int                  @default(0)
+  id                  String               @id @default(uuid())
+  librarianId         String
+  name                String
+  managerName         String?
+  managerPhone        String?
+  address             String
+  metroStation        String?
+  googleMapsUrl       String?
+  facilities          String[]
+  paymentAccountId    String?
+  createdAt           DateTime             @default(now()) @db.Timestamptz(3)
+  updatedAt           DateTime             @updatedAt @db.Timestamptz(3)
+  city                String?
+  closingTime         String?
+  description         String?
+  district            String?
+  locality            String?
+  metroDistance       Float?
+  openingTime         String?
+  photos              String[]
+  pinCode             String?
+  seatsAvailable      Int?
+  state               String?
+  whatsapp            String?
+  kycStatus           KycStatus            @default(PENDING)
+  passbookPhoto       String?
+  compactSeatMap      Boolean              @default(false)
+  seatNaming          SeatNaming           @default(ALPHANUMERIC)
+  adminNotes          String?
+  wifiSsid            String?
+  wifiPassword        String?
+  bookings            Booking[]
+  bookingIntents      BookingIntent[]
+  checkinLogs         CheckinLog[]
+  entryLogs           EntryLog[]
+  expenses            Expense[]
+  inquiries           Inquiry[]
+  librarian           User                 @relation("LibrarianLibraries", fields: [librarianId], references: [id])
+  plans               Plan[]
+  queries             Query[]
+  relays              Relay[]
+  rules               LibraryRule[]
+  seats               Seat[]
+  standaloneLockers   StandaloneLocker[]
+  staff               User[]               @relation("LibraryStaff")
+  staffMemberships    LibraryStaff[]       @relation("LibraryStaffMemberships")
   studentInfoRequests StudentInfoRequest[]
-  supportTickets    SupportTicket[]
+  supportTickets      SupportTicket[]
 
   @@index([librarianId])
   @@index([kycStatus])
 }
 
 model Seat {
-  id                String          @id @default(uuid())
-  libraryId         String
-  name              String
-  type              SeatType        @default(NORMAL)
-  gridX             Int
-  gridY             Int
-  createdAt         DateTime        @default(now())
-  updatedAt         DateTime        @updatedAt
-  hasLocker         Boolean         @default(false)
-  syncPremiumOffers Boolean         @default(true)
-  lockerPriceDaily  Float?
-  premiumPriceDaily Float?
-  bookings          Booking[]
-  bookingIntents    BookingIntent[]
-  library           Library         @relation(fields: [libraryId], references: [id])
+  id                     String          @id @default(uuid())
+  libraryId              String
+  name                   String
+  type                   SeatType        @default(NORMAL)
+  gridX                  Int
+  gridY                  Int
+  createdAt              DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt              DateTime        @updatedAt @db.Timestamptz(3)
+  hasLocker              Boolean         @default(false)
+  syncPremiumOffers      Boolean         @default(true)
+  lockerPriceDaily       Float?
+  lockerPriceDailyPaise  Int? // kept equal to lockerPriceDaily * 100 by a database trigger
+  premiumPriceDaily      Float?
+  premiumPriceDailyPaise Int? // kept equal to premiumPriceDaily * 100 by a database trigger
+  bookings               Booking[]
+  bookingIntents         BookingIntent[]
+  library                Library         @relation(fields: [libraryId], references: [id])
 
   @@index([libraryId])
 }
@@ -174,9 +176,10 @@ model Plan {
   durationHours  Int?
   validityDays   Int
   price          Float
+  pricePaise     Int             @default(0) // kept equal to price * 100 by a database trigger
   discount       Float?
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
+  createdAt      DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime        @updatedAt @db.Timestamptz(3)
   isActive       Boolean         @default(true)
   bookings       Booking[]
   bookingIntents BookingIntent[]
@@ -190,8 +193,9 @@ model StandaloneLocker {
   libraryId      String
   name           String
   price          Float
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
+  pricePaise     Int             @default(0) // kept equal to price * 100 by a database trigger
+  createdAt      DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime        @updatedAt @db.Timestamptz(3)
   bookings       Booking[]
   bookingIntents BookingIntent[]
   library        Library         @relation(fields: [libraryId], references: [id])
@@ -200,32 +204,32 @@ model StandaloneLocker {
 }
 
 model Booking {
-  id                    String            @id @default(uuid())
+  id                    String              @id @default(uuid())
   studentId             String
   libraryId             String
   seatId                String?
   planId                String
-  startTime             DateTime
-  endTime               DateTime
-  status                BookingStatus     @default(PENDING_PAYMENT)
-  paymentRef            String?           @unique
-  createdAt             DateTime          @default(now())
-  updatedAt             DateTime          @updatedAt
-  hasLocker             Boolean           @default(false)
+  startTime             DateTime            @db.Timestamptz(3)
+  endTime               DateTime            @db.Timestamptz(3)
+  status                BookingStatus       @default(PENDING_PAYMENT)
+  paymentRef            String?             @unique
+  createdAt             DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime            @updatedAt @db.Timestamptz(3)
+  hasLocker             Boolean             @default(false)
   standaloneLockerId    String?
-  isPaused              Boolean           @default(false)
-  pausedAt              DateTime?
-  resumedAt             DateTime?
-  totalPausedDays       Int               @default(0)
+  isPaused              Boolean             @default(false)
+  pausedAt              DateTime?           @db.Timestamptz(3)
+  resumedAt             DateTime?           @db.Timestamptz(3)
+  totalPausedDays       Int                 @default(0)
   revokedReason         String?
   amountDuePaise        Int?
   amountPaidCashPaise   Int?
   amountPaidOnlinePaise Int?
-  library               Library           @relation(fields: [libraryId], references: [id])
-  plan                  Plan              @relation(fields: [planId], references: [id])
-  seat                  Seat?             @relation(fields: [seatId], references: [id])
-  standaloneLocker      StandaloneLocker? @relation(fields: [standaloneLockerId], references: [id])
-  student               User              @relation(fields: [studentId], references: [id])
+  library               Library             @relation(fields: [libraryId], references: [id])
+  plan                  Plan                @relation(fields: [planId], references: [id])
+  seat                  Seat?               @relation(fields: [seatId], references: [id])
+  standaloneLocker      StandaloneLocker?   @relation(fields: [standaloneLockerId], references: [id])
+  student               User                @relation(fields: [studentId], references: [id])
   bookingIntent         BookingIntent?
   refundTasks           RefundTask[]
   pauseEvents           BookingPauseEvent[]
@@ -244,19 +248,20 @@ model Booking {
 }
 
 model BookingPauseEvent {
-  id String @id @default(uuid())
-  bookingId String
-  action String
-  timestamp DateTime @default(now())
-  creditedDays Int @default(0)
-  endTime DateTime
-  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  id           String   @id @default(uuid())
+  bookingId    String
+  action       String
+  timestamp    DateTime @default(now()) @db.Timestamptz(3)
+  creditedDays Int      @default(0)
+  endTime      DateTime @db.Timestamptz(3)
+  booking      Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
   @@index([bookingId, timestamp])
 }
 
 model BookingIntent {
-  operation String @default("ADD_STUDENT")
-  sourceBookingId String?
+  operation           String              @default("ADD_STUDENT")
+  sourceBookingId     String?
   providerOrderId     String?             @unique
   id                  String              @id @default(uuid())
   referenceId         String              @unique
@@ -271,17 +276,17 @@ model BookingIntent {
   hasLocker           Boolean             @default(false)
   expectedAmountPaise Int
   currency            String              @default("INR")
-  startsAt            DateTime
-  endsAt              DateTime
-  holdExpiresAt       DateTime?
+  startsAt            DateTime            @db.Timestamptz(3)
+  endsAt              DateTime            @db.Timestamptz(3)
+  holdExpiresAt       DateTime?           @db.Timestamptz(3)
   providerLinkId      String?             @unique
   providerShortUrl    String?
   providerPaymentId   String?             @unique
-  providerPaidAt      DateTime?
+  providerPaidAt      DateTime?           @db.Timestamptz(3)
   bookingId           String?             @unique
   failureReason       String?
-  createdAt           DateTime            @default(now())
-  updatedAt           DateTime            @updatedAt
+  createdAt           DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt           DateTime            @updatedAt @db.Timestamptz(3)
   booking             Booking?            @relation(fields: [bookingId], references: [id])
   library             Library             @relation(fields: [libraryId], references: [id])
   plan                Plan                @relation(fields: [planId], references: [id])
@@ -302,9 +307,9 @@ model ResourceLease {
   intentId     String
   libraryId    String
   studentId    String
-  expiresAt    DateTime
-  createdAt    DateTime          @default(now())
-  updatedAt    DateTime          @updatedAt
+  expiresAt    DateTime          @db.Timestamptz(3)
+  createdAt    DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime          @updatedAt @db.Timestamptz(3)
   intent       BookingIntent     @relation(fields: [intentId], references: [id], onDelete: Cascade)
 
   @@id([resourceType, resourceId])
@@ -320,15 +325,15 @@ model RefundTask {
   reason           String
   status           RefundTaskStatus @default(PENDING)
   attempts         Int              @default(0)
-  nextAttemptAt    DateTime         @default(now())
-  lockedAt         DateTime?
+  nextAttemptAt    DateTime         @default(now()) @db.Timestamptz(3)
+  lockedAt         DateTime?        @db.Timestamptz(3)
   lastError        String?
   providerRefundId String?          @unique
-  completedAt      DateTime?
+  completedAt      DateTime?        @db.Timestamptz(3)
   intentId         String?
   bookingId        String?
-  createdAt        DateTime         @default(now())
-  updatedAt        DateTime         @updatedAt
+  createdAt        DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime         @updatedAt @db.Timestamptz(3)
   booking          Booking?         @relation(fields: [bookingId], references: [id])
   intent           BookingIntent?   @relation(fields: [intentId], references: [id])
 
@@ -339,7 +344,7 @@ model ProcessedWebhookEvent {
   id          String   @id
   eventType   String
   payloadHash String
-  processedAt DateTime @default(now())
+  processedAt DateTime @default(now()) @db.Timestamptz(3)
 }
 
 model Query {
@@ -349,7 +354,7 @@ model Query {
   rating    Int?
   studentId String
   libraryId String
-  createdAt DateTime  @default(now())
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
   library   Library   @relation(fields: [libraryId], references: [id])
   student   User      @relation(fields: [studentId], references: [id])
 
@@ -358,37 +363,37 @@ model Query {
 }
 
 model Relay {
-  id          String       @id @default(uuid())
-  libraryId   String
-  macAddress  String?
-  nfcTagId    String       @unique
-  bleReaderId String?      @unique
-  deviceSecret String?     @unique @default(uuid())
-  status      String       @default("ONLINE")
-  lastSync    DateTime     @default(now())
-  lastSeenAt  DateTime?
-  pendingCommand String?
-  clockState  String?
-  freeFlashBytes Int?
-  pendingEventsCount Int?
+  id                  String                @id @default(uuid())
+  libraryId           String
+  macAddress          String?
+  nfcTagId            String                @unique
+  bleReaderId         String?               @unique
+  deviceSecret        String?               @unique @default(uuid())
+  status              String                @default("ONLINE")
+  lastSync            DateTime              @default(now()) @db.Timestamptz(3)
+  lastSeenAt          DateTime?             @db.Timestamptz(3)
+  pendingCommand      String?
+  clockState          String?
+  freeFlashBytes      Int?
+  pendingEventsCount  Int?
   currentAuthRevision Int?
   firmwareVersion     String?
   lastScreenLine0     String?
   lastScreenLine1     String?
-  lastScreenBacklight Int?         @default(1)
-  lastScreenUpdatedAt DateTime?
-  diagQueueDepth      Int?         @default(0)
-  diagDroppedCount    Int?         @default(0)
-  lastDiagAckAt       DateTime?
+  lastScreenBacklight Int?                  @default(1)
+  lastScreenUpdatedAt DateTime?             @db.Timestamptz(3)
+  diagQueueDepth      Int?                  @default(0)
+  diagDroppedCount    Int?                  @default(0)
+  lastDiagAckAt       DateTime?             @db.Timestamptz(3)
   resetReason         String?
-  liveDebugUntil      DateTime?
+  liveDebugUntil      DateTime?             @db.Timestamptz(3)
   diagnosticLogs      DeviceDiagnosticLog[]
   screenHistory       DeviceScreenHistory[]
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
-  logs        CheckinLog[]
-  deviceRollouts OtaDeviceRollout[]
-  library     Library      @relation(fields: [libraryId], references: [id])
+  createdAt           DateTime              @default(now()) @db.Timestamptz(3)
+  updatedAt           DateTime              @updatedAt @db.Timestamptz(3)
+  logs                CheckinLog[]
+  deviceRollouts      OtaDeviceRollout[]
+  library             Library               @relation(fields: [libraryId], references: [id])
 
   @@index([libraryId])
 }
@@ -399,12 +404,12 @@ model DeviceDiagnosticLog {
   eventId          String   @unique
   eventCode        Int
   severity         String
-  timestamp        DateTime
+  timestamp        DateTime @db.Timestamptz(3)
   uptimeMs         BigInt
   param1           Int?
   param2           BigInt?
   detail           String?
-  serverReceivedAt DateTime @default(now())
+  serverReceivedAt DateTime @default(now()) @db.Timestamptz(3)
   relay            Relay    @relation(fields: [relayId], references: [id], onDelete: Cascade)
 
   @@index([relayId, timestamp])
@@ -419,7 +424,7 @@ model DeviceScreenHistory {
   line1     String
   backlight Int      @default(1)
   trigger   String?
-  timestamp DateTime @default(now())
+  timestamp DateTime @default(now()) @db.Timestamptz(3)
   relay     Relay    @relation(fields: [relayId], references: [id], onDelete: Cascade)
 
   @@index([relayId, timestamp])
@@ -433,9 +438,9 @@ model CheckinLog {
   relayId        String?
   eventId        String?         @unique
   status         CheckinStatus
-  timestamp      DateTime        @default(now())
+  timestamp      DateTime        @default(now()) @db.Timestamptz(3)
   isOfflineSync  Boolean         @default(false)
-  createdAt      DateTime        @default(now())
+  createdAt      DateTime        @default(now()) @db.Timestamptz(3)
   library        Library         @relation(fields: [libraryId], references: [id])
   relay          Relay?          @relation(fields: [relayId], references: [id])
   student        User            @relation("StudentCheckins", fields: [studentId], references: [id])
@@ -452,7 +457,7 @@ model PlatformFeedback {
   studentName  String?
   studentPhone String?
   content      String
-  createdAt    DateTime @default(now())
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
   submitter    User     @relation("SubmitterPlatformFeedback", fields: [submitterId], references: [id])
 
   @@index([targetType])
@@ -460,14 +465,15 @@ model PlatformFeedback {
 }
 
 model Expense {
-  id        String   @id @default(uuid())
-  libraryId String
-  name      String
-  amount    Float
-  date      DateTime @default(now())
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  library   Library  @relation(fields: [libraryId], references: [id])
+  id          String   @id @default(uuid())
+  libraryId   String
+  name        String
+  amount      Float
+  amountPaise Int      @default(0) // kept equal to amount * 100 by a database trigger
+  date        DateTime @default(now()) @db.Timestamptz(3)
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+  library     Library  @relation(fields: [libraryId], references: [id])
 
   @@index([libraryId])
 }
@@ -479,8 +485,8 @@ model Inquiry {
   phone     String
   message   String?
   status    InquiryStatus @default(NEW)
-  createdAt DateTime      @default(now())
-  updatedAt DateTime      @updatedAt
+  createdAt DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime      @updatedAt @db.Timestamptz(3)
   library   Library       @relation(fields: [libraryId], references: [id])
 
   @@index([libraryId])
@@ -492,9 +498,9 @@ model EntryLog {
   userId    String?
   libraryId String
   doorId    String?
-  timestamp DateTime
+  timestamp DateTime @db.Timestamptz(3)
   eventId   String?  @unique
-  createdAt DateTime @default(now())
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
   reason    String?
   status    String   @default("SUCCESS")
   library   Library  @relation(fields: [libraryId], references: [id])
@@ -507,21 +513,21 @@ model EntryLog {
 }
 
 model Notification {
-  id          String                 @id @default(uuid())
-  studentId   String
-  userId      String?
-  broadcastId String?
-  eventId     String?                @unique
-  title       String
-  message     String
-  isRead      Boolean                @default(false)
-  readAt      DateTime?
-  createdAt   DateTime               @default(now())
-  actionLabel String?
-  actionUrl   String?
-  type        String?                @default("INFO")
-  student     User                   @relation(fields: [studentId], references: [id])
-  broadcast   NotificationBroadcast? @relation(fields: [broadcastId], references: [id], onDelete: SetNull)
+  id             String                 @id @default(uuid())
+  studentId      String
+  userId         String?
+  broadcastId    String?
+  eventId        String?                @unique
+  title          String
+  message        String
+  isRead         Boolean                @default(false)
+  readAt         DateTime?              @db.Timestamptz(3)
+  createdAt      DateTime               @default(now()) @db.Timestamptz(3)
+  actionLabel    String?
+  actionUrl      String?
+  type           String?                @default("INFO")
+  student        User                   @relation(fields: [studentId], references: [id])
+  broadcast      NotificationBroadcast? @relation(fields: [broadcastId], references: [id], onDelete: SetNull)
   pushDeliveries PushDeliveryQueue[]
 
   @@index([studentId])
@@ -532,33 +538,33 @@ model Notification {
 }
 
 model NotificationBroadcast {
-  id                   String          @id @default(uuid())
+  id                   String    @id @default(uuid())
   senderId             String
   title                String
   message              String
-  type                 String          @default("INFO")
+  type                 String    @default("INFO")
   actionLabel          String?
   actionUrl            String?
   audienceType         String
-  targetLibraryIds     String[]        @default([])
-  idempotencyKey       String?         @unique
+  targetLibraryIds     String[]  @default([])
+  idempotencyKey       String?   @unique
   payloadHash          String?
-  totalTargets         Int             @default(0)
-  sentCount            Int             @default(0)
-  failedCount          Int             @default(0)
-  status               String          @default("PENDING")
+  totalTargets         Int       @default(0)
+  sentCount            Int       @default(0)
+  failedCount          Int       @default(0)
+  status               String    @default("PENDING")
   errorMessage         String?
-  scheduledFor         DateTime?
-  manifestRecipientIds String[]        @default([])
-  isCancelled          Boolean         @default(false)
-  claimedAt            DateTime?
+  scheduledFor         DateTime? @db.Timestamptz(3)
+  manifestRecipientIds String[]  @default([])
+  isCancelled          Boolean   @default(false)
+  claimedAt            DateTime? @db.Timestamptz(3)
   claimedBy            String?
   leaseToken           String?
-  createdAt            DateTime        @default(now())
-  updatedAt            DateTime        @updatedAt
+  createdAt            DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime  @updatedAt @db.Timestamptz(3)
 
-  sender               User            @relation("SentBroadcasts", fields: [senderId], references: [id])
-  notifications        Notification[]
+  sender        User           @relation("SentBroadcasts", fields: [senderId], references: [id])
+  notifications Notification[]
 
   @@index([senderId])
   @@index([status])
@@ -574,8 +580,8 @@ model CanvasState {
   theme     String   @default("pastel-pink")
   font      String   @default("inter")
   bgUrl     String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
   user      User     @relation(fields: [userId], references: [id])
 
   @@index([userId])
@@ -596,8 +602,8 @@ model LibraryRule {
   conditionValue    Float
   action            RuleAction
   actionMessage     String? // Optional template with {name}, {overstay_hours} etc.
-  createdAt         DateTime           @default(now())
-  updatedAt         DateTime           @updatedAt
+  createdAt         DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime           @updatedAt @db.Timestamptz(3)
   library           Library            @relation(fields: [libraryId], references: [id])
   executions        RuleExecution[]
 
@@ -614,7 +620,7 @@ model RuleExecution {
   action       RuleAction
   status       RuleExecutionStatus @default(SUCCESS)
   errorMessage String?
-  executedAt   DateTime            @default(now())
+  executedAt   DateTime            @default(now()) @db.Timestamptz(3)
   rule         LibraryRule         @relation(fields: [ruleId], references: [id], onDelete: Cascade)
 
   @@index([ruleId])
@@ -763,16 +769,16 @@ model RealtimeOutbox {
   type          String      @default("REALTIME")
   payload       Json
   status        String      @default("PENDING")
-  createdAt     DateTime    @default(now())
-  updatedAt     DateTime    @default(now()) @updatedAt
+  createdAt     DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime    @default(now()) @updatedAt @db.Timestamptz(3)
   checkinLogId  String?     @unique
   checkinLog    CheckinLog? @relation(fields: [checkinLogId], references: [id])
   studentId     String?
   isPublished   Boolean     @default(false)
   attempts      Int         @default(0)
   maxAttempts   Int         @default(5)
-  nextAttemptAt DateTime?
-  lockedAt      DateTime?
+  nextAttemptAt DateTime?   @db.Timestamptz(3)
+  lockedAt      DateTime?   @db.Timestamptz(3)
   lockedBy      String?
   leaseToken    String?
   lastError     String?
@@ -789,58 +795,56 @@ model HardwareClaim {
   nfcTagId    String?
   isClaimed   Boolean  @default(false)
   libraryId   String? // Once claimed, store which library took it
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
 }
 
 model WinterArcEnrollment {
-  id            String   @id @default(uuid())
-  studentId     String   @unique
-  student       User     @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  leagueHours   Int
-  targetHours   Int
-  discount      Int
-  createdAt     DateTime @default(now())
+  id          String   @id @default(uuid())
+  studentId   String   @unique
+  student     User     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  leagueHours Int
+  targetHours Int
+  discount    Int
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
 }
 
-
-
 model OtaRollout {
-  id              String             @id @default(uuid())
-  name            String
-  targetVersion   String
-  targetSha256    String
-  targetSize      Int
-  status          String             @default("ACTIVE")
-  totalBatches    Int                @default(1)
-  currentBatch    Int                @default(1)
-  batchConfig     String?
-  createdAt       DateTime           @default(now())
-  updatedAt       DateTime           @updatedAt
-  createdById     String?
-  deviceRollouts  OtaDeviceRollout[]
+  id             String             @id @default(uuid())
+  name           String
+  targetVersion  String
+  targetSha256   String
+  targetSize     Int
+  status         String             @default("ACTIVE")
+  totalBatches   Int                @default(1)
+  currentBatch   Int                @default(1)
+  batchConfig    String?
+  createdAt      DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime           @updatedAt @db.Timestamptz(3)
+  createdById    String?
+  deviceRollouts OtaDeviceRollout[]
 
   @@index([status])
   @@index([targetVersion])
 }
 
 model OtaDeviceRollout {
-  id              String       @id @default(uuid())
-  rolloutId       String
-  relayId         String
-  batchIndex      Int          @default(1)
-  cmdId           String?
-  status          String       @default("NOT_STARTED")
-  initialVersion  String?
-  targetVersion   String
-  attempts        Int          @default(0)
-  lastError       String?
-  dispatchedAt    DateTime?
-  completedAt     DateTime?
-  createdAt       DateTime     @default(now())
-  updatedAt       DateTime     @updatedAt
-  rollout         OtaRollout   @relation(fields: [rolloutId], references: [id], onDelete: Cascade)
-  relay           Relay        @relation(fields: [relayId], references: [id], onDelete: Cascade)
+  id             String     @id @default(uuid())
+  rolloutId      String
+  relayId        String
+  batchIndex     Int        @default(1)
+  cmdId          String?
+  status         String     @default("NOT_STARTED")
+  initialVersion String?
+  targetVersion  String
+  attempts       Int        @default(0)
+  lastError      String?
+  dispatchedAt   DateTime?  @db.Timestamptz(3)
+  completedAt    DateTime?  @db.Timestamptz(3)
+  createdAt      DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime   @updatedAt @db.Timestamptz(3)
+  rollout        OtaRollout @relation(fields: [rolloutId], references: [id], onDelete: Cascade)
+  relay          Relay      @relation(fields: [relayId], references: [id], onDelete: Cascade)
 
   @@unique([rolloutId, relayId])
   @@index([relayId])
@@ -858,12 +862,12 @@ model PushSubscription {
   userAgent     String?
   isActive      Boolean   @default(true)
   failureCount  Int       @default(0)
-  lastSuccessAt DateTime?
-  lastFailureAt DateTime?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  lastSuccessAt DateTime? @db.Timestamptz(3)
+  lastFailureAt DateTime? @db.Timestamptz(3)
+  createdAt     DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime  @updatedAt @db.Timestamptz(3)
 
-  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@index([userId, isActive])
@@ -871,7 +875,7 @@ model PushSubscription {
 }
 
 model PushDeliveryQueue {
-  id             String        @id @default(uuid())
+  id             String    @id @default(uuid())
   notificationId String
   userId         String
   subscriptionId String?
@@ -879,19 +883,19 @@ model PushDeliveryQueue {
   p256dh         String
   auth           String
   payload        Json
-  status         String        @default("PENDING") // PENDING, PROCESSING, SENT, FAILED, PERMANENT_FAILURE
-  attempts       Int           @default(0)
-  maxAttempts    Int           @default(5)
-  nextAttemptAt  DateTime?
+  status         String    @default("PENDING") // PENDING, PROCESSING, SENT, FAILED, PERMANENT_FAILURE
+  attempts       Int       @default(0)
+  maxAttempts    Int       @default(5)
+  nextAttemptAt  DateTime? @db.Timestamptz(3)
   lastError      String?
-  claimedAt      DateTime?
+  claimedAt      DateTime? @db.Timestamptz(3)
   claimedBy      String?
   leaseToken     String?
-  createdAt      DateTime      @default(now())
-  updatedAt      DateTime      @updatedAt
+  createdAt      DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @db.Timestamptz(3)
 
-  notification   Notification  @relation(fields: [notificationId], references: [id], onDelete: Cascade)
-  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  notification Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([status, nextAttemptAt, claimedAt])
   @@index([userId])
@@ -913,21 +917,21 @@ enum StaffStatus {
 }
 
 model LibraryStaff {
-  id             String         @id @default(uuid())
+  id             String      @id @default(uuid())
   userId         String
   libraryId      String
-  role           StaffRole      @default(RECEPTIONIST)
+  role           StaffRole   @default(RECEPTIONIST)
   customRoleName String?
-  status         StaffStatus    @default(ACTIVE)
+  status         StaffStatus @default(ACTIVE)
   permissions    String[]
   grantedById    String?
-  createdAt      DateTime       @default(now())
-  updatedAt      DateTime       @updatedAt
+  createdAt      DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime    @updatedAt @db.Timestamptz(3)
 
-  user           User           @relation("UserStaffMemberships", fields: [userId], references: [id], onDelete: Cascade)
-  library        Library        @relation("LibraryStaffMemberships", fields: [libraryId], references: [id], onDelete: Cascade)
-  grantedBy      User?          @relation("StaffGrants", fields: [grantedById], references: [id], onDelete: SetNull)
-  auditLogs      StaffAuditLog[]
+  user      User            @relation("UserStaffMemberships", fields: [userId], references: [id], onDelete: Cascade)
+  library   Library         @relation("LibraryStaffMemberships", fields: [libraryId], references: [id], onDelete: Cascade)
+  grantedBy User?           @relation("StaffGrants", fields: [grantedById], references: [id], onDelete: SetNull)
+  auditLogs StaffAuditLog[]
 
   @@unique([userId, libraryId])
   @@index([userId])
@@ -939,7 +943,7 @@ model StaffAuditLog {
   id             String       @id @default(uuid())
   libraryStaffId String
   actorId        String?
-  action         String       // "CREATED", "PERMISSIONS_UPDATED", "ROLE_UPDATED", "STATUS_UPDATED", "REVOKED"
+  action         String // "CREATED", "PERMISSIONS_UPDATED", "ROLE_UPDATED", "STATUS_UPDATED", "REVOKED"
   previousRole   StaffRole?
   newRole        StaffRole?
   previousStatus StaffStatus?
@@ -948,10 +952,10 @@ model StaffAuditLog {
   newPerms       String[]
   reason         String?
   metadata       Json?
-  createdAt      DateTime     @default(now())
+  createdAt      DateTime     @default(now()) @db.Timestamptz(3)
 
-  libraryStaff   LibraryStaff @relation(fields: [libraryStaffId], references: [id], onDelete: Cascade)
-  actor          User?        @relation("StaffAuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+  libraryStaff LibraryStaff @relation(fields: [libraryStaffId], references: [id], onDelete: Cascade)
+  actor        User?        @relation("StaffAuditActor", fields: [actorId], references: [id], onDelete: SetNull)
 
   @@index([libraryStaffId])
   @@index([actorId])
@@ -964,26 +968,26 @@ model UsernameChangeLog {
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   oldUsername String
   newUsername String
-  changedAt   DateTime @default(now())
+  changedAt   DateTime @default(now()) @db.Timestamptz(3)
 
   @@index([userId, changedAt])
 }
 
 model StudentInfoRequest {
-  id           String    @id @default(uuid())
-  studentId    String
-  student      User      @relation("StudentInfoRequests", fields: [studentId], references: [id], onDelete: Cascade)
-  librarianId  String
-  librarian    User      @relation("LibrarianInfoRequests", fields: [librarianId], references: [id], onDelete: Cascade)
-  libraryId    String
-  library      Library   @relation(fields: [libraryId], references: [id], onDelete: Cascade)
-  reason       String
-  documentUrl  String?
-  status       String    @default("PENDING") // PENDING, APPROVED, REJECTED, EXPIRED
-  fields       String[]
-  createdAt    DateTime  @default(now())
-  respondedAt  DateTime?
-  expiresAt    DateTime?
+  id          String    @id @default(uuid())
+  studentId   String
+  student     User      @relation("StudentInfoRequests", fields: [studentId], references: [id], onDelete: Cascade)
+  librarianId String
+  librarian   User      @relation("LibrarianInfoRequests", fields: [librarianId], references: [id], onDelete: Cascade)
+  libraryId   String
+  library     Library   @relation(fields: [libraryId], references: [id], onDelete: Cascade)
+  reason      String
+  documentUrl String?
+  status      String    @default("PENDING") // PENDING, APPROVED, REJECTED, EXPIRED
+  fields      String[]
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+  respondedAt DateTime? @db.Timestamptz(3)
+  expiresAt   DateTime? @db.Timestamptz(3)
 
   @@index([studentId, status])
   @@index([librarianId, libraryId])
@@ -1000,7 +1004,7 @@ model LibraryActivityLog {
   actionType  String
   description String
   metadata    Json?
-  createdAt   DateTime @default(now())
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
 
   @@index([libraryId, createdAt(sort: Desc)])
   @@index([studentId])
@@ -1021,23 +1025,35 @@ model SupportTicket {
   assignedToId String?
   assignedTo   User?          @relation("TicketAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
   deviceMac    String?
-  resolvedAt   DateTime?
-  closedAt     DateTime?
-  escalatedAt    DateTime?
-  botProcessedAt DateTime?
-  botAction      String?
-  autoResolved   Boolean        @default(false)
-  createdAt    DateTime       @default(now())
-  updatedAt    DateTime       @updatedAt
+  resolvedAt   DateTime?      @db.Timestamptz(3)
+  closedAt     DateTime?      @db.Timestamptz(3)
+  createdAt    DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime       @updatedAt @db.Timestamptz(3)
 
-  messages     TicketMessage[]
+  // Response and resolution deadlines (see src/lib/support-sla.ts). The clock
+  // pauses while the ticket waits on the librarian; paused minutes push both
+  // deadlines back.
+  firstResponseDueAt DateTime? @db.Timestamptz(3)
+  firstRespondedAt   DateTime? @db.Timestamptz(3)
+  resolutionDueAt    DateTime? @db.Timestamptz(3)
+  slaPausedAt        DateTime? @db.Timestamptz(3)
+  slaPausedMinutes   Int       @default(0)
+  escalatedAt        DateTime? @db.Timestamptz(3)
+
+  // Columns from an earlier support-bot experiment. Present in production,
+  // unused by any code; kept so the schema matches the database exactly.
+  autoResolved   Boolean   @default(false)
+  botAction      String?
+  botProcessedAt DateTime? @db.Timestamptz(3)
+
+  messages TicketMessage[]
 
   @@index([libraryId, status])
   @@index([creatorId])
   @@index([status, priority])
   @@index([ticketNumber])
-  @@index([escalatedAt])
   @@index([botProcessedAt])
+  @@index([escalatedAt])
 }
 
 model TicketMessage {
@@ -1046,11 +1062,11 @@ model TicketMessage {
   ticket         SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
   senderId       String
   sender         User          @relation(fields: [senderId], references: [id], onDelete: Cascade)
-  senderRole     String        @default("LIBRARIAN") // LIBRARIAN, STAFF, ADMIN, SUPPORT, BOT, SYSTEM
+  senderRole     String        @default("LIBRARIAN") // LIBRARIAN, STAFF, ADMIN, SUPPORT
   content        String
   attachmentUrls String[]      @default([])
   isInternalNote Boolean       @default(false)
-  createdAt      DateTime      @default(now())
+  createdAt      DateTime      @default(now()) @db.Timestamptz(3)
 
   @@index([ticketId, createdAt(sort: Asc)])
   @@index([senderId])
@@ -1076,11 +1092,7 @@ enum TicketStatus {
   OPEN
   IN_PROGRESS
   WAITING_ON_LIBRARIAN
-  BOT_REPLIED
   RESOLVED
   CLOSED
+  BOT_REPLIED // from the support-bot experiment; no ticket uses it
 }
-
-
-
-

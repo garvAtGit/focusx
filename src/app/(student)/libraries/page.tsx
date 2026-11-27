@@ -1,3 +1,4 @@
+import { PUBLIC_LIBRARY_CARD_SELECT, publicLibrary, type PublicLibraryCard } from '@/lib/public-library';
 import prisma from "@/lib/prisma"
 import Link from "next/link"
 import { MapPin } from "lucide-react"
@@ -11,11 +12,7 @@ import { redis } from "@/lib/redis"
 
 import { Suspense } from "react";
 
-type LibraryWithPlans = Prisma.LibraryGetPayload<{
-  include: {
-    plans: true;
-  };
-}>;
+type LibraryWithPlans = PublicLibraryCard;
 
 type LibrariesPageProps = {
   searchParams: Promise<{
@@ -23,6 +20,12 @@ type LibrariesPageProps = {
     lat?: string;
     lng?: string;
   }>;
+};
+
+export const metadata = {
+  title: 'Find study libraries',
+  description: 'Compare listed study libraries, current plans, photos and amenities on FocusX.',
+  alternates: { canonical: 'https://www.focusx.in/libraries' },
 };
 
 export default async function LibrariesPage({ searchParams }: LibrariesPageProps) {
@@ -34,7 +37,7 @@ export default async function LibrariesPage({ searchParams }: LibrariesPageProps
 
   // We construct a cache key based on the search query.
   // If `isNearMe` is active, we bypass cache because location sorting is highly dynamic per user.
-  const cacheKey = `libraries:search:${query}`;
+  const cacheKey = `libraries:public:v2:search:${query}`;
   let libraries: LibraryWithPlans[] | string | null = null;
 
   if (!isNearMe) {
@@ -58,9 +61,7 @@ export default async function LibrariesPage({ searchParams }: LibrariesPageProps
           ]
         } : {})
       },
-      include: {
-        plans: { where: { isActive: true } },
-      },
+      select: PUBLIC_LIBRARY_CARD_SELECT,
       take: 60,
       orderBy: { createdAt: 'desc' }
     });
@@ -81,7 +82,7 @@ export default async function LibrariesPage({ searchParams }: LibrariesPageProps
     }
   }
 
-  const visibleLibraries = Array.isArray(libraries) ? [...libraries] : [];
+  const visibleLibraries = Array.isArray(libraries) ? libraries.map(publicLibrary) : [];
 
   // Sort by distance if Near Me is active
   visibleLibraries.sort((a, b) => {
@@ -102,11 +103,11 @@ export default async function LibrariesPage({ searchParams }: LibrariesPageProps
       {/* Main Grid */}
       <section className="container mx-auto px-6 md:px-10 py-10 pb-20">
         <div className="flex items-center justify-between mb-8">
-          <h2 className="text-2xl font-bold tracking-tight text-foreground font-heading">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground font-heading">
             {query
               ? `Results for "${query}"`
-              : `${visibleLibraries.length > 0 ? visibleLibraries.length : "0"} libraries in Delhi`}
-          </h2>
+              : `${visibleLibraries.length > 0 ? visibleLibraries.length : "0"} study libraries`}
+          </h1>
           {query && (
             <Link href="/" className="text-sm text-primary font-medium hover:underline">
               Clear all
@@ -134,14 +135,7 @@ export default async function LibrariesPage({ searchParams }: LibrariesPageProps
               // Use uploaded photo if available, otherwise fallback
               let imageUrl = library.photos && library.photos.length > 0 ? library.photos[0] : null;
               if (!imageUrl) {
-                const demoImages = [
-                  "https://images.unsplash.com/photo-1568667256549-094345857637?w=800&q=80",
-                  "https://images.unsplash.com/photo-1497366216548-37526070297c?w=800&q=80",
-                  "https://images.unsplash.com/photo-1510531704581-5b28709e5a16?w=800&q=80",
-                  "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=800&q=80",
-                  "https://images.unsplash.com/photo-1521587760476-6c12a4b040da?w=800&q=80"
-                ];
-                imageUrl = demoImages[index % demoImages.length];
+                imageUrl = "/final-logo.svg";
               }
 
               return (

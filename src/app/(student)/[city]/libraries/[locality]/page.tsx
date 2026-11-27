@@ -1,3 +1,8 @@
+import { catalogueAvailability } from '@/lib/catalogue-availability';
+import { resolvePublicLocation } from '@/lib/public-locations';
+import { localityPath, jsonLd } from '@/lib/public-seo';
+import { notFound } from 'next/navigation';
+import { PUBLIC_LIBRARY_CARD_SELECT, publicLibrary, type PublicLibraryCard } from '@/lib/public-library';
 import prisma from "@/lib/prisma"
 import { Suspense } from "react";
 import Link from "next/link"
@@ -28,6 +33,8 @@ type LibraryListItem = {
   metroStation: string | null;
   metroDistance: number | null;
   photos: string[];
+  openingTime: string | null;
+  closingTime: string | null;
   plans: Array<{
     validityDays: number;
     price: number;
@@ -95,16 +102,17 @@ export async function generateMetadata(
   props: Pick<LocalityLibrariesPageProps, "params">,
 ): Promise<Metadata> {
   const params = await props.params;
-  const city = capitalize(decodeURIComponent(params.city));
-  const locality = capitalize(decodeURIComponent(params.locality));
-  const canonical = `${process.env.NEXT_PUBLIC_APP_URL || 'https://www.focusx.in'}/${params.city}/libraries/${params.locality}`;
+  const location = await resolvePublicLocation(params.city, params.locality);
+  const city = location?.city || params.city;
+  const locality = location?.locality || params.locality;
+  const canonical = `https://www.focusx.in${localityPath(city, locality)}`;
   return {
-    title: `Best Study Libraries in ${locality}, ${city} | FocusX`,
-    description: `Find and book premium study libraries and reading rooms in ${locality}, ${city} starting at ₹500/mo. Compare seats, amenities & ratings.`,
+    title: `Best Study Libraries in ${locality}, ${city}`,
+    description: `Find and book premium study libraries and reading rooms in ${locality}, ${city}. Compare seats, amenities & ratings.`,
     alternates: { canonical },
     openGraph: {
-      title: `Best Study Libraries in ${locality}, ${city} | FocusX`,
-      description: `Find and book premium study libraries and reading rooms in ${locality}, ${city} starting at ₹500/mo.`,
+      title: `Best Study Libraries in ${locality}, ${city}`,
+      description: `Find and book premium study libraries and reading rooms in ${locality}, ${city}.`,
       url: canonical,
     }
   }
@@ -112,9 +120,11 @@ export async function generateMetadata(
 
 export default async function LocalityLibrariesPage(props: LocalityLibrariesPageProps) {
   const params = await props.params;
-  const cityName = decodeURIComponent(params.city);
+  const location = await resolvePublicLocation(params.city, params.locality);
+  if (!location?.city || !location.locality) notFound();
+  const cityName = location.city;
   const displayCity = capitalize(cityName);
-  const localityName = decodeURIComponent(params.locality);
+  const localityName = location.locality;
   const displayLocality = capitalize(localityName);
 
   return (
@@ -165,7 +175,7 @@ async function LibraryList({
   const query = typeof queryParam === "string" ? queryParam : queryParam?.[0] ?? "";
   const isNearMe = Boolean(searchParams.lat && searchParams.lng);
 
-  const cacheKey = `libraries:city:${city}:locality:${locality}:search:${query}`;
+  const cacheKey = `libraries:public:v2:city:${city}:locality:${locality}:search:${query}`;
   let libraries: LibraryListItem[] | null = null;
 
   if (!isNearMe) {
@@ -186,9 +196,7 @@ async function LibraryList({
           ]
         } : {})
       },
-      include: {
-        plans: { where: { isActive: true } },
-      },
+      select: PUBLIC_LIBRARY_CARD_SELECT,
       take: 60,
       orderBy: { createdAt: 'desc' }
     });
@@ -199,6 +207,7 @@ async function LibraryList({
     }
   }
 
+  libraries = libraries.map(publicLibrary);
   libraries.sort((a, b) => {
     if (isNearMe) {
       const distA = a.metroDistance || 999;
@@ -208,6 +217,8 @@ async function LibraryList({
     return 0;
   });
 
+  const availability = await catalogueAvailability(libraries.map(library => library.id));
+  const localityCount = await prisma.library.count({ where: { kycStatus: 'APPROVED', city: { equals: city, mode: 'insensitive' }, locality: { equals: locality, mode: 'insensitive' } } });
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://www.focusx.in';
   const itemListSchema = {
     "@context": "https://schema.org",
@@ -226,17 +237,17 @@ async function LibraryList({
       {libraries.length > 0 && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListSchema) }}
+          dangerouslySetInnerHTML={{ __html: jsonLd(itemListSchema) }}
         />
       )}
       <div className="flex items-center justify-between mb-8">
         <h1 className="text-2xl font-bold tracking-tight text-foreground font-heading">
           {query
             ? `Results for "${query}" in ${displayLocality}, ${displayCity}`
-            : `${libraries.length > 0 ? libraries.length : "0"} libraries in ${displayLocality}, ${displayCity}`}
+            : `${localityCount} libraries in ${displayLocality}, ${displayCity}`}
         </h1>
         {query && (
-          <Link href={`/${paramsCity}/libraries/${locality}`} className="text-sm text-primary font-medium hover:underline">
+          <Link href={localityPath(city, locality)} className="text-sm text-primary font-medium hover:underline">
             Clear all
           </Link>
         )}
@@ -266,14 +277,7 @@ async function LibraryList({
 
             let imageUrl = library.photos && library.photos.length > 0 ? library.photos[0] : null;
             if (!imageUrl) {
-              const demoImages = [
-                "https://images.unsplash.com/photo-1568667256549-094345857637?w=800&q=80",
-                "https://images.unsplash.com/photo-1497366216548-37526070297c?w=800&q=80",
-                "https://images.unsplash.com/photo-1510531704581-5b28709e5a16?w=800&q=80",
-                "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=800&q=80",
-                "https://images.unsplash.com/photo-1521587760476-6c12a4b040da?w=800&q=80"
-              ];
-              imageUrl = demoImages[index % demoImages.length];
+              imageUrl = "/final-logo.svg";
             }
 
             return (
@@ -307,6 +311,9 @@ async function LibraryList({
                 </div>
 
                 <div className="flex flex-col gap-0.5 mt-1">
+                  <p className="text-[13px] text-slate-700">{minPrice > 0 ? 'Listed plans from ₹' + minPrice : 'See listed plans'}</p>
+                  <p className="text-[13px] text-slate-700">{library.openingTime && library.closingTime ? library.openingTime + '–' + library.closingTime : 'Hours not listed'}</p>
+                  <p className="text-[13px] text-slate-700">{availability.get(library.id) ?? 0} unheld seats right now; checked again for your dates.</p>
                   <h3 className="font-bold text-[15px] truncate text-foreground leading-snug tracking-tight">
                     {library.name}
                   </h3>

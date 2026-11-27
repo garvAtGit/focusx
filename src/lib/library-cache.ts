@@ -1,22 +1,24 @@
 import { redis } from "@/lib/redis"
 import prisma from "@/lib/prisma"
 import { invalidateStudentsCache } from "@/lib/student-cache"
-import type { Prisma } from "@prisma/client"
+import { PUBLIC_LIBRARY_SELECT, publicLibrary, type PublicLibrary } from "@/lib/public-library"
 
-export type CachedLibraryDetails = Prisma.LibraryGetPayload<{
-  include: {
-    plans: { where: { isActive: true } }
-    seats: true
-    standaloneLockers: true
-  }
-}>
+export type CachedLibraryDetails = PublicLibrary
 
 export function activeBookingsCacheKey(libraryId: string): string {
   return `library:${libraryId}:active_bookings`
 }
 
 export function libraryDetailsCacheKey(libraryId: string): string {
-  return `library:${libraryId}`
+  return `library:public:v2:${libraryId}`
+}
+
+/** Mobile app: the whole approved catalogue (one key, small). */
+export const MOBILE_CATALOGUE_CACHE_KEY = "mobile:libraries:v2"
+
+/** Mobile app: one library's public detail. */
+export function mobileLibraryDetailCacheKey(libraryId: string): string {
+  return `mobile:library:v2:${libraryId}`
 }
 
 export function librarySeatLayoutCacheKey(libraryId: string): string {
@@ -31,6 +33,8 @@ export async function invalidateLibraryRuntimeCache(libraryId: string): Promise<
       activeBookingsCacheKey(libraryId),
       `library:${libraryId}:active_leases`,
       `library_students:${libraryId}`,
+      mobileLibraryDetailCacheKey(libraryId),
+      MOBILE_CATALOGUE_CACHE_KEY,
     )
     await invalidateStudentsCache(libraryId)
   } catch (error) {
@@ -45,19 +49,15 @@ export async function getCachedLibraryDetails(
   try {
     const cached = await redis.get(cacheKey)
     if (cached) {
-      return (typeof cached === "string" ? JSON.parse(cached) : cached) as CachedLibraryDetails
+      return publicLibrary(typeof cached === "string" ? JSON.parse(cached) : cached)
     }
   } catch (error) {
     console.warn("Redis get cached library failed, reading from DB:", error)
   }
 
   const library = await prisma.library.findUnique({
-    where: { id },
-    include: {
-      plans: { where: { isActive: true } },
-      seats: true,
-      standaloneLockers: true,
-    },
+    where: { id, kycStatus: 'APPROVED' },
+    select: PUBLIC_LIBRARY_SELECT,
   })
 
   if (library) {

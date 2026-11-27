@@ -1,3 +1,7 @@
+import { resolvePublicLocation } from '@/lib/public-locations';
+import { localityPath, jsonLd } from '@/lib/public-seo';
+import { notFound } from 'next/navigation';
+import { PUBLIC_LIBRARY_CARD_SELECT, publicLibrary, type PublicLibraryCard } from '@/lib/public-library';
 import prisma from "@/lib/prisma"
 import Link from "next/link"
 import { MapPin } from "lucide-react"
@@ -93,13 +97,15 @@ export async function generateMetadata(
   props: Pick<CityLibrariesPageProps, "params">,
 ): Promise<Metadata> {
   const params = await props.params;
-  const city = capitalize(params.city);
+  const location = await resolvePublicLocation(params.city);
+  const city = location?.city || params.city;
   return {
-    title: `Best Study Libraries in ${city} | FocusX`,
-    description: `Find and book premium study libraries and reading rooms in ${city} starting at ₹500/mo. Compare seats, amenities & ratings.`,
+    title: `Best Study Libraries in ${city}`,
+    description: `Find and book premium study libraries and reading rooms in ${city}. Compare seats, amenities & ratings.`,
+    alternates: { canonical: `https://www.focusx.in${localityPath(city)}` },
     openGraph: {
-      title: `Best Study Libraries in ${city} | FocusX`,
-      description: `Find and book premium study libraries and reading rooms in ${city} starting at ₹500/mo.`,
+      title: `Best Study Libraries in ${city}`,
+      description: `Find and book premium study libraries and reading rooms in ${city}.`,
       url: `https://www.focusx.in/${params.city}/libraries`,
     }
   }
@@ -107,7 +113,9 @@ export async function generateMetadata(
 
 export default async function CityLibrariesPage(props: CityLibrariesPageProps) {
   const params = await props.params;
-  const cityName = decodeURIComponent(params.city);
+  const location = await resolvePublicLocation(params.city);
+  if (!location?.city) notFound();
+  const cityName = location.city;
   const displayCity = capitalize(cityName);
 
   return (
@@ -147,7 +155,7 @@ async function LibraryList({
   const query = typeof queryParam === "string" ? queryParam : queryParam?.[0] ?? "";
   const isNearMe = Boolean(searchParams.lat && searchParams.lng);
 
-  const cacheKey = `libraries:city:${city}:search:${query}`;
+  const cacheKey = `libraries:public:v2:city:${city}:search:${query}`;
   let libraries: LibraryListItem[] | null = null;
 
   if (!isNearMe) {
@@ -168,9 +176,7 @@ async function LibraryList({
           ]
         } : {})
       },
-      include: {
-        plans: { where: { isActive: true } },
-      },
+      select: PUBLIC_LIBRARY_CARD_SELECT,
       take: 60,
       orderBy: { createdAt: 'desc' }
     });
@@ -181,6 +187,7 @@ async function LibraryList({
     }
   }
 
+  libraries = libraries.map(publicLibrary);
   libraries.sort((a, b) => {
     // Rank Kripa Library first
     if (a.name === 'Kripa Library') return -1;
@@ -228,14 +235,7 @@ async function LibraryList({
 
             let imageUrl = library.photos && library.photos.length > 0 ? library.photos[0] : null;
             if (!imageUrl) {
-              const demoImages = [
-                "https://images.unsplash.com/photo-1568667256549-094345857637?w=800&q=80",
-                "https://images.unsplash.com/photo-1497366216548-37526070297c?w=800&q=80",
-                "https://images.unsplash.com/photo-1510531704581-5b28709e5a16?w=800&q=80",
-                "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=800&q=80",
-                "https://images.unsplash.com/photo-1521587760476-6c12a4b040da?w=800&q=80"
-              ];
-              imageUrl = demoImages[index % demoImages.length];
+              imageUrl = "/final-logo.svg";
             }
 
             return (

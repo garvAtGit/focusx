@@ -59,7 +59,7 @@ export async function POST(req: NextRequest) {
 
   try {
     // 1. Authenticate via Authorization: Bearer header
-    const auth = await authenticateMobileRequest(req)
+    const auth = await authenticateMobileRequest(req, { checkRevoked: true })
     if (!auth) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }

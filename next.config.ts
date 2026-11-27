@@ -29,7 +29,8 @@ const nextConfig: NextConfig = {
         headers: [
           { key: 'Access-Control-Allow-Origin', value: '*' },
           { key: 'Access-Control-Allow-Methods', value: 'GET, POST, PUT, DELETE, OPTIONS' },
-          { key: 'Access-Control-Allow-Headers', value: 'Content-Type, Authorization' },
+          { key: 'Access-Control-Allow-Headers', value: 'Content-Type, Authorization, X-Request-Id, Idempotency-Key, X-Firebase-AppCheck' },
+          { key: 'Access-Control-Expose-Headers', value: 'Server-Timing, X-Request-Id, Retry-After, X-Cache' },
         ],
       },
       {

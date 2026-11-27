@@ -1,3 +1,4 @@
+import { PUBLIC_LIBRARY_SELECT } from '@/lib/public-library';
 import { Calendar, Clock, MapPin, User as UserIcon, BookOpen, Key, Flame, PauseCircle } from "lucide-react";
 import { FocusActivityCalendar } from "@/components/dashboard/FocusActivityCalendar";
 import { Suspense } from "react";
@@ -13,7 +14,6 @@ import AddLockerModal from "./AddLockerModal";
 import { AccessQRModal } from "@/components/AccessQRModal";
 import { DigitalPassCard } from "@/components/dashboard/DigitalPassCard";
 import { StudentLeaderboard } from "@/components/dashboard/StudentLeaderboard";
-import { StudentLibraryWifiCard } from "@/components/dashboard/StudentLibraryWifiCard";
 import { StudentSupportCard } from "@/components/dashboard/StudentSupportCard";
 
 import { formatStandardDate, formatStandardDateTime, startOfDayIST } from "@/lib/date-utils";
@@ -43,7 +43,7 @@ export default async function StudentDashboardPage({
   let hasPledged = false;
   let pledgeData = null;
   let topScholars: { today: any[], week: any[], month: any[] } = { today: [], week: [], month: [] };
-  
+
   if (process.env.WINTER_ARC_ACTIVE === "true") {
     const pledge = await prisma.winterArcEnrollment.findUnique({
       where: { studentId: session.userId }
@@ -57,7 +57,7 @@ export default async function StudentDashboardPage({
       const arcStart = new Date('2026-10-06T00:00:00+05:30');
       const arcEnd = new Date('2026-11-06T23:59:59+05:30');
       const effectiveWeekStart = weekStart < arcStart ? arcStart : weekStart;
-      
+
       const allMonthLogs = await prisma.checkinLog.findMany({
         where: { timestamp: { gte: arcStart } },
         include: { student: { select: { name: true, profilePhotoUrl: true } } }
@@ -85,7 +85,7 @@ export default async function StudentDashboardPage({
               lastInTime = null;
             }
           }
-          
+
           if (lastInTime && new Date(lastInTime).toDateString() === new Date().toDateString()) {
             const diff = calculateSafeSessionMinutes(lastInTime, new Date());
             if (!isNaN(diff) && diff > 0) totalMinutes += diff;
@@ -135,11 +135,7 @@ export default async function StudentDashboardPage({
     prisma.booking.findMany({
       where: { studentId: session.userId },
       include: {
-        library: {
-          include: {
-            standaloneLockers: true
-          }
-        },
+        library: { select: PUBLIC_LIBRARY_SELECT },
         plan: true,
         seat: true,
         standaloneLocker: true
@@ -148,7 +144,7 @@ export default async function StudentDashboardPage({
       orderBy: { createdAt: 'desc' }
     }),
     prisma.checkinLog.findMany({
-      where: { 
+      where: {
         studentId: session.userId,
         timestamp: { gte: new Date('2026-10-06T00:00:00+05:30') }
       },
@@ -167,15 +163,15 @@ export default async function StudentDashboardPage({
         initialQrPayload = qrResult.qrPayload;
       }
     }
-    
+
     const lastLog = recentLogs[recentLogs.length - 1];
     const isCheckedIn = !!lastLog && lastLog.status === 'CHECK_IN' && (!libraryId || lastLog.libraryId === libraryId);
 
-    return <CozyWinterDashboard 
-      student={student} 
-      pledge={pledgeData} 
-      recentLogs={recentLogs} 
-      topScholars={topScholars} 
+    return <CozyWinterDashboard
+      student={student}
+      pledge={pledgeData}
+      recentLogs={recentLogs}
+      topScholars={topScholars}
       activeBooking={activeBooking}
       initialQrPayload={initialQrPayload}
       isCheckedIn={isCheckedIn}
@@ -223,7 +219,7 @@ export default async function StudentDashboardPage({
       .filter(l => l.status === 'CHECK_IN')
       .map(l => toISTDateStr(new Date(l.timestamp)))
   );
-  
+
   const todayStr = toISTDateStr(now);
   const yesterday = new Date(now);
   yesterday.setDate(yesterday.getDate() - 1);
@@ -257,7 +253,7 @@ export default async function StudentDashboardPage({
       const basePrice = booking.plan.discount ? (booking.plan.price - (booking.plan.price * booking.plan.discount / 100)) : booking.plan.price;
       let lockerCost = 0;
       let premiumCost = 0;
-      
+
       if (booking.seat) {
         if (booking.hasLocker && booking.seat.lockerPriceDaily) {
           lockerCost = booking.seat.lockerPriceDaily * booking.plan.validityDays;
@@ -289,7 +285,7 @@ export default async function StudentDashboardPage({
   const activeLibraryName = activeBookings[0]?.library?.name || "FocusX Library";
 
   if (activeLibraryId) {
-    
+
     const getLeaderboardForRange = async (startDate: Date) => {
       const logs = await prisma.checkinLog.findMany({
         where: { libraryId: activeLibraryId, timestamp: { gte: startDate, lte: now } },
@@ -329,7 +325,7 @@ export default async function StudentDashboardPage({
       }
 
       durations.sort((a, b) => b.minutes - a.minutes);
-      
+
       const myIndex = durations.findIndex(d => d.id === session.userId);
       let myRankData = null;
       if (myIndex !== -1 && myIndex >= 5) {
@@ -340,7 +336,7 @@ export default async function StudentDashboardPage({
       if (myRankData) top5.push(myRankData);
       return top5;
     };
-    
+
     leaderboards.today = await getLeaderboardForRange(startOfDay(now));
     leaderboards.week = await getLeaderboardForRange(startOfWeek(now, { weekStartsOn: 1 }));
     leaderboards.month = await getLeaderboardForRange(startOfMonth(now));
@@ -369,12 +365,12 @@ export default async function StudentDashboardPage({
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        
+
         {/* Left Column: Pass, Streak, Profile, Calendar */}
         <div className="lg:col-span-1 space-y-6">
-          
+
           {/* Digital Pass & Streak Card */}
-          <DigitalPassCard 
+          <DigitalPassCard
             student={student as any}
             currentStreak={currentStreak}
             libraryId={activeBookings[0]?.libraryId || ""}
@@ -385,9 +381,9 @@ export default async function StudentDashboardPage({
 
           {/* Student Leaderboard */}
           {activeLibraryId && (
-            <StudentLeaderboard 
-              libraryName={activeLibraryName} 
-              leaderboards={leaderboards} 
+            <StudentLeaderboard
+              libraryName={activeLibraryName}
+              leaderboards={leaderboards}
             />
           )}
 
@@ -406,9 +402,9 @@ export default async function StudentDashboardPage({
                   Show this ID to the librarian for manual check-ins
                 </p>
               </div>
-              
+
               <hr className="border-border" />
-              
+
               <div className="space-y-2 text-sm">
                 {student.phone && (
                   <div className="flex justify-between">
@@ -424,7 +420,7 @@ export default async function StudentDashboardPage({
         {/* Bookings Section */}
         <div className="lg:col-span-2 space-y-8">
             <h2 className="text-2xl font-heading font-bold text-foreground mb-4">Active Bookings</h2>
-            
+
             {activeBookings.length === 0 ? (
               <div className="bg-card rounded-2xl border border-dashed border-border p-8 text-center shadow-sm">
                 <BookOpen className="w-12 h-12 text-muted-foreground opacity-50 mx-auto mb-4" />
@@ -558,21 +554,13 @@ export default async function StudentDashboardPage({
                       </div>
 
                       {/* Library Wi-Fi Credentials if configured */}
-                      {(booking.library.wifiSsid || booking.library.wifiPassword) && (
-                        <div className="mt-4">
-                          <StudentLibraryWifiCard 
-                            libraryName={booking.library.name}
-                            wifiSsid={booking.library.wifiSsid}
-                            wifiPassword={booking.library.wifiPassword}
-                          />
-                        </div>
-                      )}
+
                     </div>
 
                     {/* Action Footer */}
                     <div className="p-4 bg-muted/20 border-t border-border grid grid-cols-2 sm:grid-cols-4 gap-3">
                       <PauseResumeButton bookingId={booking.id} isPaused={booking.isPaused} />
-                      <ExtendPlanModal 
+                      <ExtendPlanModal
                         libraryId={booking.libraryId}
                         planId={booking.planId}
                         seatId={booking.seatId}
@@ -589,7 +577,7 @@ export default async function StudentDashboardPage({
                       </Link>
                       {/* AccessQRModal removed from footer, now at the top of the dashboard */}
                       {!booking.hasLocker && !booking.standaloneLockerId && (
-                        <AddLockerModal 
+                        <AddLockerModal
                           booking={booking}
                           libraryId={booking.libraryId}
                           libraryName={booking.library.name}
@@ -608,7 +596,7 @@ export default async function StudentDashboardPage({
           {pastBookings.length > 0 && (
             <div>
               <h2 className="text-2xl font-heading font-bold text-foreground mb-4">Past Bookings</h2>
-              
+
               <div className="space-y-3">
                 {pastBookings.map((booking) => (
                   <div key={booking.id} className="bg-card rounded-xl border border-border p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 opacity-75 hover:opacity-100 transition-opacity">
@@ -629,7 +617,7 @@ export default async function StudentDashboardPage({
                       </div>
                     </div>
                     <div className="shrink-0">
-                      <ExtendPlanModal 
+                      <ExtendPlanModal
                         libraryId={booking.libraryId}
                         planId={booking.planId}
                         seatId={booking.seatId}
@@ -645,7 +633,7 @@ export default async function StudentDashboardPage({
           )}
 
           {/* Dedicated Support / Inquiry Card */}
-          <StudentSupportCard 
+          <StudentSupportCard
             studentName={student.name || ""}
             studentPhone={student.phone || ""}
             libraries={supportLibraries}

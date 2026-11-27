@@ -1,3 +1,5 @@
+import { jsonLd } from '@/lib/public-seo';
+import { PUBLIC_LIBRARY_CARD_SELECT, publicLibrary, type PublicLibraryCard } from '@/lib/public-library';
 import prisma from "@/lib/prisma"
 import { connection } from 'next/server'
 import Link from "next/link"
@@ -6,7 +8,6 @@ import { ArrowRight, Search, Target, CalendarCheck } from "lucide-react"
 import { JoinNetwork } from "@/components/home/join-network"
 import { FeaturedCarousel } from "@/components/home/featured-carousel"
 import { BentoFeatures } from "@/components/home/bento-features"
-import { Testimonials } from "@/components/home/testimonials"
 import { PartnerCTA } from "@/components/home/partner-cta"
 import { cacheLife, cacheTag } from "next/cache"
 
@@ -18,9 +19,7 @@ async function getFeaturedLibraries() {
     where: {
       kycStatus: "APPROVED",
     },
-    include: {
-      plans: { where: { isActive: true } },
-    },
+    select: PUBLIC_LIBRARY_CARD_SELECT,
     orderBy: {
       createdAt: 'desc'
     }
@@ -67,6 +66,10 @@ export default async function HomePage({
   return (
     <div className="flex flex-col bg-background overflow-hidden relative w-full">
       
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({ '@context': 'https://schema.org', '@graph': [
+        { '@type': 'Organization', '@id': 'https://www.focusx.in/#organization', name: 'FocusX', url: 'https://www.focusx.in', email: 'focusdesk.in@gmail.com' },
+        { '@type': 'WebSite', '@id': 'https://www.focusx.in/#website', name: 'FocusX', url: 'https://www.focusx.in', publisher: { '@id': 'https://www.focusx.in/#organization' }, potentialAction: { '@type': 'SearchAction', target: 'https://www.focusx.in/libraries?query={search_term_string}', 'query-input': 'required name=search_term_string' } },
+      ] }) }} />
       {/* 1. Hero Section */}
       <section className="bg-white w-full relative pt-12 pb-12 md:pt-20 md:pb-16">
         <div className="container mx-auto px-5 md:px-10 max-w-7xl">
@@ -116,7 +119,7 @@ export default async function HomePage({
               </div>
               <div className="flex flex-col">
                 <h3 className="text-[14px] md:text-[15px] font-[500] text-[#000000]" style={{ fontFamily: 'var(--font-inter), sans-serif' }}>Find Your Space</h3>
-                <p className="text-[12px] text-[#777777] mt-1.5 leading-[18px]" style={{ fontFamily: 'var(--font-inter), sans-serif', fontWeight: 400 }}>
+                <p className="text-[12px] text-[#475569] mt-1.5 leading-[18px]" style={{ fontFamily: 'var(--font-inter), sans-serif', fontWeight: 400 }}>
                   Browse premium libraries in your area based on amenities, pricing, and ratings.
                 </p>
               </div>
@@ -128,8 +131,8 @@ export default async function HomePage({
                 <Target className="w-5 h-5 text-[#374151]" />
               </div>
               <div className="flex flex-col">
-                <h3 className="text-[14px] md:text-[15px] font-[500] text-[#000000]" style={{ fontFamily: 'var(--font-inter), sans-serif' }}>Book Instantly</h3>
-                <p className="text-[12px] text-[#777777] mt-1.5 leading-[18px]" style={{ fontFamily: 'var(--font-inter), sans-serif', fontWeight: 400 }}>
+                <h3 className="text-[14px] md:text-[15px] font-[500] text-[#000000]" style={{ fontFamily: 'var(--font-inter), sans-serif' }}>Choose Your Plan</h3>
+                <p className="text-[12px] text-[#475569] mt-1.5 leading-[18px]" style={{ fontFamily: 'var(--font-inter), sans-serif', fontWeight: 400 }}>
                   Choose a flexible plan or full-day shift, select your preferred seat, and book.
                 </p>
               </div>
@@ -142,8 +145,8 @@ export default async function HomePage({
               </div>
               <div className="flex flex-col">
                 <h3 className="text-[14px] md:text-[15px] font-[500] text-[#000000]" style={{ fontFamily: 'var(--font-inter), sans-serif' }}>Start Focusing</h3>
-                <p className="text-[12px] text-[#777777] mt-1.5 leading-[18px]" style={{ fontFamily: 'var(--font-inter), sans-serif', fontWeight: 400 }}>
-                  Walk in, tap your phone on the NFC card to check in, and enjoy a distraction-free environment.
+                <p className="text-[12px] text-[#475569] mt-1.5 leading-[18px]" style={{ fontFamily: 'var(--font-inter), sans-serif', fontWeight: 400 }}>
+                  Walk in, check in automatically with Bluetooth or use your QR code, and enjoy a distraction-free environment.
                 </p>
               </div>
             </div>
@@ -160,8 +163,7 @@ export default async function HomePage({
       {/* 4. Join the Network (replaces How it Works) */}
       <JoinNetwork />
 
-      {/* 5. Student Testimonials */}
-      <Testimonials />
+
 
       {/* 6. Partner CTA */}
       <PartnerCTA />

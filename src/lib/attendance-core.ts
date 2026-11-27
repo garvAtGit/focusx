@@ -12,6 +12,13 @@ export type AttendanceIntent = {
   timestamp?: Date;
   authRevision?: number;
   offlineDecision?: string;
+  /**
+   * The phone recorded this at the door while offline and is syncing it now.
+   * `timestamp` is then the moment it happened. The log keeps that time, is
+   * flagged isOfflineSync, and no door command is sent (the door was already
+   * opened over Bluetooth at the time).
+   */
+  isOfflineSync?: boolean;
 };
 
 export async function processAttendanceIntent(intent: AttendanceIntent) {
@@ -116,8 +123,13 @@ export async function processAttendanceIntent(intent: AttendanceIntent) {
         throw new Error("ALREADY_CHECKED_OUT");
       }
 
-      const timestamp = new Date();
-      
+      const timestamp = intent.isOfflineSync && intent.timestamp ? intent.timestamp : new Date();
+
+      // An offline event older than the latest known state would rewrite history.
+      if (intent.isOfflineSync && lastLog && lastLog.timestamp > timestamp) {
+        throw new Error("STALE_OFFLINE_EVENT");
+      }
+
       const newCheckinLog = await tx.checkinLog.create({
         data: {
           studentId,
@@ -125,7 +137,7 @@ export async function processAttendanceIntent(intent: AttendanceIntent) {
           relayId,
           eventId, // Unique constraint enforces idempotency against races
           status: action,
-          isOfflineSync: false,
+          isOfflineSync: intent.isOfflineSync === true,
           timestamp
         },
       });
@@ -160,31 +172,33 @@ export async function processAttendanceIntent(intent: AttendanceIntent) {
         }
       });
 
-      // Atomically trigger student notification for attendance event
-      try {
-        const { notifyAttendanceEvent } = await import("@/lib/notification-triggers");
-        await notifyAttendanceEvent({
-          checkinLogId: newCheckinLog.id,
-          studentId,
-          libraryId,
-          status: action,
-          timestamp,
-          isOfflineSync: false,
-        }, tx);
-      } catch (notifErr) {
-        console.warn("[attendance-core] Attendance notification trigger warning:", notifErr);
-      }
-
       return {
         newStatus: action,
         logId: newCheckinLog.id,
-        outboxEventId: logicalEventId
+        outboxEventId: logicalEventId,
+        timestamp,
       };
     }, {
-      isolationLevel: 'Serializable'
+      isolationLevel: 'Serializable',
+      maxWait: 10000,
+      timeout: 20000,
     });
 
     // 5. Publish Realtime & Post-Processing
+    try {
+      const { notifyAttendanceEvent } = await import("@/lib/notification-triggers");
+      await notifyAttendanceEvent({
+        checkinLogId: txResult.logId,
+        studentId,
+        libraryId,
+        status: action,
+        timestamp: txResult.timestamp,
+        isOfflineSync: intent.isOfflineSync === true,
+      });
+    } catch (notifErr) {
+      console.warn("[attendance-core] Attendance notification trigger warning:", notifErr);
+    }
+
     try {
       const { publishOutbox } = await import("@/lib/realtime-publisher");
       await publishOutbox(txResult.outboxEventId);
@@ -208,7 +222,8 @@ export async function processAttendanceIntent(intent: AttendanceIntent) {
       }
     }
 
-    if (relayId) {
+    // Never open a door for an event synced after the fact.
+    if (relayId && !intent.isOfflineSync) {
       const command = txResult.newStatus === "CHECK_IN" ? "open_in" : "open_out";
       try {
         await prisma.relay.update({
@@ -265,6 +280,10 @@ export async function processAttendanceIntent(intent: AttendanceIntent) {
       }
     }
     
+    if (err.message === "STALE_OFFLINE_EVENT") {
+      return { success: false, error: "This offline check-in is older than your latest attendance.", code: "STALE_OFFLINE_EVENT" };
+    }
+
     if (err.message === "ALREADY_CHECKED_IN" || err.message === "ALREADY_CHECKED_OUT") {
       if (eventId) {
         const originalLog = await prisma.checkinLog.findUnique({
