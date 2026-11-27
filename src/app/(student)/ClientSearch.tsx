@@ -1,4 +1,5 @@
 'use client'
+import toast from "react-hot-toast";
 
 import { Search, Navigation, Loader2 } from "lucide-react"
 import { useRouter, useSearchParams } from "next/navigation"
@@ -41,7 +42,7 @@ export function ClientSearch() {
 
   const handleNearMe = () => {
     if (!navigator.geolocation) {
-      alert("Geolocation is not supported by your browser")
+      toast.error("Geolocation is not supported by your browser")
       return
     }
     setIsLocating(true)
@@ -54,7 +55,7 @@ export function ClientSearch() {
         setIsLocating(false)
       },
       () => {
-        alert("Unable to retrieve your location")
+        toast.error("Unable to retrieve your location")
         setIsLocating(false)
       }
     )
@@ -63,7 +64,7 @@ export function ClientSearch() {
   return (
     <form onSubmit={handleSearch} className="w-full max-w-2xl flex items-center bg-card border border-border shadow-md hover:shadow-lg transition-shadow rounded-full p-2 pl-6">
       <div className="flex-1 flex flex-col justify-center">
-        <span className="text-xs font-bold text-foreground tracking-wide">Where</span>
+        <span className="text-xs font-semibold text-foreground tracking-wide">Where</span>
         <input 
           type="text" 
           value={query}

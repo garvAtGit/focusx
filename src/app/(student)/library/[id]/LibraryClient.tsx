@@ -409,11 +409,11 @@ export function LibraryClient({
         })
       });
       if (!res.ok) throw new Error("Failed to submit");
-      alert("Submitted successfully!");
+      toast.success("Submitted");
       setFeedbackType(null);
       setFeedbackContent("");
     } catch (error: unknown) {
-      alert(errorMessage(error, "Failed to submit"));
+      toast.error(errorMessage(error, "Failed to submit"));
     } finally {
       setIsSubmittingFeedback(false);
     }
@@ -451,7 +451,7 @@ export function LibraryClient({
         });
       } else {
         await navigator.clipboard.writeText(window.location.href);
-        alert('Link copied to clipboard!');
+        toast.success('Link copied');
       }
     } catch (err) {
       console.error('Error sharing:', err);
@@ -859,7 +859,7 @@ export function LibraryClient({
             <div className="w-20 h-20 bg-success/10 text-success rounded-full flex items-center justify-center mx-auto mb-4">
               <Check className="w-10 h-10" />
             </div>
-            <h2 className="text-3xl font-heading font-black text-foreground">Booking Confirmed!</h2>
+            <h2 className="text-3xl font-heading font-semibold text-foreground">Booking Confirmed!</h2>
             <p className="text-muted-foreground">Your seat has been successfully reserved. You are being redirected to your bookings page...</p>
             <button 
               onClick={() => {
@@ -869,7 +869,7 @@ export function LibraryClient({
                   else window.location.href = url;
                 } catch { window.location.href = url; }
               }}
-              className="w-full bg-primary text-primary-foreground font-bold py-3.5 rounded-xl hover:opacity-90 transition-opacity mt-4"
+              className="w-full bg-primary text-primary-foreground font-semibold py-3.5 rounded-xl hover:opacity-90 transition-opacity mt-4"
             >
               Go to My Bookings
             </button>
@@ -880,17 +880,17 @@ export function LibraryClient({
       {/* Header */}
       <div className="max-w-7xl mx-auto px-4 md:px-8 pt-8">
         <div className="text-sm font-medium text-muted-foreground mb-4">
-          Home / {library.city} / <span className="text-foreground font-bold">{library.name}</span>
+          Home / {library.city} / <span className="text-foreground font-semibold">{library.name}</span>
         </div>
         
         <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
           <div>
-            <h1 className="text-4xl md:text-4xl font-heading font-bold text-foreground mb-3">{library.name}</h1>
+            <h1 className="text-4xl md:text-4xl font-heading font-semibold text-foreground mb-3">{library.name}</h1>
             <div className="flex flex-wrap items-center gap-3 text-sm font-medium text-muted-foreground">
               {libraryRating && libraryRating.count > 0 && (
                 <button 
                   onClick={() => scrollToSection('reviews-section', 'start')}
-                  className="flex items-center gap-1.5 bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-400 px-2.5 py-0.5 rounded-full text-xs font-bold border border-amber-500/20 transition-colors cursor-pointer"
+                  className="flex items-center gap-1.5 bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-400 px-2.5 py-0.5 rounded-full text-xs font-semibold border border-amber-500/20 transition-colors cursor-pointer"
                 >
                   <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
                   {libraryRating.avg.toFixed(1)} ({libraryRating.count} review{libraryRating.count === 1 ? '' : 's'})
@@ -905,10 +905,10 @@ export function LibraryClient({
           </div>
           
           <div className="flex items-center gap-3 shrink-0">
-            <button onClick={handleShare} className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border text-sm font-bold text-foreground hover:bg-muted transition-colors">
+            <button onClick={handleShare} className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border text-sm font-semibold text-foreground hover:bg-muted transition-colors">
               <Share className="w-4 h-4" /> Share
             </button>
-            <button onClick={handleSave} className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border text-sm font-bold text-foreground hover:bg-muted transition-colors">
+            <button onClick={handleSave} className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border text-sm font-semibold text-foreground hover:bg-muted transition-colors">
               <Heart className={`w-4 h-4 ${isSaved ? 'fill-foreground text-foreground' : ''}`} /> {isSaved ? 'Saved' : 'Save'}
             </button>
           </div>
@@ -925,7 +925,7 @@ export function LibraryClient({
         {/* Left Column 1: About */}
         <div className="order-1 lg:col-span-2 lg:col-start-1 lg:row-start-1 space-y-12 about-section">
           <section className="space-y-4">
-            <h2 className="text-2xl font-bold font-heading tracking-tight">About</h2>
+            <h2 className="text-2xl font-semibold font-heading tracking-tight">About</h2>
             <div className="flex flex-wrap gap-4 text-sm font-medium text-muted-foreground bg-muted/30 p-4 rounded-xl border border-border">
               <span className="flex items-center gap-1.5"><Clock className="w-4 h-4 text-primary" /> {library.openingTime && library.closingTime ? `${library.openingTime} – ${library.closingTime}` : 'Hours not listed'}</span>
               {library.managerPhone && <span className="flex items-center gap-1.5"><Phone className="w-4 h-4 text-primary" /> {library.managerPhone}</span>}
@@ -942,7 +942,7 @@ export function LibraryClient({
         {/* Right Column: Booking Widget */}
         <div className="order-2 lg:order-none lg:col-span-1 lg:col-start-3 lg:row-start-1 lg:row-span-2 booking-widget-container" id="booking-widget">
           <div className="relative bg-card border border-border shadow-2xl rounded-3xl p-6 space-y-6" id="booking-scroll-container">
-            <h3 className="text-2xl font-black font-heading tracking-tight text-foreground">
+            <h3 className="text-2xl font-semibold font-heading tracking-tight text-foreground">
               {selectedPlan ? (
                 <span>₹{totalAmount.toFixed(0)}</span>
               ) : (
@@ -967,12 +967,12 @@ export function LibraryClient({
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="text-xs font-bold text-foreground">Add Locker to Active Membership</span>
-                          <span className="text-[10px] bg-amber-500/20 text-amber-700 dark:text-amber-300 font-bold px-1.5 py-0.5 rounded-full">
+                          <span className="text-xs font-semibold text-foreground">Add Locker to Active Membership</span>
+                          <span className="text-xs bg-amber-500/20 text-amber-700 dark:text-amber-300 font-semibold px-1.5 py-0.5 rounded-full">
                             {dynamicState.activeBooking.remainingDays}d left
                           </span>
                         </div>
-                        <p className="text-[11px] text-muted-foreground truncate">
+                        <p className="text-xs text-muted-foreground truncate">
                           Add a locker for remaining {dynamicState.activeBooking.remainingDays} days at daily rate
                         </p>
                       </div>
@@ -990,7 +990,7 @@ export function LibraryClient({
                           }, 100);
                         }
                       }}
-                      className={`shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition-all shadow-sm ${
+                      className={`shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all shadow-sm ${
                         isLockerOnlyMode
                           ? "bg-amber-600 hover:bg-amber-700 text-white shadow-amber-600/30"
                           : "bg-background border border-amber-500/40 text-amber-700 dark:text-amber-300 hover:bg-amber-500/10"
@@ -1002,7 +1002,7 @@ export function LibraryClient({
                 </div>
               )}
 
-              <label className="text-sm font-bold text-foreground flex items-center justify-between">
+              <label className="text-sm font-semibold text-foreground flex items-center justify-between">
                 <span>1. Choose a Plan</span>
               </label>
 
@@ -1010,26 +1010,26 @@ export function LibraryClient({
                 <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-2">
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-muted-foreground font-medium">Active Membership:</span>
-                    <span className="font-bold text-foreground">
+                    <span className="font-semibold text-foreground">
                       {dynamicState.activeBooking.seatName ? `Seat ${dynamicState.activeBooking.seatName} • ` : ""}
                       {dynamicState.activeBooking.planName}
                     </span>
                   </div>
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-muted-foreground font-medium">Locker Validity:</span>
-                    <span className="font-bold text-amber-700 dark:text-amber-300">
+                    <span className="font-semibold text-amber-700 dark:text-amber-300">
                       Remaining {dynamicState.activeBooking.remainingDays} days (Till {formatStandardDate(dynamicState.activeBooking.endTime)})
                     </span>
                   </div>
                   <div className="pt-2 border-t border-amber-500/20 flex justify-between items-center">
-                    <span className="text-[11px] text-muted-foreground">Select a locker below to proceed</span>
+                    <span className="text-xs text-muted-foreground">Select a locker below to proceed</span>
                     <button
                       type="button"
                       onClick={() => {
                         setIsLockerOnlyMode(false);
                         setSelectedStandaloneLockerId("");
                       }}
-                      className="text-[11px] font-semibold text-rose-600 dark:text-rose-400 hover:underline"
+                      className="text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline"
                     >
                       Cancel Locker-Only
                     </button>
@@ -1041,7 +1041,7 @@ export function LibraryClient({
               <div className="flex overflow-x-auto gap-2 pb-2 scrollbar-none">
                 <button 
                   onClick={() => setPlanFilter("ALL")}
-                  className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition-colors ${planFilter === "ALL" ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:bg-muted/80'}`}
+                  className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${planFilter === "ALL" ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:bg-muted/80'}`}
                 >
                   All Hours
                 </button>
@@ -1049,7 +1049,7 @@ export function LibraryClient({
                   <button 
                     key={hr === null ? "FULL" : hr}
                     onClick={() => setPlanFilter(hr)}
-                    className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition-colors ${planFilter === hr ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:bg-muted/80'}`}
+                    className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${planFilter === hr ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:bg-muted/80'}`}
                   >
                     {hr === null ? "Full Day" : `${hr} hr`}
                   </button>
@@ -1058,7 +1058,7 @@ export function LibraryClient({
               <div className="flex overflow-x-auto gap-2 pb-2 scrollbar-none">
                 <button 
                   onClick={() => setMonthFilter("ALL")}
-                  className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition-colors ${monthFilter === "ALL" ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:bg-muted/80'}`}
+                  className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${monthFilter === "ALL" ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:bg-muted/80'}`}
                 >
                   All Durations
                 </button>
@@ -1069,7 +1069,7 @@ export function LibraryClient({
                     <button 
                       key={d}
                       onClick={() => setMonthFilter(d)}
-                      className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition-colors ${monthFilter === d ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:bg-muted/80'}`}
+                      className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${monthFilter === d ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:bg-muted/80'}`}
                     >
                       {label}
                     </button>
@@ -1113,10 +1113,10 @@ export function LibraryClient({
                         <div className="relative z-10">
                           {/* Title & Subtitle */}
                           <div className="mb-2">
-                            <h3 className={`text-[22px] md:text-[24px] font-black tracking-tight leading-none transition-colors truncate group-hover:text-primary ${isSelected ? 'text-primary' : 'text-slate-900'}`}>
+                            <h3 className={`text-[22px] md:text-[24px] font-semibold tracking-tight leading-none transition-colors truncate group-hover:text-primary ${isSelected ? 'text-primary' : 'text-slate-900'}`}>
                               {isDaily ? `${plan.validityDays} Day${plan.validityDays > 1 ? 's' : ''}` : `${months} Month${months > 1 ? 's' : ''}`}
                             </h3>
-                            <div className="text-[13px] font-bold text-slate-700 mt-2 truncate bg-primary/10 inline-block px-2 py-0.5 rounded text-primary">
+                            <div className="text-[13px] font-semibold text-slate-700 mt-2 truncate bg-primary/10 inline-block px-2 py-0.5 rounded text-primary">
                               {isFullDay ? 'Full Day Access' : `${plan.durationHours} Hrs Daily`}
                             </div>
                           </div>
@@ -1130,7 +1130,7 @@ export function LibraryClient({
                             {(plan.discount ?? 0) > 0 && (
                               <li className="text-[12px] font-medium text-slate-500 flex items-start gap-1.5">
                                 <div className="w-1.5 h-1.5 rounded-full bg-slate-400 flex-shrink-0 mt-1.5"></div>
-                                <span className="leading-tight"><span className="text-success font-bold">{plan.discount}% OFF</span> applied</span>
+                                <span className="leading-tight"><span className="text-success font-semibold">{plan.discount}% OFF</span> applied</span>
                               </li>
                             )}
                           </ul>
@@ -1148,9 +1148,9 @@ export function LibraryClient({
                       <div className={`py-5 pr-5 pl-4 w-[145px] flex flex-col justify-center items-end relative z-10 transition-colors flex-shrink-0 ${isSelected ? 'bg-primary/5' : 'bg-slate-50/50 group-active:bg-slate-100/50'}`}>
                         <div className="text-right">
                           <div className="flex items-baseline justify-end gap-0.5 mb-1.5 truncate w-full">
-                            <span className="text-[16px] font-bold text-slate-900">₹</span>
-                            <span className="text-[32px] font-black tracking-tighter text-slate-900">{perMonth}</span>
-                            {!isDaily && <span className="text-[12px] font-bold text-slate-500">/mo</span>}
+                            <span className="text-[16px] font-semibold text-slate-900">₹</span>
+                            <span className="text-[32px] font-semibold tracking-tighter text-slate-900">{perMonth}</span>
+                            {!isDaily && <span className="text-[12px] font-semibold text-slate-500">/mo</span>}
                           </div>
                           <div className="text-[12px] font-semibold text-slate-500 leading-tight flex flex-col items-end gap-1 mt-1 truncate w-full">
                             {!isDaily && <span className="truncate w-full text-right">Total ₹{finalPrice.toFixed(0)}</span>}
@@ -1175,7 +1175,7 @@ export function LibraryClient({
             {selectedPlan && !isFlexible && (
               <>
                 <div className="space-y-3 pt-4 border-t border-border scroll-mt-24" id="seat-section">
-                  <label className="text-sm font-bold text-foreground flex justify-between items-center">
+                  <label className="text-sm font-semibold text-foreground flex justify-between items-center">
                     <span>2. Select a Seat</span>
                   </label>
                 </div>
@@ -1212,8 +1212,8 @@ export function LibraryClient({
             {selectedPlan && selectedSeat?.type === 'PREMIUM' && (selectedSeat?.premiumPriceDaily ?? 0) > 0 && (
               <div className="p-4 rounded-xl border bg-amber-50 border-amber-200">
                 <div className="flex justify-between items-center">
-                  <span className="font-bold text-sm text-amber-700 flex items-center gap-2">Premium Seat Surcharge</span>
-                  <span className="font-bold text-sm text-amber-700">+₹{premiumSurcharge.toFixed(0)}</span>
+                  <span className="font-semibold text-sm text-amber-700 flex items-center gap-2">Premium Seat Surcharge</span>
+                  <span className="font-semibold text-sm text-amber-700">+₹{premiumSurcharge.toFixed(0)}</span>
                 </div>
               </div>
             )}
@@ -1221,7 +1221,7 @@ export function LibraryClient({
             {/* Locker Add-on UI - Step 3 (or Step 2 for Flexible plans) */}
             {(selectedPlan || isLockerOnlyMode) && (seatHasMandatoryLocker || (library.standaloneLockers && library.standaloneLockers.length > 0)) && (
               <div className="space-y-3 pt-4 border-t border-border scroll-mt-24" id="locker-section">
-                <label className="text-sm font-bold text-foreground flex justify-between items-center">
+                <label className="text-sm font-semibold text-foreground flex justify-between items-center">
                   <span>{isLockerOnlyMode ? "2. Select Your Locker" : isFlexible ? "2. Select a Locker (Optional)" : "3. Select a Locker (Optional)"}</span>
                 </label>
                 <LockerChart 
@@ -1248,11 +1248,11 @@ export function LibraryClient({
             {selectedPlan && (
               <div className="flex justify-between items-center text-sm font-medium mt-4 bg-muted/30 p-4 rounded-xl border border-border">
                 <div className="flex flex-col">
-                  <span className="text-foreground/70 text-xs uppercase tracking-wider font-bold mb-1">Valid From</span>
+                  <span className="text-foreground/70 text-xs font-semibold mb-1">Valid From</span>
                   <span className="text-foreground">{formatStandardDate(startDate)}</span>
                 </div>
                 <div className="flex flex-col text-right">
-                  <span className="text-muted-foreground text-xs uppercase tracking-wider font-bold mb-1">Valid Till</span>
+                  <span className="text-muted-foreground text-xs font-semibold mb-1">Valid Till</span>
                   <span className="text-foreground">{formatStandardDate(endDate)}</span>
                 </div>
               </div>
@@ -1271,7 +1271,7 @@ export function LibraryClient({
                 <span>Couldn&apos;t load live seat availability.</span>
                 <button
                   onClick={() => loadDynamicData()}
-                  className="shrink-0 rounded-lg bg-destructive/20 px-3 py-1.5 font-bold hover:bg-destructive/30 transition-colors"
+                  className="shrink-0 rounded-lg bg-destructive/20 px-3 py-1.5 font-semibold hover:bg-destructive/30 transition-colors"
                 >
                   Retry
                 </button>
@@ -1286,7 +1286,7 @@ export function LibraryClient({
                     ? (!selectedStandaloneLockerId || isProcessing || dynamicState.isLoading || dynamicState.hasError)
                     : (!selectedPlan || (!isFlexible && !selectedSeat) || isProcessing || dynamicState.isLoading || dynamicState.hasError)
                 }
-                className="w-full bg-primary text-primary-foreground font-bold text-lg py-4 rounded-xl hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed flex justify-center items-center gap-2 shadow-lg"
+                className="w-full bg-primary text-primary-foreground font-semibold text-lg py-4 rounded-xl hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed flex justify-center items-center gap-2 shadow-lg"
               >
                 {isLockerOnlyMode
                   ? (selectedStandaloneLockerId ? `Add locker for ₹${totalAmount.toFixed(0)}` : 'Choose a locker')
@@ -1312,7 +1312,7 @@ export function LibraryClient({
         <Sheet open={showPaymentSheet} onOpenChange={setShowPaymentSheet}>
           <SheetContent side="bottom" className="rounded-t-3xl max-h-[90vh]">
             <SheetHeader className="px-1 text-left pb-4">
-              <SheetTitle className="text-2xl font-black">Choose Payment Method</SheetTitle>
+              <SheetTitle className="text-2xl font-semibold">Choose Payment Method</SheetTitle>
               <SheetDescription>
                 How would you like to pay ₹{totalAmount.toFixed(0)} for your booking?
               </SheetDescription>
@@ -1324,10 +1324,10 @@ export function LibraryClient({
                   setShowPaymentSheet(false);
                   setTimeout(() => handleCheckout("ONLINE"), 100);
                 }}
-                className="w-full py-4 px-4 bg-primary text-primary-foreground rounded-2xl font-bold text-lg hover:opacity-90 transition-opacity flex justify-between items-center shadow-md"
+                className="w-full py-4 px-4 bg-primary text-primary-foreground rounded-2xl font-semibold text-lg hover:opacity-90 transition-opacity flex justify-between items-center shadow-md"
               >
                 <span>Pay Online-QR Code</span>
-                <span className="bg-primary-foreground/20 px-2 py-1 rounded text-sm tracking-widest font-black">₹{totalAmount.toFixed(0)}</span>
+                <span className="bg-primary-foreground/20 px-2 py-1 rounded text-sm tracking-widest font-semibold">₹{totalAmount.toFixed(0)}</span>
               </button>
               <button
                 onClick={() => {
@@ -1335,7 +1335,7 @@ export function LibraryClient({
                   setShowPaymentSheet(false);
                   setTimeout(() => handleCheckout("RECEPTION"), 100);
                 }}
-                className="w-full py-4 px-4 bg-muted text-foreground border border-border rounded-2xl font-bold text-lg hover:bg-muted/80 transition-colors flex justify-between items-center"
+                className="w-full py-4 px-4 bg-muted text-foreground border border-border rounded-2xl font-semibold text-lg hover:bg-muted/80 transition-colors flex justify-between items-center"
               >
                 <span>Pay at Reception (Cash/Online)</span>
               </button>
@@ -1349,7 +1349,7 @@ export function LibraryClient({
 
           {/* Facilities */}
           <section className="facilities-section">
-            <h2 className="text-2xl font-bold font-heading tracking-tight mb-6">What this place offers</h2>
+            <h2 className="text-2xl font-semibold font-heading tracking-tight mb-6">What this place offers</h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-y-6 gap-x-8">
               {library.facilities.map((fac: string) => (
                 <div key={fac} className="flex items-center gap-3 text-foreground font-medium text-sm">
@@ -1366,7 +1366,7 @@ export function LibraryClient({
 
           {/* Map Location */}
           <section className="location-section">
-            <h2 className="text-2xl font-bold font-heading tracking-tight mb-6">Location</h2>
+            <h2 className="text-2xl font-semibold font-heading tracking-tight mb-6">Location</h2>
             <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-sm">
               <iframe 
                 src={mapEmbedUrl} 
@@ -1380,14 +1380,14 @@ export function LibraryClient({
               />
               <div className="p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div>
-                  <h3 className="font-bold text-foreground text-sm">{library.address}</h3>
+                  <h3 className="font-semibold text-foreground text-sm">{library.address}</h3>
                   <p className="text-muted-foreground text-xs mt-1">{library.locality}, {library.city}</p>
                 </div>
                 <a 
                   href={library.googleMapsUrl || `https://maps.google.com/?q=${encodeURIComponent(library.address)}`} 
                   target="_blank" 
                   rel="noopener noreferrer"
-                  className="bg-primary text-primary-foreground px-4 py-2 rounded-lg font-bold text-sm shrink-0 flex items-center gap-1.5 hover:opacity-90 transition-opacity"
+                  className="bg-primary text-primary-foreground px-4 py-2 rounded-lg font-semibold text-sm shrink-0 flex items-center gap-1.5 hover:opacity-90 transition-opacity"
                 >
                   <Navigation className="w-4 h-4" /> Get Directions
                 </a>
@@ -1404,7 +1404,7 @@ export function LibraryClient({
           />
 
           <section className="mt-8 border-t border-border pt-8 feedback-section">
-            <h2 className="text-2xl font-black text-foreground mb-4 font-heading flex items-center gap-2">
+            <h2 className="text-2xl font-semibold text-foreground mb-4 font-heading flex items-center gap-2">
               Feedback & Support
             </h2>
             <div className="flex gap-4">
@@ -1416,7 +1416,7 @@ export function LibraryClient({
                   }
                   setFeedbackType("FEEDBACK");
                 }}
-                className="flex-1 bg-muted/50 hover:bg-muted text-foreground py-4 rounded-xl font-bold text-sm border border-border transition-colors"
+                className="flex-1 bg-muted/50 hover:bg-muted text-foreground py-4 rounded-xl font-semibold text-sm border border-border transition-colors"
               >
                 💡 Give Suggestion
               </button>
@@ -1428,7 +1428,7 @@ export function LibraryClient({
                   }
                   setFeedbackType("COMPLAINT");
                 }}
-                className="flex-1 bg-destructive/10 hover:bg-destructive/20 text-destructive py-4 rounded-xl font-bold text-sm border border-destructive/20 transition-colors"
+                className="flex-1 bg-destructive/10 hover:bg-destructive/20 text-destructive py-4 rounded-xl font-semibold text-sm border border-destructive/20 transition-colors"
               >
                 ⚠️ File Complaint
               </button>
@@ -1448,7 +1448,7 @@ export function LibraryClient({
       {feedbackType && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="bg-background w-full max-w-md rounded-2xl p-6 shadow-2xl">
-            <h3 className="text-xl font-bold mb-4 text-foreground">
+            <h3 className="text-xl font-semibold mb-4 text-foreground">
               {feedbackType === "FEEDBACK" ? "Give Suggestion" : "File Complaint"}
             </h3>
             <textarea 
@@ -1460,14 +1460,14 @@ export function LibraryClient({
             <div className="flex gap-3 justify-end">
               <button 
                 onClick={() => { setFeedbackType(null); setFeedbackContent(""); }}
-                className="px-4 py-2 font-bold text-muted-foreground hover:bg-muted rounded-lg transition-colors"
+                className="px-4 py-2 font-semibold text-muted-foreground hover:bg-muted rounded-lg transition-colors"
               >
                 Cancel
               </button>
               <button 
                 onClick={handleFeedbackSubmit}
                 disabled={isSubmittingFeedback || !feedbackContent.trim()}
-                className="px-4 py-2 font-bold bg-primary text-primary-foreground rounded-lg hover:opacity-90 transition-opacity disabled:opacity-50"
+                className="px-4 py-2 font-semibold bg-primary text-primary-foreground rounded-lg hover:opacity-90 transition-opacity disabled:opacity-50"
               >
                 {isSubmittingFeedback ? "Submitting..." : "Submit"}
               </button>
@@ -1479,10 +1479,10 @@ export function LibraryClient({
       {/* Sticky Bottom Bar */}
       <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-border p-4 z-40 flex justify-between items-center shadow-[0_-4px_20px_-1px_rgba(0,0,0,0.1)]">
         <div>
-          <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+          <div className="text-xs font-semibold text-muted-foreground">
             {selectedPlan ? "Total Price" : "Starting from"}
           </div>
-          <div className="text-lg font-black text-foreground">
+          <div className="text-lg font-semibold text-foreground">
             ₹{selectedPlan ? totalAmount : (() => {
               const monthlyPlans = library.plans.filter((plan) => plan.validityDays >= 28);
               const plansToUse = monthlyPlans.length > 0 ? monthlyPlans : library.plans;
@@ -1496,7 +1496,7 @@ export function LibraryClient({
         {!selectedPlan ? (
           <button 
             onClick={() => scrollToSection('plans-section', 'start')} 
-            className="bg-primary text-primary-foreground font-bold px-6 py-3 rounded-xl hover:opacity-90 shadow-lg"
+            className="bg-primary text-primary-foreground font-semibold px-6 py-3 rounded-xl hover:opacity-90 shadow-lg"
           >
             Select Plan
           </button>
@@ -1508,7 +1508,7 @@ export function LibraryClient({
                 toast("Please select a seat first", { icon: "💺" });
               });
             }} 
-            className="bg-primary text-primary-foreground font-bold px-6 py-3 rounded-xl hover:opacity-90 shadow-lg"
+            className="bg-primary text-primary-foreground font-semibold px-6 py-3 rounded-xl hover:opacity-90 shadow-lg"
           >
             Select Seat
           </button>
@@ -1516,7 +1516,7 @@ export function LibraryClient({
           <button 
             onClick={() => setShowPaymentSheet(true)}
             disabled={isProcessing || dynamicState.isLoading || dynamicState.hasError}
-            className="bg-primary text-primary-foreground font-bold px-6 py-3 rounded-xl hover:opacity-90 shadow-lg flex items-center gap-2 disabled:opacity-50"
+            className="bg-primary text-primary-foreground font-semibold px-6 py-3 rounded-xl hover:opacity-90 shadow-lg flex items-center gap-2 disabled:opacity-50"
           >
             {isProcessing ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
             {isProcessing ? "Processing..." : "Book Now"}

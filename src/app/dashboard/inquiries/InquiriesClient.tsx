@@ -71,7 +71,7 @@ export function InquiriesClient({ initialInquiries, libraryId }: { initialInquir
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h2 className="text-xl font-bold text-foreground">All Inquiries</h2>
+          <h2 className="text-xl font-semibold text-foreground">All Inquiries</h2>
           <p className="text-sm text-muted-foreground">Manage leads and inquiries.</p>
         </div>
         <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
@@ -113,8 +113,8 @@ export function InquiriesClient({ initialInquiries, libraryId }: { initialInquir
         <div key={inq.id} className="border border-border rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-muted/20">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <h3 className="font-bold text-foreground">#{index + 1}. {inq.name}</h3>
-              {inq.status === 'NEW' && <span className="bg-primary/20 text-primary text-[10px] font-bold px-2 py-0.5 rounded-full">NEW</span>}
+              <h3 className="font-semibold text-foreground">#{index + 1}. {inq.name}</h3>
+              {inq.status === 'NEW' && <span className="bg-primary/20 text-primary text-xs font-semibold px-2 py-0.5 rounded-full">NEW</span>}
             </div>
             <p className="text-sm font-medium text-foreground"><a href={`tel:${inq.phone}`} className="hover:underline">{inq.phone}</a></p>
             {inq.message && <p className="text-sm text-muted-foreground mt-2 italic">&ldquo;{inq.message}&rdquo;</p>}

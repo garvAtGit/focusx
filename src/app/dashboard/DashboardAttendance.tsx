@@ -28,7 +28,7 @@ export function DashboardAttendance({ logs }: { logs: CheckinLog[] }) {
     <>
       <div className="bg-card p-6 rounded-2xl border border-border shadow-sm flex flex-col max-h-[400px]">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-xl font-bold font-heading">Attendance</h2>
+          <h2 className="text-xl font-semibold font-heading">Attendance</h2>
           <select 
             value={daysBack}
             onChange={(e) => setDaysBack(Number(e.target.value))}

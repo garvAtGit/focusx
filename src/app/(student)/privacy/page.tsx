@@ -12,7 +12,7 @@ const CONTACT_EMAIL = "focusdesk.in@gmail.com"
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section>
-      <h2 className="text-xl font-bold text-foreground">{title}</h2>
+      <h2 className="text-xl font-semibold text-foreground">{title}</h2>
       <div className="mt-2 space-y-3">{children}</div>
     </section>
   )
@@ -31,7 +31,7 @@ function List({ items }: { items: React.ReactNode[] }) {
 export default function PrivacyPolicyPage() {
   return (
     <main className="container mx-auto min-h-[70vh] max-w-4xl px-6 py-16">
-      <h1 className="font-heading text-4xl font-black text-foreground">Privacy Policy</h1>
+      <h1 className="font-heading text-4xl font-semibold text-foreground">Privacy Policy</h1>
       <p className="mt-3 text-sm text-muted-foreground">Last updated: 15 November 2026</p>
 
       <div className="mt-10 space-y-10 leading-7 text-foreground/80">

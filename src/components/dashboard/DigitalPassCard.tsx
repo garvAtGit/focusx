@@ -39,13 +39,13 @@ export function DigitalPassCard({ student, currentStreak, libraryId, studentId, 
         {/* Top Graphic Header */}
         <div className={`w-full px-6 py-5 flex items-center justify-between border-b-[3px] ${theme === 'dark' ? 'border-[#333] bg-[#222]' : 'border-black bg-slate-100'}`}>
           <div className="flex flex-col justify-center">
-            <span className="font-serif font-bold text-xl text-slate-800 tracking-tight mb-1">Welcome back,</span>
-            <span className="font-heading font-black text-[2.5rem] uppercase tracking-tighter leading-none text-slate-900">{formattedName}</span>
+            <span className="font-serif font-semibold text-xl text-slate-800 tracking-tight mb-1">Welcome back,</span>
+            <span className="font-heading font-semibold text-[2.5rem] uppercase tracking-tighter leading-none text-slate-900">{formattedName}</span>
           </div>
           {currentStreak > 0 && (
             <div className="flex flex-col items-end justify-center">
-              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Streak</span>
-              <span className="font-serif italic font-bold text-2xl text-[#2781CA] leading-none mt-1">{currentStreak}</span>
+              <span className="text-xs font-semibold text-slate-500">Streak</span>
+              <span className="font-serif italic font-semibold text-2xl text-[#2781CA] leading-none mt-1">{currentStreak}</span>
             </div>
           )}
         </div>
@@ -56,12 +56,12 @@ export function DigitalPassCard({ student, currentStreak, libraryId, studentId, 
           <div className={`absolute top-4 left-1/2 -translate-x-1/2 w-16 h-3 rounded-full border-2 shadow-inner ${theme === 'dark' ? 'bg-[#111] border-black/50' : 'bg-[#ddd] border-black/10'}`}></div>
 
           {/* Decorative Text */}
-          <div className="absolute top-1/4 -left-6 -rotate-90 text-[10px] font-mono font-bold tracking-[0.4em] opacity-50 text-black">
+          <div className="absolute top-1/4 -left-6 -rotate-90 text-xs font-mono font-semibold tracking-[0.4em] opacity-50 text-black">
             FOCUSX // DIGITAL PASS // {new Date().getFullYear()}
           </div>
 
           <div className="absolute bottom-6 right-6 w-16 h-16 rounded-full bg-white flex items-center justify-center shadow-xl rotate-12">
-            <span className="text-[#2781CA] font-heading font-bold text-xl leading-none text-center">FX<br/>48</span>
+            <span className="text-[#2781CA] font-heading font-semibold text-xl leading-none text-center">FX<br/>48</span>
           </div>
 
           {/* The Student Photo inside a graphic frame */}
@@ -76,7 +76,7 @@ export function DigitalPassCard({ student, currentStreak, libraryId, studentId, 
                   <div className="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center backdrop-blur-md border border-white/30 shadow-lg group-hover:bg-white/40 group-hover:scale-110 transition-all">
                     <Camera className="w-5 h-5 text-white" strokeWidth={1.5} />
                   </div>
-                  <span className="font-sans text-[11px] font-medium tracking-wide text-white/90 drop-shadow-md">Choose a photo</span>
+                  <span className="font-sans text-xs font-medium tracking-wide text-white/90 drop-shadow-md">Choose a photo</span>
                 </div>
               </Link>
             )}
@@ -91,9 +91,9 @@ export function DigitalPassCard({ student, currentStreak, libraryId, studentId, 
           {/* ID Tag */}
           <div className="flex items-end justify-between border-b-2 border-black/10 dark:border-white/10 pb-4">
             <div className="flex flex-col">
-              <span className="font-mono font-bold text-2xl tracking-[0.1em]">{student.uniqueId}</span>
+              <span className="font-mono font-semibold text-2xl tracking-[0.1em]">{student.uniqueId}</span>
               {student.username && (
-                <span className="font-mono font-bold text-xs text-[#2781CA] tracking-wider mt-0.5">@{student.username}</span>
+                <span className="font-mono font-semibold text-xs text-[#2781CA] tracking-wider mt-0.5">@{student.username}</span>
               )}
             </div>
           </div>
@@ -116,7 +116,7 @@ export function DigitalPassCard({ student, currentStreak, libraryId, studentId, 
 
                 <div className="relative z-10 flex items-center gap-3">
                   <ScanLine className="w-5 h-5 opacity-70 group-hover:opacity-100 transition-opacity" />
-                  <span className="font-mono font-bold text-sm tracking-[0.2em] uppercase">Tap to Show QR</span>
+                  <span className="font-mono font-semibold text-sm tracking-[0.2em] uppercase">Tap to Show QR</span>
                 </div>
               </div>
             </AccessQRModal>

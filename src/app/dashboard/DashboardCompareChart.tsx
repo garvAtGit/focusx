@@ -112,7 +112,7 @@ export function DashboardCompareChart() {
     <div className="bg-card rounded-2xl border border-border p-6 shadow-sm flex flex-col h-full">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
         <div>
-          <h2 className="text-xl font-heading font-bold text-foreground">Admissions & Renewals</h2>
+          <h2 className="text-xl font-heading font-semibold text-foreground">Admissions & Renewals</h2>
           <p className="text-sm text-muted-foreground mt-1">Track growth and compare date ranges.</p>
         </div>
         
@@ -130,7 +130,7 @@ export function DashboardCompareChart() {
         <div className={`flex-1 p-4 rounded-xl border ${isComparing ? 'border-primary/20 bg-primary/5' : 'border-border bg-background'}`}>
           <div className="flex items-center gap-2 mb-4">
             <span className="w-3 h-3 rounded-full bg-primary"></span>
-            <h3 className="font-bold text-sm">{isComparing ? 'Period A' : 'Selected Period'}</h3>
+            <h3 className="font-semibold text-sm">{isComparing ? 'Period A' : 'Selected Period'}</h3>
           </div>
           <div className="flex flex-wrap gap-2 mb-4">
             <button onClick={() => setRangeA({ start: getLocalDateString(new Date()), end: getLocalDateString(new Date()) })} className="px-2.5 py-1 text-xs border border-border bg-background hover:bg-muted font-medium rounded-md transition-colors">Today</button>
@@ -163,16 +163,16 @@ export function DashboardCompareChart() {
           <div className="grid grid-cols-2 gap-2">
             <div className="bg-background rounded-lg p-3 border border-border">
               <p className="text-xs text-muted-foreground font-medium">New</p>
-              <p className="text-xl font-bold text-foreground">{metricsA.newCount}</p>
+              <p className="text-xl font-semibold text-foreground">{metricsA.newCount}</p>
             </div>
             <div className="bg-background rounded-lg p-3 border border-border">
               <p className="text-xs text-muted-foreground font-medium">Renewals</p>
-              <p className="text-xl font-bold text-foreground">{metricsA.renewCount}</p>
+              <p className="text-xl font-semibold text-foreground">{metricsA.renewCount}</p>
             </div>
           </div>
           <div className="mt-2 bg-background rounded-lg p-3 border border-border">
             <p className="text-xs text-muted-foreground font-medium">Total Revenue</p>
-            <p className="text-xl font-bold text-success">₹{metricsA.totalRevenue.toLocaleString()}</p>
+            <p className="text-xl font-semibold text-success">₹{metricsA.totalRevenue.toLocaleString()}</p>
           </div>
         </div>
 
@@ -181,7 +181,7 @@ export function DashboardCompareChart() {
           <div className="flex-1 p-4 rounded-xl border border-muted-foreground/20 bg-muted/10">
             <div className="flex items-center gap-2 mb-4">
               <span className="w-3 h-3 rounded-full bg-muted-foreground"></span>
-              <h3 className="font-bold text-sm">Period B</h3>
+              <h3 className="font-semibold text-sm">Period B</h3>
             </div>
             <div className="flex gap-2 mb-4">
               <input 
@@ -201,16 +201,16 @@ export function DashboardCompareChart() {
             <div className="grid grid-cols-2 gap-2">
               <div className="bg-background rounded-lg p-3 border border-border">
                 <p className="text-xs text-muted-foreground font-medium">New</p>
-                <p className="text-xl font-bold text-foreground">{metricsB.newCount}</p>
+                <p className="text-xl font-semibold text-foreground">{metricsB.newCount}</p>
               </div>
               <div className="bg-background rounded-lg p-3 border border-border">
                 <p className="text-xs text-muted-foreground font-medium">Renewals</p>
-                <p className="text-xl font-bold text-foreground">{metricsB.renewCount}</p>
+                <p className="text-xl font-semibold text-foreground">{metricsB.renewCount}</p>
               </div>
             </div>
             <div className="mt-2 bg-background rounded-lg p-3 border border-border">
               <p className="text-xs text-muted-foreground font-medium">Total Revenue</p>
-              <p className="text-xl font-bold text-foreground">₹{metricsB.totalRevenue.toLocaleString()}</p>
+              <p className="text-xl font-semibold text-foreground">₹{metricsB.totalRevenue.toLocaleString()}</p>
             </div>
           </div>
         )}

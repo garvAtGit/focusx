@@ -67,7 +67,7 @@ export default function LocateSeatModal({ libraryId, targetSeatId, isFlexible }:
           <div className="bg-card w-full max-w-4xl max-h-[90vh] rounded-3xl border border-border shadow-2xl flex flex-col relative animate-in zoom-in-95 duration-200">
             <div className="p-6 border-b border-border flex justify-between items-center">
               <div>
-                <h2 className="text-xl font-black text-foreground">Live Seat Map</h2>
+                <h2 className="text-xl font-semibold text-foreground">Live Seat Map</h2>
                 <p className="text-sm text-muted-foreground mt-1">
                   {isFlexible ? "All green seats are currently available for you to use." : "Your reserved seat is highlighted in purple."}
                 </p>
@@ -84,11 +84,11 @@ export default function LocateSeatModal({ libraryId, targetSeatId, isFlexible }:
               {loading ? (
                 <div className="py-20 flex flex-col items-center justify-center text-muted-foreground">
                   <Loader2 className="w-8 h-8 animate-spin mb-4 text-primary" />
-                  <p className="text-sm font-bold">Loading live seat data...</p>
+                  <p className="text-sm font-semibold">Loading live seat data...</p>
                 </div>
               ) : error ? (
                 <div className="py-20 text-center text-destructive">
-                  <p className="font-bold">Error loading seat map</p>
+                  <p className="font-semibold">Error loading seat map</p>
                   <p className="text-sm opacity-80 mt-1">{error}</p>
                 </div>
               ) : data ? (
@@ -104,7 +104,7 @@ export default function LocateSeatModal({ libraryId, targetSeatId, isFlexible }:
             </div>
             
             <div className="p-6 border-t border-border bg-muted/30 rounded-b-3xl">
-              <div className="flex flex-wrap gap-4 text-xs font-bold justify-center">
+              <div className="flex flex-wrap gap-4 text-xs font-semibold justify-center">
                 {isFlexible ? (
                   <>
                     <div className="flex items-center gap-2"><div className="w-3 h-3 rounded-full bg-success"></div> Available (Flexible)</div>

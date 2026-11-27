@@ -94,7 +94,7 @@ export function BluetoothUnlockButton({ libraryId, className, children, isChecke
     <button 
       onClick={handleBluetoothUnlock}
       disabled={isConnecting}
-      className={className || "flex items-center justify-center gap-2 w-full max-w-[280px] mx-auto py-2.5 mt-3 rounded-lg border border-primary/20 bg-primary/5 text-primary text-xs font-bold uppercase tracking-widest hover:bg-primary/10 transition-colors disabled:opacity-50"}
+      className={className || "flex items-center justify-center gap-2 w-full max-w-[280px] mx-auto py-2.5 mt-3 rounded-lg border border-primary/20 bg-primary/5 text-primary text-xs font-semibold uppercase tracking-widest hover:bg-primary/10 transition-colors disabled:opacity-50"}
     >
       {children ? children : (
         <>

@@ -20,7 +20,7 @@ export function StudentsInsideWidget({ students }: { students: StudentInside[] }
         <div className="bg-card rounded-2xl p-6 border border-border shadow-sm flex items-center justify-between cursor-pointer hover:border-primary/50 transition-colors group">
           <div>
             <p className="text-muted-foreground text-sm font-medium mb-1">Students Inside (Today)</p>
-            <h2 className="text-4xl font-heading font-black text-foreground group-hover:text-primary transition-colors">
+            <h2 className="text-4xl font-heading font-semibold text-foreground group-hover:text-primary transition-colors">
               {students.length}
             </h2>
           </div>
@@ -46,10 +46,10 @@ export function StudentsInsideWidget({ students }: { students: StudentInside[] }
               {students.map(student => (
                 <li key={student.id} className="py-3 flex justify-between items-center">
                   <div>
-                    <p className="font-bold text-foreground text-sm">{student.name || "Unknown Name"}</p>
+                    <p className="font-semibold text-foreground text-sm">{student.name || "Unknown Name"}</p>
                     <p className="text-xs text-muted-foreground">{student.phone || student.email || "No contact info"}</p>
                   </div>
-                  <span className="text-[10px] bg-success/10 text-success px-2 py-1 rounded-full uppercase tracking-wider font-bold">
+                  <span className="text-xs bg-success/10 text-success px-2 py-1 rounded-full font-semibold">
                     Inside
                   </span>
                 </li>

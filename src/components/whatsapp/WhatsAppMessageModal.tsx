@@ -125,7 +125,7 @@ export function WhatsAppMessageModal({
               <WhatsAppIcon className="w-5 h-5" />
             </div>
             <div>
-              <DialogTitle className="text-xl font-bold font-heading text-foreground">
+              <DialogTitle className="text-xl font-semibold font-heading text-foreground">
                 Message {recipientName}
               </DialogTitle>
               <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-0.5">
@@ -142,7 +142,7 @@ export function WhatsAppMessageModal({
         <div className="space-y-4 pt-2">
           {/* Quick Preset Templates */}
           <div>
-            <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground block mb-2">
+            <label className="text-xs font-semibold text-muted-foreground block mb-2">
               Quick Templates
             </label>
             <div className="flex flex-wrap gap-1.5">
@@ -161,7 +161,7 @@ export function WhatsAppMessageModal({
 
           {/* Message Textbox */}
           <div className="space-y-1.5">
-            <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground block">
+            <label className="text-xs font-semibold text-muted-foreground block">
               Message Content
             </label>
             <Textarea
@@ -171,7 +171,7 @@ export function WhatsAppMessageModal({
               placeholder="Type your message here..."
               className="w-full text-sm resize-none rounded-2xl border-border bg-background focus:ring-2 focus:ring-emerald-500"
             />
-            <div className="flex justify-between items-center text-[11px] text-muted-foreground pt-0.5">
+            <div className="flex justify-between items-center text-xs text-muted-foreground pt-0.5">
               <span>Opens direct chat only with {recipientName}</span>
               <span>{message.length} characters</span>
             </div>
@@ -206,7 +206,7 @@ export function WhatsAppMessageModal({
                 onClick={handleSendDesktop}
                 disabled={!recipientPhone || !message.trim()}
                 title="Launch WhatsApp Desktop Application directly"
-                className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-2 shadow-sm transition-all active:scale-95 disabled:opacity-50"
+                className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs flex items-center gap-2 shadow-sm transition-all active:scale-95 disabled:opacity-50"
               >
                 <WhatsAppIcon className="w-4 h-4" />
                 WhatsApp Desktop

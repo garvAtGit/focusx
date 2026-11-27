@@ -729,7 +729,7 @@ export function StudentsClient({
     <>
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900">Students</h1>
+          <h1 className="text-3xl font-semibold tracking-tight text-slate-900">Students</h1>
           <p className="text-slate-500 mt-1">Manage active, inactive, and new enrollments.</p>
         </div>
         
@@ -788,7 +788,7 @@ export function StudentsClient({
                       </Button>
                     </div>
                   )}
-                  {verifiedAuthId && <div className="text-sm text-success font-bold mt-2 text-center animate-in zoom-in-95 flex items-center justify-center gap-1"><CheckCircle2 className="w-4 h-4" /> Phone Verified</div>}
+                  {verifiedAuthId && <div className="text-sm text-success font-semibold mt-2 text-center animate-in zoom-in-95 flex items-center justify-center gap-1"><CheckCircle2 className="w-4 h-4" /> Phone Verified</div>}
                 </div>
 
                 {verifiedAuthId && (
@@ -881,16 +881,16 @@ export function StudentsClient({
                               onClick={() => setSelectedPlanId(p.id)}
                               className={`p-4 rounded-xl border cursor-pointer transition-all ${selectedPlanId === p.id ? 'border-primary ring-2 ring-primary/20 bg-primary/5' : 'border-border hover:border-primary/50'}`}
                             >
-                              <div className="font-bold text-foreground text-sm">{p.name}</div>
+                              <div className="font-semibold text-foreground text-sm">{p.name}</div>
                         <div className="flex flex-col mt-1">
                           <div className="flex items-baseline gap-1">
-                            <span className="text-xl font-black text-foreground">
+                            <span className="text-xl font-semibold text-foreground">
                               ₹{p.validityDays < 30 ? Math.round(p.price * (1 - (p.discount || 0) / 100)) : Math.round((p.price * (1 - (p.discount || 0) / 100)) / Math.max(1, Math.round(p.validityDays / 30)))}
                             </span>
-                            {p.validityDays >= 30 && <span className="text-xs font-bold text-muted-foreground">/mo</span>}
+                            {p.validityDays >= 30 && <span className="text-xs font-semibold text-muted-foreground">/mo</span>}
                           </div>
                           {p.validityDays >= 30 && (
-                            <div className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1.5 mt-0.5">
+                            <div className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5 mt-0.5">
                               <span>Total ₹{finalPrice.toFixed(0)}</span>
                               {(p.discount || 0) > 0 && (
                                 <span className="line-through opacity-60">₹{p.price}</span>
@@ -898,7 +898,7 @@ export function StudentsClient({
                             </div>
                           )}
                           {p.validityDays < 30 && (p.discount || 0) > 0 && (
-                            <div className="text-[11px] font-semibold text-muted-foreground line-through opacity-60 mt-0.5">
+                            <div className="text-xs font-semibold text-muted-foreground line-through opacity-60 mt-0.5">
                               ₹{p.price}
                             </div>
                           )}
@@ -1052,7 +1052,7 @@ export function StudentsClient({
                         <span className="font-medium">+₹{finalLockerCost.toFixed(0)}</span>
                       </div>
                     )}
-                    <div className="flex justify-between text-base font-black pt-2 border-t border-primary/10 mt-2">
+                    <div className="flex justify-between text-base font-semibold pt-2 border-t border-primary/10 mt-2">
                       <span>Total Amount</span>
                       <span>₹{totalAmount.toFixed(0)}</span>
                     </div>
@@ -1061,7 +1061,7 @@ export function StudentsClient({
                     <div className="pt-3 border-t border-primary/15 space-y-3">
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div className="space-y-1">
-                          <label className="text-xs font-bold text-foreground block">
+                          <label className="text-xs font-semibold text-foreground block">
                             Amount Paid (₹)
                           </label>
                           <input
@@ -1080,12 +1080,12 @@ export function StudentsClient({
                                 setAddFormAmountDue(String(Math.max(0, totalAmount - paidNum)));
                               }
                             }}
-                            className="w-full px-3 py-2 rounded-xl border border-input bg-background text-sm font-bold text-foreground focus:outline-none focus:ring-2 focus:ring-primary shadow-xs"
+                            className="w-full px-3 py-2 rounded-xl border border-input bg-background text-sm font-semibold text-foreground focus:outline-none focus:ring-2 focus:ring-primary shadow-xs"
                           />
                         </div>
 
                         <div className="space-y-1">
-                          <label className="text-xs font-bold text-foreground block">
+                          <label className="text-xs font-semibold text-foreground block">
                             Pending Due (₹)
                           </label>
                           <input
@@ -1104,7 +1104,7 @@ export function StudentsClient({
                                 setAddFormAmountPaid(String(Math.max(0, totalAmount - dueNum)));
                               }
                             }}
-                            className="w-full px-3 py-2 rounded-xl border border-input bg-background text-sm font-bold text-amber-600 dark:text-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-xs"
+                            className="w-full px-3 py-2 rounded-xl border border-input bg-background text-sm font-semibold text-amber-600 dark:text-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-xs"
                           />
                         </div>
                       </div>
@@ -1121,7 +1121,7 @@ export function StudentsClient({
                           return (
                             <div className="p-2.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs flex items-center justify-between font-medium">
                               <span>⚠️ Pending Due: <strong>₹{effectiveDue.toFixed(0)}</strong></span>
-                              <span className="text-[10px] bg-amber-500/20 px-2 py-0.5 rounded-full font-bold">
+                              <span className="text-xs bg-amber-500/20 px-2 py-0.5 rounded-full font-semibold">
                                 Appears in Dues Tab
                               </span>
                             </div>
@@ -1147,7 +1147,7 @@ export function StudentsClient({
         </Dialog>
       </div>
 
-      <div className="bg-white rounded-[3rem] shadow-[0_8px_30px_rgb(0,0,0,0.08)] overflow-hidden flex flex-col mb-8 border border-slate-100">
+      <div className="bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.08)] overflow-hidden flex flex-col mb-8 border border-slate-100">
         <div className="p-4 md:p-6 md:pb-4 border-b border-slate-100 flex flex-col gap-5 bg-white">
           
           <div className="flex flex-col md:flex-row gap-4 justify-between items-center">
@@ -1166,13 +1166,13 @@ export function StudentsClient({
               <div className="flex bg-slate-100 p-1 rounded-xl">
                 <button 
                   onClick={() => setViewMode('list')}
-                  className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-bold transition-colors ${viewMode === 'list' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+                  className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors ${viewMode === 'list' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                 >
                   <List className="w-4 h-4" />
                 </button>
                 <button 
                   onClick={() => setViewMode('grid')}
-                  className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-bold transition-colors ${viewMode === 'grid' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+                  className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors ${viewMode === 'grid' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                 >
                   <Grid className="w-4 h-4" />
                 </button>
@@ -1197,7 +1197,7 @@ export function StudentsClient({
                 <SheetContent className="overflow-y-auto sm:max-w-md p-0">
                   <div className="p-6 border-b border-border bg-muted/20">
                     <SheetHeader>
-                      <SheetTitle className="text-xl font-heading font-bold flex items-center gap-2">
+                      <SheetTitle className="text-xl font-heading font-semibold flex items-center gap-2">
                         <Filter className="w-5 h-5 text-primary" /> Filter & Sort Students
                       </SheetTitle>
                     </SheetHeader>
@@ -1205,10 +1205,10 @@ export function StudentsClient({
                   
                   <div className="p-6 space-y-8">
                     <div className="space-y-4">
-                      <h4 className="text-sm font-bold uppercase tracking-wider text-muted-foreground flex justify-between items-center">
+                      <h4 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground flex justify-between items-center">
                         Sort By
                         {sortMethod !== 'LATEST' && (
-                          <button onClick={() => setSortMethod('LATEST')} className="text-[10px] text-primary hover:underline lowercase normal-case">Reset</button>
+                          <button onClick={() => setSortMethod('LATEST')} className="text-xs text-primary hover:underline lowercase normal-case">Reset</button>
                         )}
                       </h4>
                       <Select
@@ -1230,10 +1230,10 @@ export function StudentsClient({
                     </div>
 
                     <div className="space-y-4">
-                      <h4 className="text-sm font-bold uppercase tracking-wider text-muted-foreground flex justify-between items-center">
+                      <h4 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground flex justify-between items-center">
                         Filter By Plan
                         {filterPlanId && (
-                          <button onClick={() => setFilterPlanId(null)} className="text-[10px] text-primary hover:underline lowercase normal-case">Clear Filter</button>
+                          <button onClick={() => setFilterPlanId(null)} className="text-xs text-primary hover:underline lowercase normal-case">Clear Filter</button>
                         )}
                       </h4>
                       <div className="grid grid-cols-1 gap-3">
@@ -1241,7 +1241,7 @@ export function StudentsClient({
                           onClick={() => setFilterPlanId(null)}
                           className={`p-3 rounded-lg border cursor-pointer transition-all ${filterPlanId === null ? 'border-primary ring-1 ring-primary/20 bg-primary/5' : 'border-border hover:border-primary/50'}`}
                         >
-                          <div className="font-bold text-sm">All Plans</div>
+                          <div className="font-semibold text-sm">All Plans</div>
                         </div>
                         {plans.map(p => (
                           <div 
@@ -1249,7 +1249,7 @@ export function StudentsClient({
                             onClick={() => setFilterPlanId(p.id)}
                             className={`p-3 rounded-lg border cursor-pointer transition-all ${filterPlanId === p.id ? 'border-primary ring-1 ring-primary/20 bg-primary/5' : 'border-border hover:border-primary/50'}`}
                           >
-                            <div className="font-bold text-foreground text-sm">{p.name}</div>
+                            <div className="font-semibold text-foreground text-sm">{p.name}</div>
                             <div className="text-xs text-muted-foreground mt-1">₹{p.price} • {plural(p.validityDays, "day")}</div>
                           </div>
                         ))}
@@ -1316,7 +1316,7 @@ export function StudentsClient({
         {displayedBookings.length === 0 ? (
           <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-16 text-center">
             <Search className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-            <h3 className="text-xl font-bold text-slate-700">No students found</h3>
+            <h3 className="text-xl font-semibold text-slate-700">No students found</h3>
             <p className="text-base text-slate-500 mt-1">Try adjusting your search or switching tabs</p>
           </div>
         ) : (
@@ -1337,7 +1337,7 @@ export function StudentsClient({
                   }}
                   className="flex flex-col gap-0"
                 >
-                  <div className="hidden sm:flex items-center px-8 py-4 text-xs font-bold uppercase tracking-wider text-slate-500 bg-slate-50/80 border-b border-slate-200">
+                  <div className="hidden sm:flex items-center px-8 py-4 text-xs font-semibold text-slate-500 bg-slate-50/80 border-b border-slate-200">
                     <div className="w-1/3 pl-[64px]">Students</div>
                     <div className="flex-1 grid grid-cols-2 gap-4">
                       <div>Plan</div>
@@ -1356,16 +1356,16 @@ export function StudentsClient({
 
                     let statusBadge = null;
                     if (isExpired) {
-                      statusBadge = <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-destructive/10 text-destructive">INACTIVE</span>;
+                      statusBadge = <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-destructive/10 text-destructive">INACTIVE</span>;
                     } else if (booking.status === 'CANCELLED') {
                       statusBadge = (
                         <div className="inline-flex items-center gap-2 flex-wrap">
-                          <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-rose-50 text-rose-600 border border-rose-200/60">
+                          <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-50 text-rose-600 border border-rose-200/60">
                             REVOKED
                           </span>
                           {booking.revokedReason && (
                             <span 
-                              className="text-[11px] font-medium text-slate-700 bg-slate-100 hover:bg-slate-200/80 border border-slate-200 px-2 py-0.5 rounded-md cursor-pointer transition-colors inline-flex items-center gap-1 shadow-sm" 
+                              className="text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200/80 border border-slate-200 px-2 py-0.5 rounded-md cursor-pointer transition-colors inline-flex items-center gap-1 shadow-sm" 
                               onClick={(e) => {
                                 e.stopPropagation();
                                 setViewReason(booking.revokedReason ?? "");
@@ -1381,12 +1381,12 @@ export function StudentsClient({
                       );
                     } else if (booking.status === 'CONFIRMED') {
                       if (booking.isPaused) {
-                        statusBadge = <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-warning/10 text-warning">PAUSED</span>;
+                        statusBadge = <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-warning/10 text-warning">PAUSED</span>;
                       } else {
-                        statusBadge = <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-success/10 text-success">ACTIVE</span>;
+                        statusBadge = <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-success/10 text-success">ACTIVE</span>;
                       }
                     } else {
-                      statusBadge = <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-warning/10 text-warning">{booking.status}</span>;
+                      statusBadge = <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-warning/10 text-warning">{booking.status}</span>;
                     }
 
                     const assignedSeat = seats.find(s => s.id === booking.seatId);
@@ -1431,9 +1431,9 @@ export function StudentsClient({
                             <div className={`absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-white ${booking.status === 'CONFIRMED' && !isExpired && !booking.isPaused ? 'bg-emerald-500' : 'bg-slate-300'}`} />
                           </div>
                           <div className="flex flex-col">
-                            <h3 className="font-bold text-slate-900 text-sm">{booking.student.name}</h3>
+                            <h3 className="font-semibold text-slate-900 text-sm">{booking.student.name}</h3>
                             <div className="flex items-center gap-2 mt-0.5">
-                              <span className="text-[11px] font-medium text-slate-500">{booking.student.uniqueId ? `${booking.student.uniqueId} • ` : ''}{booking.student.phone || booking.student.email}</span>
+                              <span className="text-xs font-medium text-slate-500">{booking.student.uniqueId ? `${booking.student.uniqueId} • ` : ''}{booking.student.phone || booking.student.email}</span>
                               {booking.student.phone && (
                                 <button
                                   type="button"
@@ -1460,31 +1460,31 @@ export function StudentsClient({
                         <div className="grid grid-cols-2 gap-4 w-full sm:flex-1 relative z-10">
                           <div className="flex flex-col gap-1">
                             <span className="text-sm font-semibold text-slate-800">{booking.plan?.name}</span>
-                            <span suppressHydrationWarning className="text-[11px] font-medium text-slate-500">{formatStandardDate(booking.startTime)} - {formatStandardDate(booking.endTime)}</span>
+                            <span suppressHydrationWarning className="text-xs font-medium text-slate-500">{formatStandardDate(booking.startTime)} - {formatStandardDate(booking.endTime)}</span>
                             {booking.isPaused && booking.pausedAt && (
-                              <span suppressHydrationWarning className="text-[11px] font-medium text-amber-600 mt-0.5 flex items-center gap-1">
+                              <span suppressHydrationWarning className="text-xs font-medium text-amber-600 mt-0.5 flex items-center gap-1">
                                 <Pause className="w-3 h-3" /> 
                                 Paused on {new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true }).format(new Date(booking.pausedAt))}
                               </span>
                             )}
                             {!booking.isPaused && (booking.resumedAt || (booking.totalPausedDays ?? 0) > 0) && (
                               <div className="flex flex-col gap-0.5 mt-0.5">
-                                <span suppressHydrationWarning className="text-[11px] font-semibold text-emerald-600 flex items-center gap-1">
+                                <span suppressHydrationWarning className="text-xs font-semibold text-emerald-600 flex items-center gap-1">
                                   <PlayCircle className="w-3 h-3" />
                                   Resumed on {new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true }).format(new Date(booking.resumedAt || booking.updatedAt))}
                                   {(booking.totalPausedDays ?? 0) > 0 && (
-                                    <span className="text-[10px] text-slate-500 font-normal">({booking.totalPausedDays}d paused)</span>
+                                    <span className="text-xs text-slate-500 font-normal">({booking.totalPausedDays}d paused)</span>
                                   )}
                                 </span>
                                 {booking.pausedAt && (
-                                  <span suppressHydrationWarning className="text-[10px] text-slate-400 flex items-center gap-1">
+                                  <span suppressHydrationWarning className="text-xs text-slate-400 flex items-center gap-1">
                                     (Paused: {new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true }).format(new Date(booking.pausedAt))})
                                   </span>
                                 )}
                               </div>
                             )}
                             {(booking.amountDuePaise ?? 0) > 0 && (
-                              <span className="text-[11px] font-bold text-rose-600 bg-rose-50 border border-rose-100 px-1.5 py-0.5 rounded-sm w-fit mt-0.5">
+                              <span className="text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-100 px-1.5 py-0.5 rounded-sm w-fit mt-0.5">
                                 Pending Dues: ₹{(booking.amountDuePaise ?? 0) / 100}
                               </span>
                             )}
@@ -1494,9 +1494,9 @@ export function StudentsClient({
                             <div className="flex items-center gap-2 flex-wrap">
                               {statusBadge}
                               {assignedSeat ? (
-                                <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50/80 px-2.5 py-1 rounded-md border border-emerald-100/50">Seat {assignedSeat.name}{booking.hasLocker ? " + Locker" : ""}</span>
+                                <span className="text-xs font-semibold text-emerald-700 bg-emerald-50/80 px-2.5 py-1 rounded-md border border-emerald-100/50">Seat {assignedSeat.name}{booking.hasLocker ? " + Locker" : ""}</span>
                               ) : (
-                                <span className="text-[11px] font-bold text-indigo-700 bg-indigo-50/80 px-2.5 py-1 rounded-md border border-indigo-100/50">Flexible Plan{booking.standaloneLockerId ? ` + Locker (${standaloneLockers?.find(l => l.id === booking.standaloneLockerId)?.name})` : ""}</span>
+                                <span className="text-xs font-semibold text-indigo-700 bg-indigo-50/80 px-2.5 py-1 rounded-md border border-indigo-100/50">Flexible Plan{booking.standaloneLockerId ? ` + Locker (${standaloneLockers?.find(l => l.id === booking.standaloneLockerId)?.name})` : ""}</span>
                               )}
                             </div>
                           </div>
@@ -1506,10 +1506,10 @@ export function StudentsClient({
                         <div className="flex items-center justify-between sm:justify-end gap-6 w-full sm:w-auto relative z-10 mt-2 sm:mt-0 pt-4 sm:pt-0 border-t sm:border-0 border-slate-100">
                           {activeTab === 'ACTIVE' && !booking.isPaused && (
                             <div className="flex flex-col items-end">
-                              <span suppressHydrationWarning className={`text-lg font-black leading-none ${daysLeft <= 3 ? 'text-rose-500' : daysLeft <= 7 ? 'text-amber-500' : 'text-indigo-600'}`}>
+                              <span suppressHydrationWarning className={`text-lg font-semibold leading-none ${daysLeft <= 3 ? 'text-rose-500' : daysLeft <= 7 ? 'text-amber-500' : 'text-indigo-600'}`}>
                                 {daysLeft}
                               </span>
-                              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mt-0.5">Days Left</span>
+                              <span className="text-xs font-semibold text-slate-400 mt-0.5">Days Left</span>
                             </div>
                           )}
 
@@ -1536,7 +1536,7 @@ export function StudentsClient({
                               </DropdownMenuTrigger>
                               <DropdownMenuContent align="end" className="w-48 p-1.5 rounded-xl border-slate-200 shadow-xl bg-white/90 backdrop-blur-xl">
                                 <DropdownMenuGroup>
-                                  <DropdownMenuLabel className="text-[10px] uppercase tracking-wider text-slate-400 font-bold px-2 py-1.5">Manage Student</DropdownMenuLabel>
+                                  <DropdownMenuLabel className="text-xs text-slate-400 font-semibold px-2 py-1.5">Manage Student</DropdownMenuLabel>
                                   <DropdownMenuSeparator className="bg-slate-100/50 my-1" />
                                   
                                   {booking.status === 'PENDING_PAYMENT' && (
@@ -1687,7 +1687,7 @@ export function StudentsClient({
 
                         {/* Auto Actions Log — list view 
                         <div className="px-6 py-3 border-t border-slate-100 bg-slate-50/20">
-                          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+                          <p className="text-xs font-semibold text-slate-400 mb-2">
                             Auto Actions
                           </p>
                           <AutoActionsLog studentId={booking.student.id} />
@@ -1722,16 +1722,16 @@ export function StudentsClient({
 
                     let statusBadge = null;
                     if (isExpired) {
-                      statusBadge = <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-destructive/10 text-destructive border border-destructive/20">INACTIVE</span>;
+                      statusBadge = <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-destructive/10 text-destructive border border-destructive/20">INACTIVE</span>;
                     } else if (booking.status === 'CANCELLED') {
                       statusBadge = (
                         <div className="inline-flex items-center gap-1.5 flex-wrap">
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-600 border border-rose-200">
+                          <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-rose-50 text-rose-600 border border-rose-200">
                             REVOKED
                           </span>
                           {booking.revokedReason && (
                             <span 
-                              className="text-[10px] font-medium text-slate-700 bg-slate-100 hover:bg-slate-200/80 px-1.5 py-0.5 rounded cursor-pointer transition-colors max-w-[130px] truncate"
+                              className="text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200/80 px-1.5 py-0.5 rounded cursor-pointer transition-colors max-w-[130px] truncate"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 setViewReason(booking.revokedReason ?? "");
@@ -1746,9 +1746,9 @@ export function StudentsClient({
                       );
                     } else if (booking.status === 'CONFIRMED') {
                       if (booking.isPaused) {
-                        statusBadge = <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-600 border border-amber-200">PAUSED</span>;
+                        statusBadge = <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-600 border border-amber-200">PAUSED</span>;
                       } else {
-                        statusBadge = <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200">ACTIVE</span>;
+                        statusBadge = <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200">ACTIVE</span>;
                       }
                     }
 
@@ -1796,7 +1796,7 @@ export function StudentsClient({
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="w-48 p-1.5 rounded-xl border-slate-200 shadow-xl bg-white/90 backdrop-blur-xl">
                               <DropdownMenuGroup>
-                                <DropdownMenuLabel className="text-[10px] uppercase tracking-wider text-slate-400 font-bold px-2 py-1.5">Manage Student</DropdownMenuLabel>
+                                <DropdownMenuLabel className="text-xs text-slate-400 font-semibold px-2 py-1.5">Manage Student</DropdownMenuLabel>
                                 <DropdownMenuSeparator className="bg-slate-100/50 my-1" />
                                 
                                 {booking.status === 'PENDING_PAYMENT' && (
@@ -1933,7 +1933,7 @@ export function StudentsClient({
                         </div>
 
                         <div className="flex-1 relative z-10">
-                          <h3 className="font-extrabold text-slate-900 text-lg leading-tight mb-1">{booking.student.name}</h3>
+                          <h3 className="font-semibold text-slate-900 text-lg leading-tight mb-1">{booking.student.name}</h3>
                           <div className="flex items-center gap-2 mb-6">
                             <p className="text-sm font-medium text-slate-500">{booking.student.phone || booking.student.email}</p>
                             {booking.student.phone && (
@@ -1959,35 +1959,35 @@ export function StudentsClient({
                           <div className="space-y-4">
                             <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100">
                               <div className="flex justify-between items-center mb-2">
-                                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Current Plan</span>
+                                <span className="text-xs font-semibold text-slate-400">Current Plan</span>
                                 {statusBadge}
                               </div>
-                              <p className="font-bold text-slate-800">{booking.plan?.name}</p>
+                              <p className="font-semibold text-slate-800">{booking.plan?.name}</p>
                               <p suppressHydrationWarning className="text-xs font-medium text-slate-500 mt-1">{formatStandardDate(booking.startTime)} - {formatStandardDate(booking.endTime)}</p>
                               {booking.isPaused && booking.pausedAt && (
-                                <p suppressHydrationWarning className="text-[11px] font-medium text-amber-600 mt-1.5 flex items-center gap-1">
+                                <p suppressHydrationWarning className="text-xs font-medium text-amber-600 mt-1.5 flex items-center gap-1">
                                   <Pause className="w-3 h-3" /> 
                                   Paused on {new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true }).format(new Date(booking.pausedAt))}
                                 </p>
                               )}
                               {!booking.isPaused && (booking.resumedAt || (booking.totalPausedDays ?? 0) > 0) && (
                                 <div className="flex flex-col gap-0.5 mt-1.5">
-                                  <p suppressHydrationWarning className="text-[11px] font-semibold text-emerald-600 flex items-center gap-1">
+                                  <p suppressHydrationWarning className="text-xs font-semibold text-emerald-600 flex items-center gap-1">
                                     <PlayCircle className="w-3 h-3" />
                                     Resumed on {new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true }).format(new Date(booking.resumedAt || booking.updatedAt))}
                                     {(booking.totalPausedDays ?? 0) > 0 && (
-                                      <span className="text-[10px] text-slate-500 font-normal">({booking.totalPausedDays}d paused)</span>
+                                      <span className="text-xs text-slate-500 font-normal">({booking.totalPausedDays}d paused)</span>
                                     )}
                                   </p>
                                   {booking.pausedAt && (
-                                    <p suppressHydrationWarning className="text-[10px] text-slate-400 flex items-center gap-1">
+                                    <p suppressHydrationWarning className="text-xs text-slate-400 flex items-center gap-1">
                                       (Paused: {new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true }).format(new Date(booking.pausedAt))})
                                     </p>
                                   )}
                                 </div>
                               )}
                               {(booking.amountDuePaise ?? 0) > 0 && (
-                                <p className="text-[11px] font-bold text-rose-600 bg-rose-50 border border-rose-100 px-1.5 py-0.5 rounded-sm w-fit mt-1.5">
+                                <p className="text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-100 px-1.5 py-0.5 rounded-sm w-fit mt-1.5">
                                   Pending Dues: ₹{(booking.amountDuePaise ?? 0) / 100}
                                 </p>
                               )}
@@ -1995,12 +1995,12 @@ export function StudentsClient({
 
                             <div className="flex items-center gap-2">
                               <div className="flex-1 bg-white border border-slate-200 rounded-xl p-3 flex flex-col justify-center">
-                                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Seat</span>
-                                <span className="font-bold text-slate-800 text-sm">{assignedSeat ? assignedSeat.name : 'None'}</span>
+                                <span className="text-xs font-semibold text-slate-400 mb-1">Seat</span>
+                                <span className="font-semibold text-slate-800 text-sm">{assignedSeat ? assignedSeat.name : 'None'}</span>
                               </div>
                               <div className="flex-1 bg-white border border-slate-200 rounded-xl p-3 flex flex-col justify-center">
-                                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Days Left</span>
-                                <span suppressHydrationWarning className={`font-bold text-sm ${daysLeft <= 3 ? 'text-rose-500' : daysLeft <= 7 ? 'text-amber-500' : 'text-indigo-600'}`}>
+                                <span className="text-xs font-semibold text-slate-400 mb-1">Days Left</span>
+                                <span suppressHydrationWarning className={`font-semibold text-sm ${daysLeft <= 3 ? 'text-rose-500' : daysLeft <= 7 ? 'text-amber-500' : 'text-indigo-600'}`}>
                                   {daysLeft}
                                 </span>
                               </div>
@@ -2020,7 +2020,7 @@ export function StudentsClient({
 
                             {/* Auto Actions Log 
                             <div className="mt-3 pt-3 border-t border-slate-100">
-                              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+                              <p className="text-xs font-semibold text-slate-400 mb-2">
                                 Auto Actions
                               </p>
                               <AutoActionsLog studentId={booking.student.id} />
@@ -2221,7 +2221,7 @@ export function StudentsClient({
           </DialogHeader>
           <div className="grid gap-4 py-4">
             <div className="flex flex-col gap-2">
-              <Label htmlFor="reason" className="font-bold">Reason (Required)</Label>
+              <Label htmlFor="reason" className="font-semibold">Reason (Required)</Label>
               <Textarea 
                 id="reason"
                 placeholder="e.g. Completed exams early, policy violation, etc."
@@ -2296,11 +2296,11 @@ export function StudentsClient({
 
           {renewBookingData && (
             <div className="flex items-center gap-3 p-3 bg-muted/30 rounded-lg border border-border">
-              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center font-bold text-primary">
+              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center font-semibold text-primary">
                 {renewBookingData.student.name?.[0]?.toUpperCase() || '?'}
               </div>
               <div>
-                <div className="font-bold text-foreground text-sm">{renewBookingData.student.name}</div>
+                <div className="font-semibold text-foreground text-sm">{renewBookingData.student.name}</div>
                 <div className="text-xs text-muted-foreground font-mono">{renewBookingData.student.uniqueId}</div>
               </div>
             </div>
@@ -2314,35 +2314,35 @@ export function StudentsClient({
                 <div className="bg-indigo-50/70 dark:bg-indigo-950/40 rounded-xl border border-indigo-200 dark:border-indigo-800 p-4 space-y-2.5">
                   <div className="flex justify-between items-center text-sm">
                     <span className="text-muted-foreground">Current Plan:</span>
-                    <span className="font-bold text-foreground">{renewBookingData.plan?.name}</span>
+                    <span className="font-semibold text-foreground">{renewBookingData.plan?.name}</span>
                   </div>
                   <div className="flex justify-between items-center text-sm">
                     <span className="text-muted-foreground">Cycle Expiry Date:</span>
-                    <span className="font-bold text-foreground">{formatStandardDate(renewBookingData.endTime)}</span>
+                    <span className="font-semibold text-foreground">{formatStandardDate(renewBookingData.endTime)}</span>
                   </div>
                   <div className="flex justify-between items-center text-sm pb-2 border-b border-indigo-200/60 dark:border-indigo-800/60">
                     <span className="text-muted-foreground">Remaining Days in Cycle:</span>
-                    <span className="font-black text-indigo-600 dark:text-indigo-400">{plural(changeRemainingDays, "day")}</span>
+                    <span className="font-semibold text-indigo-600 dark:text-indigo-400">{plural(changeRemainingDays, "day")}</span>
                   </div>
                   {renewTargetPlan && (
                     <div className="space-y-1.5 pt-1">
                       <div className="flex justify-between items-center text-sm">
                         <span>New Plan ({renewTargetPlan.name} for {changeRemainingDays}d):</span>
-                        <span className="font-bold text-foreground">₹{changeNewProratedCost}</span>
+                        <span className="font-semibold text-foreground">₹{changeNewProratedCost}</span>
                       </div>
                       <div className="flex justify-between items-center text-sm text-emerald-600 dark:text-emerald-400">
                         <span>Unused Credit from Current Plan:</span>
-                        <span className="font-bold">-₹{changeOldCredit}</span>
+                        <span className="font-semibold">-₹{changeOldCredit}</span>
                       </div>
                       {changeExcessCredit > 0 && (
-                        <div className="flex justify-between items-center text-xs font-bold text-indigo-700 bg-indigo-100/70 dark:bg-indigo-900/60 p-2 rounded-lg">
+                        <div className="flex justify-between items-center text-xs font-semibold text-indigo-700 bg-indigo-100/70 dark:bg-indigo-900/60 p-2 rounded-lg">
                           <span>Excess Balance Credit:</span>
                           <span>₹{changeExcessCredit}</span>
                         </div>
                       )}
                       <div className="flex justify-between items-baseline pt-2 border-t border-indigo-200/60 dark:border-indigo-800/60">
-                        <span className="font-bold text-sm text-foreground">Amount to Collect:</span>
-                        <span className="font-black text-xl text-primary">₹{changeNetPayable}</span>
+                        <span className="font-semibold text-sm text-foreground">Amount to Collect:</span>
+                        <span className="font-semibold text-xl text-primary">₹{changeNetPayable}</span>
                       </div>
                     </div>
                   )}
@@ -2356,18 +2356,18 @@ export function StudentsClient({
                   <div className="flex justify-between items-center text-sm pb-3 border-b border-primary/10">
                     <span className="text-muted-foreground">Current Expiry:</span>
                     {new Date(renewBookingData.endTime) < new Date() ? (
-                      <span className="font-bold text-destructive bg-destructive/10 px-2 py-0.5 rounded text-xs">Inactive</span>
+                      <span className="font-semibold text-destructive bg-destructive/10 px-2 py-0.5 rounded text-xs">Inactive</span>
                     ) : (
                       <span className="font-medium text-foreground">{formatStandardDate(renewBookingData.endTime)}</span>
                     )}
                   </div>
                   <div className="flex justify-between items-center text-sm pt-1">
-                    <span className="font-bold text-primary">Selecting this extends by:</span>
-                    <span className="font-bold text-primary">+{plural(renewAddedDays, "day")}</span>
+                    <span className="font-semibold text-primary">Selecting this extends by:</span>
+                    <span className="font-semibold text-primary">+{plural(renewAddedDays, "day")}</span>
                   </div>
                   <div className="flex justify-between items-center text-sm">
-                    <span className="font-bold text-foreground">New Expiry:</span>
-                    <span className="font-bold text-success bg-success/10 px-2 py-0.5 rounded">{renewNewExpiryStr}</span>
+                    <span className="font-semibold text-foreground">New Expiry:</span>
+                    <span className="font-semibold text-success bg-success/10 px-2 py-0.5 rounded">{renewNewExpiryStr}</span>
                   </div>
                 </div>
               )
@@ -2419,16 +2419,16 @@ export function StudentsClient({
                         }}
                         className={`p-4 rounded-xl border cursor-pointer transition-all ${renewSelectedPlanId === p.id ? 'border-primary ring-2 ring-primary/20 bg-primary/5' : 'border-border hover:border-primary/50'}`}
                       >
-                        <div className="font-bold text-foreground text-sm">{p.name}</div>
+                        <div className="font-semibold text-foreground text-sm">{p.name}</div>
                         <div className="flex flex-col mt-1">
                           <div className="flex items-baseline gap-1">
-                            <span className="text-xl font-black text-foreground">
+                            <span className="text-xl font-semibold text-foreground">
                               ₹{p.validityDays < 30 ? Math.round(p.price * (1 - (p.discount || 0) / 100)) : Math.round((p.price * (1 - (p.discount || 0) / 100)) / Math.max(1, Math.round(p.validityDays / 30)))}
                             </span>
-                            {p.validityDays >= 30 && <span className="text-xs font-bold text-muted-foreground">/mo</span>}
+                            {p.validityDays >= 30 && <span className="text-xs font-semibold text-muted-foreground">/mo</span>}
                           </div>
                           {p.validityDays >= 30 && (
-                            <div className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1.5 mt-0.5">
+                            <div className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5 mt-0.5">
                               <span>Total ₹{finalPrice.toFixed(0)}</span>
                               {(p.discount || 0) > 0 && (
                                 <span className="line-through opacity-60">₹{p.price}</span>
@@ -2436,7 +2436,7 @@ export function StudentsClient({
                             </div>
                           )}
                           {p.validityDays < 30 && (p.discount || 0) > 0 && (
-                            <div className="text-[11px] font-semibold text-muted-foreground line-through opacity-60 mt-0.5">
+                            <div className="text-xs font-semibold text-muted-foreground line-through opacity-60 mt-0.5">
                               ₹{p.price}
                             </div>
                           )}
@@ -2662,7 +2662,7 @@ export function StudentsClient({
       <Dialog open={rfidModalOpen} onOpenChange={setRfidModalOpen}>
         <DialogContent className="max-w-sm sm:max-w-md w-[95vw] rounded-2xl p-6 border border-border bg-background shadow-2xl">
           <DialogHeader>
-            <DialogTitle className="text-xl font-bold">{rfidQrPayload ? "Scan this QR" : (rfidTagInput ? "Manage RFID" : "Assign RFID")}</DialogTitle>
+            <DialogTitle className="text-xl font-semibold">{rfidQrPayload ? "Scan this QR" : (rfidTagInput ? "Manage RFID" : "Assign RFID")}</DialogTitle>
           </DialogHeader>
 
           {rfidQrPayload ? (

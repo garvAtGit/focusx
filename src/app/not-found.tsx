@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <main className="flex min-h-[100dvh] flex-col items-center justify-center bg-background px-4 py-16 text-center">
+    <main id="main-content" className="flex min-h-[100dvh] flex-col items-center justify-center bg-background px-4 py-16 text-center">
       <Link href="/" aria-label="FocusX home" className="mb-10 flex items-center gap-2">
         <Image src="/final-logo.svg" alt="" width={40} height={40} />
         <span className="font-heading text-[20px] font-semibold tracking-tight text-primary">FocusX</span>

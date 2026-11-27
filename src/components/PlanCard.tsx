@@ -38,10 +38,10 @@ export function PlanCard({ plan, isSelected = false, onClick, className = '' }: 
         <div className="relative z-10">
           {/* Title & Subtitle */}
           <div className="mb-2">
-            <h3 className={`text-[22px] md:text-[24px] font-black tracking-tight leading-none transition-colors truncate group-hover:text-primary ${isSelected ? 'text-primary' : 'text-slate-900 group-aria-[selected=true]:text-primary'}`}>
+            <h3 className={`text-[22px] md:text-[24px] font-semibold tracking-tight leading-none transition-colors truncate group-hover:text-primary ${isSelected ? 'text-primary' : 'text-slate-900 group-aria-[selected=true]:text-primary'}`}>
               {isDaily ? `${plan.validityDays} Day${plan.validityDays > 1 ? 's' : ''}` : `${months} Month${months > 1 ? 's' : ''}`}
             </h3>
-            <div className="text-[13px] font-bold text-slate-700 mt-2 truncate bg-primary/10 inline-block px-2 py-0.5 rounded text-primary">
+            <div className="text-[13px] font-semibold text-slate-700 mt-2 truncate bg-primary/10 inline-block px-2 py-0.5 rounded text-primary">
               {isFullDay ? 'Full Day Access' : `${plan.durationHours} Hrs Daily`}
             </div>
           </div>
@@ -55,7 +55,7 @@ export function PlanCard({ plan, isSelected = false, onClick, className = '' }: 
             {discount > 0 && (
               <li className="text-[12px] font-medium text-slate-500 flex items-start gap-1.5">
                 <div className="w-1.5 h-1.5 rounded-full bg-slate-400 flex-shrink-0 mt-1.5"></div>
-                <span className="leading-tight"><span className="text-success font-bold">{discount}% OFF</span> applied</span>
+                <span className="leading-tight"><span className="text-success font-semibold">{discount}% OFF</span> applied</span>
               </li>
             )}
           </ul>
@@ -73,9 +73,9 @@ export function PlanCard({ plan, isSelected = false, onClick, className = '' }: 
       <div className={`py-5 pr-5 pl-4 w-[145px] flex flex-col justify-center items-end relative z-10 transition-colors flex-shrink-0 ${isSelected ? 'bg-primary/5' : 'bg-slate-50/50 group-active:bg-slate-100/50 group-aria-[selected=true]:bg-primary/5'}`}>
         <div className="text-right">
           <div className="flex items-baseline justify-end gap-0.5 mb-1.5 truncate w-full">
-            <span className="text-[16px] font-bold text-slate-900">₹</span>
-            <span className="text-[32px] font-black tracking-tighter text-slate-900">{perMonth}</span>
-            {!isDaily && <span className="text-[12px] font-bold text-slate-500">/mo</span>}
+            <span className="text-[16px] font-semibold text-slate-900">₹</span>
+            <span className="text-[32px] font-semibold tracking-tighter text-slate-900">{perMonth}</span>
+            {!isDaily && <span className="text-[12px] font-semibold text-slate-500">/mo</span>}
           </div>
           <div className="text-[12px] font-semibold text-slate-500 leading-tight flex flex-col items-end gap-1 mt-1 truncate w-full">
             {!isDaily && <span className="truncate w-full text-right">Total ₹{finalPrice.toFixed(0)}</span>}

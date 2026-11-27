@@ -42,7 +42,7 @@ export function ImageCropperModal({ imageSrc, onCropDone, onCancel }: Props) {
       <div className="bg-card w-full max-w-md rounded-2xl overflow-hidden shadow-2xl flex flex-col border border-border">
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-border">
-          <h2 className="font-heading font-bold text-lg">Crop Photo</h2>
+          <h2 className="font-heading font-semibold text-lg">Crop Photo</h2>
           <button onClick={onCancel} className="p-2 bg-muted/50 rounded-full hover:bg-muted transition-colors">
             <X className="w-5 h-5 text-muted-foreground" />
           </button>
@@ -85,7 +85,7 @@ export function ImageCropperModal({ imageSrc, onCropDone, onCancel }: Props) {
             <Button type="button" variant="outline" className="flex-1" onClick={onCancel}>
               Cancel
             </Button>
-            <Button type="button" className="flex-1 font-bold" onClick={handleCrop} disabled={isCropping}>
+            <Button type="button" className="flex-1 font-semibold" onClick={handleCrop} disabled={isCropping}>
               {isCropping ? "Cropping..." : "Save Photo"}
             </Button>
           </div>

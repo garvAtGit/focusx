@@ -46,7 +46,7 @@ function DeadlineRow({ label, deadline }: { label: string; deadline: SlaView['re
   const when = deadline.state === 'met' || deadline.state === 'missed' ? deadline.doneAt : deadline.dueAt;
   return (
     <div>
-      <span className="text-muted-foreground block text-[11px]">{label}</span>
+      <span className="text-muted-foreground block text-xs">{label}</span>
       <span className={`text-[12px] ${meta.className}`}>
         {meta.label}
         {when && deadline.state !== 'none' ? ` · ${formatISTDateTime(when)}` : ''}
@@ -161,7 +161,7 @@ const PRIORITY_META: Record<TicketPriority, { label: string; badgeClass: string 
   LOW: { label: 'Low Priority', badgeClass: 'bg-slate-500/10 text-slate-400 border-slate-500/20' },
   MEDIUM: { label: 'Medium Priority', badgeClass: 'bg-blue-500/10 text-blue-500 border-blue-500/20' },
   HIGH: { label: 'High Priority', badgeClass: 'bg-amber-500/10 text-amber-500 border-amber-500/20' },
-  URGENT: { label: 'Urgent Priority', badgeClass: 'bg-red-500/15 text-red-500 border-red-500/30 font-bold' },
+  URGENT: { label: 'Urgent Priority', badgeClass: 'bg-red-500/15 text-red-500 border-red-500/30 font-semibold' },
 };
 
 function formatISTDateTime(dInput: Date | string) {
@@ -291,7 +291,7 @@ export function TicketThreadClient({
             <span>All Tickets</span>
           </Link>
           <span className="text-muted-foreground">/</span>
-          <span className="font-mono font-bold text-primary">#FX-{ticket.ticketNumber}</span>
+          <span className="font-mono font-semibold text-primary">#FX-{ticket.ticketNumber}</span>
         </div>
 
         {/* Status Actions */}
@@ -360,7 +360,7 @@ export function TicketThreadClient({
               </span>
             </div>
 
-            <h1 className="text-lg sm:text-xl font-bold font-heading text-foreground">
+            <h1 className="text-lg sm:text-xl font-semibold font-heading text-foreground">
               {ticket.title}
             </h1>
           </div>
@@ -371,15 +371,15 @@ export function TicketThreadClient({
             <div className="p-4 rounded-xl border border-border/80 bg-muted/30 relative">
               <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-border/50 text-xs">
                 <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-full bg-primary/20 text-primary font-bold text-xs flex items-center justify-center">
+                  <div className="w-6 h-6 rounded-full bg-primary/20 text-primary font-semibold text-xs flex items-center justify-center">
                     {ticket.creator.name.charAt(0).toUpperCase()}
                   </div>
-                  <span className="font-bold text-foreground">{ticket.creator.name}</span>
-                  <span className="text-[10px] uppercase font-semibold text-muted-foreground px-1.5 py-0.2 bg-muted rounded">
+                  <span className="font-semibold text-foreground">{ticket.creator.name}</span>
+                  <span className="text-xs uppercase font-semibold text-muted-foreground px-1.5 py-0.2 bg-muted rounded">
                     Ticket Author
                   </span>
                 </div>
-                <span className="text-[11px] text-muted-foreground">
+                <span className="text-xs text-muted-foreground">
                   {formatISTDateTime(ticket.createdAt)}
                 </span>
               </div>
@@ -391,7 +391,7 @@ export function TicketThreadClient({
                 <div className="mt-3 pt-2 border-t border-border/40 flex items-center gap-2 text-xs text-muted-foreground">
                   <Cpu className="w-3.5 h-3.5 text-primary" />
                   <span>Linked Scanner / Relay MAC:</span>
-                  <code className="bg-background px-2 py-0.5 rounded border border-border font-mono text-[11px] text-foreground font-semibold">
+                  <code className="bg-background px-2 py-0.5 rounded border border-border font-mono text-xs text-foreground font-semibold">
                     {ticket.deviceMac}
                   </code>
                 </div>
@@ -401,7 +401,7 @@ export function TicketThreadClient({
             {/* Thread Divider */}
             <div className="relative flex items-center justify-center">
               <div className="border-t border-border w-full" />
-              <span className="bg-card px-3 text-[10px] uppercase font-semibold text-muted-foreground tracking-widest shrink-0">
+              <span className="bg-card px-3 text-xs font-semibold text-muted-foreground shrink-0">
                 Discussion Thread
               </span>
             </div>
@@ -411,7 +411,7 @@ export function TicketThreadClient({
               if (msg.senderRole === 'SYSTEM') {
                 return (
                   <div key={msg.id || index} className="text-center my-3">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-muted/60 text-[11px] text-muted-foreground border border-border/60">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-muted/60 text-xs text-muted-foreground border border-border/60">
                       <Info className="w-3 h-3 text-primary" />
                       {msg.content}
                     </span>
@@ -428,7 +428,7 @@ export function TicketThreadClient({
                   className={`flex gap-3 items-start ${isSupport ? 'flex-row' : 'flex-row'}`}
                 >
                   {/* Avatar */}
-                  <div className={`w-8 h-8 rounded-full shrink-0 flex items-center justify-center font-bold text-xs shadow-xs ${
+                  <div className={`w-8 h-8 rounded-full shrink-0 flex items-center justify-center font-semibold text-xs shadow-xs ${
                     isSupport
                       ? 'bg-blue-600 text-white ring-2 ring-blue-500/30'
                       : 'bg-primary/20 text-primary ring-1 ring-primary/30'
@@ -444,21 +444,21 @@ export function TicketThreadClient({
                   }`}>
                     <div className="flex items-center justify-between gap-2 pb-1.5 mb-1.5 border-b border-border/40">
                       <div className="flex items-center gap-2">
-                        <span className="font-bold text-foreground">
+                        <span className="font-semibold text-foreground">
                           {isSupport ? 'FocusX Support Team' : msg.sender?.name || 'Library Staff'}
                         </span>
                         {isSupport && (
-                          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded bg-blue-500/20 text-blue-400 font-bold text-[10px] tracking-wide border border-blue-500/30">
+                          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded bg-blue-500/20 text-blue-400 font-semibold text-xs tracking-wide border border-blue-500/30">
                             <Shield className="w-2.5 h-2.5" /> Official Support
                           </span>
                         )}
                         {!isSupport && (
-                          <span className="text-[10px] px-1.5 py-0.2 rounded bg-muted text-muted-foreground font-semibold">
+                          <span className="text-xs px-1.5 py-0.2 rounded bg-muted text-muted-foreground font-semibold">
                             Library Staff
                           </span>
                         )}
                       </div>
-                      <span className="text-[10px] text-muted-foreground">
+                      <span className="text-xs text-muted-foreground">
                         {formatISTDateTime(msg.createdAt)}
                       </span>
                     </div>
@@ -504,7 +504,7 @@ export function TicketThreadClient({
                 />
 
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] text-muted-foreground hidden sm:inline">
+                  <span className="text-xs text-muted-foreground hidden sm:inline">
                     Replies notify the other side immediately.
                   </span>
                   <Button
@@ -534,18 +534,18 @@ export function TicketThreadClient({
         {/* Right Column: Ticket Metadata Sidebar (1 col) */}
         <div className="space-y-4">
           <div className="p-4 rounded-xl border border-border bg-card space-y-4 shadow-2xs">
-            <h3 className="font-bold text-xs uppercase tracking-wider text-muted-foreground">
+            <h3 className="font-semibold text-xs text-muted-foreground">
               Ticket Details
             </h3>
 
             <div className="space-y-3 text-xs">
               <div>
-                <span className="text-muted-foreground block text-[11px]">Ticket ID</span>
-                <span className="font-mono font-bold text-primary">#FX-{ticket.ticketNumber}</span>
+                <span className="text-muted-foreground block text-xs">Ticket ID</span>
+                <span className="font-mono font-semibold text-primary">#FX-{ticket.ticketNumber}</span>
               </div>
 
               <div>
-                <span className="text-muted-foreground block text-[11px]">Library</span>
+                <span className="text-muted-foreground block text-xs">Library</span>
                 <span className="font-semibold text-foreground flex items-center gap-1.5 mt-0.5">
                   <Building2 className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
                   {ticket.library.name}
@@ -554,37 +554,37 @@ export function TicketThreadClient({
               </div>
 
               <div>
-                <span className="text-muted-foreground block text-[11px]">Created By</span>
+                <span className="text-muted-foreground block text-xs">Created By</span>
                 <span className="font-medium text-foreground">
                   {ticket.creator.name} {ticket.creator.phone ? `(${ticket.creator.phone})` : ''}
                 </span>
               </div>
 
               <div>
-                <span className="text-muted-foreground block text-[11px]">Status</span>
-                <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium border mt-1 ${statusMeta.badgeClass}`}>
+                <span className="text-muted-foreground block text-xs">Status</span>
+                <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium border mt-1 ${statusMeta.badgeClass}`}>
                   <span className={`w-1.5 h-1.5 rounded-full ${statusMeta.dotClass}`} />
                   {statusMeta.label}
                 </span>
               </div>
 
               <div>
-                <span className="text-muted-foreground block text-[11px]">Priority</span>
-                <span className={`inline-block px-2 py-0.5 rounded-md text-[11px] border mt-1 ${priorityMeta.badgeClass}`}>
+                <span className="text-muted-foreground block text-xs">Priority</span>
+                <span className={`inline-block px-2 py-0.5 rounded-md text-xs border mt-1 ${priorityMeta.badgeClass}`}>
                   {priorityMeta.label}
                 </span>
               </div>
 
               {ticket.deviceMac && (
                 <div className="pt-2 border-t border-border">
-                  <span className="text-muted-foreground block text-[11px]">Associated Scanner</span>
+                  <span className="text-muted-foreground block text-xs">Associated Scanner</span>
                   <div className="flex items-center justify-between gap-1 mt-1">
-                    <code className="font-mono text-[10px] bg-muted px-1.5 py-0.5 rounded">
+                    <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">
                       {ticket.deviceMac}
                     </code>
                     <Link
                       href="/dashboard/hardware"
-                      className="text-primary hover:underline text-[11px] flex items-center gap-0.5 font-medium"
+                      className="text-primary hover:underline text-xs flex items-center gap-0.5 font-medium"
                     >
                       Inspect <CornerDownRight className="w-3 h-3" />
                     </Link>
@@ -596,12 +596,12 @@ export function TicketThreadClient({
 
           {/* Owner and deadlines */}
           <div className="p-4 rounded-xl border border-border bg-card space-y-3 shadow-2xs text-xs">
-            <h3 className="font-bold text-xs uppercase tracking-wider text-muted-foreground">
+            <h3 className="font-semibold text-xs text-muted-foreground">
               Owner and deadlines
             </h3>
 
             <div>
-              <span className="text-muted-foreground block text-[11px]">Owner</span>
+              <span className="text-muted-foreground block text-xs">Owner</span>
               {isAdminView && supportTeam.length > 0 ? (
                 <select
                   id="ticket-owner"
@@ -626,7 +626,7 @@ export function TicketThreadClient({
             <DeadlineRow label="First reply" deadline={sla.response} />
             <DeadlineRow label="Resolution" deadline={sla.resolution} />
 
-            <p className="text-[11px] text-muted-foreground leading-relaxed pt-2 border-t border-border">
+            <p className="text-xs text-muted-foreground leading-relaxed pt-2 border-t border-border">
               Deadlines depend on priority: urgent 1 h reply / 8 h fix, high 4 h / 24 h,
               medium 8 h / 48 h, low 24 h / 72 h. The clock pauses while we wait for your reply.
             </p>

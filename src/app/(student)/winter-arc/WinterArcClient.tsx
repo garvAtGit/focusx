@@ -1,4 +1,5 @@
 "use client";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 
 import { playfair, inter } from "@/lib/fonts";
 
@@ -60,6 +61,7 @@ const Snowflakes = () => {
 
 export default function CozyWinterArcForm({ currentHours, isLoggedIn }: { currentHours: number, isLoggedIn: boolean }) {
   const router = useRouter();
+  const confirmAction = useConfirm();
   const [selectedLeague, setSelectedLeague] = useState<number | null>(currentHours > 0 ? currentHours : null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
@@ -150,7 +152,7 @@ export default function CozyWinterArcForm({ currentHours, isLoggedIn }: { curren
                 return (
                   <div
                     key={league.hours}
-                    onClick={() => {
+                    onClick={async () => {
                       if (!isLoggedIn) {
                         setSelectedLeague(league.hours);
                         return;
@@ -159,7 +161,7 @@ export default function CozyWinterArcForm({ currentHours, isLoggedIn }: { curren
                       if (currentHours > 0 && league.hours < currentHours) {
                         return; // Cannot select lower
                       } else if (league.hours > currentHours) {
-                        if (window.confirm("To join a higher league, you must upgrade your library plan first. Do you want to upgrade now?")) {
+                        if (await confirmAction({ title: "Upgrade to join this league?", description: "A higher league needs a longer daily plan at your library.", confirmLabel: "See plans" })) {
                           router.push("/libraries");
                         }
                       } else {

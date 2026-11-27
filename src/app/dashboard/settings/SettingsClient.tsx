@@ -1,4 +1,5 @@
 'use client'
+import toast from "react-hot-toast";
 
 import { useState } from "react"
 import { 
@@ -80,7 +81,7 @@ export function SettingsClient({ library }: { library: LibraryRecord }) {
       <div className="md:w-64 shrink-0">
         <div className="sticky top-24 space-y-2">
           <div>
-            <h1 className="text-2xl font-heading font-bold text-foreground mb-4">Settings</h1>
+            <h1 className="text-2xl font-heading font-semibold text-foreground mb-4">Settings</h1>
           </div>
           <TabButton active={activeTab === "general"} onClick={() => setActiveTab("general")} icon={<Building className="w-4 h-4"/>} label="General Info" />
           <TabButton active={activeTab === "location"} onClick={() => setActiveTab("location")} icon={<MapPin className="w-4 h-4"/>} label="Location & Maps" />
@@ -157,7 +158,7 @@ function GeneralTab({ library }: { library: LibraryRecord }) {
   return (
     <div className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden">
       <div className="p-6 sm:p-8 border-b border-border bg-muted/20">
-        <h2 className="text-xl font-bold text-foreground">General Information</h2>
+        <h2 className="text-xl font-semibold text-foreground">General Information</h2>
         <p className="text-sm text-muted-foreground mt-1">Manage core details and contact info.</p>
       </div>
       
@@ -265,7 +266,7 @@ function LocationTab({ library }: { library: LibraryRecord }) {
   return (
     <div className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden">
       <div className="p-6 sm:p-8 border-b border-border bg-muted/20">
-        <h2 className="text-xl font-bold text-foreground">Location & Address</h2>
+        <h2 className="text-xl font-semibold text-foreground">Location & Address</h2>
         <p className="text-sm text-muted-foreground mt-1">Help students find your library easily.</p>
       </div>
       
@@ -384,7 +385,7 @@ function FacilitiesTab({ library }: { library: LibraryRecord }) {
   return (
     <div className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden">
       <div className="p-6 sm:p-8 border-b border-border bg-muted/20">
-        <h2 className="text-xl font-bold text-foreground">Facilities & Logistics</h2>
+        <h2 className="text-xl font-semibold text-foreground">Facilities & Logistics</h2>
         <p className="text-sm text-muted-foreground mt-1">Configure your amenities and operating hours.</p>
       </div>
       
@@ -406,7 +407,7 @@ function FacilitiesTab({ library }: { library: LibraryRecord }) {
         </div>
 
         <div>
-          <Label className="mb-4 block text-base font-bold">Premium Amenities</Label>
+          <Label className="mb-4 block text-base font-semibold">Premium Amenities</Label>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
             {facilityOptions.map((facility) => {
               const isSelected = selectedFacilities.has(facility);
@@ -436,7 +437,7 @@ function FacilitiesTab({ library }: { library: LibraryRecord }) {
               <Wifi className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-foreground">Library Wi-Fi Network</h3>
+              <h3 className="text-base font-semibold text-foreground">Library Wi-Fi Network</h3>
               <p className="text-xs text-muted-foreground">Students with an active confirmed plan at your library will see these credentials on their dashboard.</p>
             </div>
           </div>
@@ -487,9 +488,9 @@ function MediaTab({ library }: { library: LibraryRecord }) {
       fd.append("id", library.id)
       fd.append("photos", JSON.stringify(photos))
       await updateLibrarySettings(fd)
-      alert("Photos saved successfully!")
+      toast.success("Photos saved")
     } catch {
-      alert("Failed to save photos.")
+      toast.error("Failed to save photos.")
     } finally {
       setIsSaving(false)
     }
@@ -506,9 +507,9 @@ function MediaTab({ library }: { library: LibraryRecord }) {
     try {
       const { uploadPassbook } = await import('@/app/actions/library-actions');
       await uploadPassbook(library.id, res.url);
-      alert("Passbook uploaded successfully. Your library is now pending review.");
+      toast.success("Passbook uploaded successfully. Your library is now pending review.");
     } catch (error: unknown) {
-      alert(getErrorMessage(error, "Failed to update KYC status."));
+      toast.error(getErrorMessage(error, "Failed to update KYC status."));
     } finally {
       setIsKycLoading(false);
     }
@@ -517,7 +518,7 @@ function MediaTab({ library }: { library: LibraryRecord }) {
   return (
     <div className="space-y-6">
       <div className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden p-6 sm:p-8">
-        <h2 className="text-xl font-bold text-foreground flex items-center gap-2 mb-2">
+        <h2 className="text-xl font-semibold text-foreground flex items-center gap-2 mb-2">
           <ImageIcon className="w-5 h-5 text-primary" /> Library Photos
         </h2>
         <p className="text-sm text-muted-foreground mb-6">Upload up to 3 high-quality images of your space.</p>
@@ -546,7 +547,7 @@ function MediaTab({ library }: { library: LibraryRecord }) {
                   fileName="library_photo"
                   tags={["library"]}
                   onUploadStart={() => setUploadingImage(true)}
-                  onError={() => { setUploadingImage(false); alert("Upload failed"); }}
+                  onError={() => { setUploadingImage(false); toast.error("Upload failed"); }}
                   onSuccess={onUploadSuccess}
                   accept="image/*"
                   className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
@@ -563,7 +564,7 @@ function MediaTab({ library }: { library: LibraryRecord }) {
             type="button" 
             onClick={handleSavePhotos}
             disabled={isSaving || uploadingImage} 
-            className="bg-primary text-primary-foreground font-bold px-6 py-2.5 rounded-lg hover:opacity-90 transition-opacity flex items-center gap-2 disabled:opacity-50"
+            className="bg-primary text-primary-foreground font-semibold px-6 py-2.5 rounded-lg hover:opacity-90 transition-opacity flex items-center gap-2 disabled:opacity-50"
           >
             {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} 
             Save Photos
@@ -572,16 +573,16 @@ function MediaTab({ library }: { library: LibraryRecord }) {
       </div>
 
       <div className="bg-card rounded-2xl border border-border p-6 sm:p-8 shadow-sm">
-        <h2 className="text-xl font-bold text-foreground mb-2 flex items-center gap-2">
+        <h2 className="text-xl font-semibold text-foreground mb-2 flex items-center gap-2">
           <CreditCard className="w-5 h-5 text-primary" /> Verification & KYC
         </h2>
         <p className="text-sm text-muted-foreground mb-6">Upload your passbook to verify your library identity.</p>
 
         <div className="bg-muted/30 border border-border rounded-xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div>
-            <h3 className="font-bold text-foreground">KYC Status</h3>
+            <h3 className="font-semibold text-foreground">KYC Status</h3>
             <div className="mt-2 flex items-center gap-2">
-              <span className={`px-3 py-1 rounded-md text-xs font-bold uppercase tracking-wide ${
+              <span className={`px-3 py-1 rounded-md text-xs font-semibold uppercase tracking-wide ${
                 library.kycStatus === 'APPROVED' ? 'bg-success/20 text-success' :
                 library.kycStatus === 'REJECTED' ? 'bg-destructive/20 text-destructive' :
                 'bg-warning/20 text-warning'
@@ -601,13 +602,13 @@ function MediaTab({ library }: { library: LibraryRecord }) {
                 <button 
                   type="button"
                   disabled={isKycLoading || uploadingPassbook} 
-                  className="bg-foreground text-background font-bold px-6 py-2.5 rounded-xl transition-transform hover:scale-105 active:scale-95 flex items-center gap-2 whitespace-nowrap overflow-hidden relative shadow-md"
+                  className="bg-foreground text-background font-semibold px-6 py-2.5 rounded-xl transition-transform hover:scale-105 active:scale-95 flex items-center gap-2 whitespace-nowrap overflow-hidden relative shadow-md"
                 >
                   <IKUpload
                     fileName="passbook_kyc"
                     tags={["kyc"]}
                     onUploadStart={() => setUploadingPassbook(true)}
-                    onError={() => { setUploadingPassbook(false); alert("Upload failed"); }}
+                    onError={() => { setUploadingPassbook(false); toast.error("Upload failed"); }}
                     onSuccess={handlePassbookUploadSuccess}
                     accept="image/*"
                     className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
@@ -631,7 +632,7 @@ function SaveButton({ isSaving }: { isSaving: boolean }) {
     <button 
       type="submit" 
       disabled={isSaving} 
-      className="bg-primary text-primary-foreground font-bold px-8 py-3 rounded-xl hover:opacity-90 hover:shadow-lg transition-all active:scale-[0.98] flex items-center gap-2 disabled:opacity-50 text-base shadow-md"
+      className="bg-primary text-primary-foreground font-semibold px-8 py-3 rounded-xl hover:opacity-90 hover:shadow-lg transition-all active:scale-[0.98] flex items-center gap-2 disabled:opacity-50 text-base shadow-md"
     >
       {isSaving ? <Loader2 className="w-5 h-5 animate-spin" /> : <Save className="w-5 h-5" />} 
       {isSaving ? 'Saving...' : 'Save Changes'}

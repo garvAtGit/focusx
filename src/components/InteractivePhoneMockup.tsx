@@ -175,7 +175,7 @@ export function InteractivePhoneMockup({ libraries }: { libraries: MockupLibrary
 
                   {/* Library Grid */}
                   <div className="p-4 space-y-6 flex-1 overflow-y-auto">
-                    <h2 className="text-lg font-bold tracking-tight text-foreground font-heading">
+                    <h2 className="text-lg font-semibold tracking-tight text-foreground font-heading">
                       14 libraries in Delhi
                     </h2>
                     
@@ -192,7 +192,7 @@ export function InteractivePhoneMockup({ libraries }: { libraries: MockupLibrary
                               fill
                               className="object-cover"
                             />
-                            <div className="absolute top-3 left-3 bg-white/95 px-2 py-0.5 rounded-md text-[10px] font-bold border border-black/5 shadow-sm z-10 text-black">
+                            <div className="absolute top-3 left-3 bg-white/95 px-2 py-0.5 rounded-md text-[10px] font-semibold border border-black/5 shadow-sm z-10 text-black">
                               Verified
                             </div>
                             <div className="absolute top-3 right-3 bg-black/50 p-1.5 rounded-full z-10">
@@ -202,7 +202,7 @@ export function InteractivePhoneMockup({ libraries }: { libraries: MockupLibrary
 
                           {/* Info */}
                           <div className="flex flex-col gap-0.5 mt-1">
-                            <h3 className="font-bold text-[15px] truncate text-foreground leading-snug tracking-tight">
+                            <h3 className="font-semibold text-[15px] truncate text-foreground leading-snug tracking-tight">
                               {lib.name}
                             </h3>
                             <p className="text-[13px] text-muted-foreground truncate">{lib.locality}</p>
@@ -243,7 +243,7 @@ export function InteractivePhoneMockup({ libraries }: { libraries: MockupLibrary
                     
                     {/* Detail Body */}
                     <div className="p-4 flex flex-col">
-                      <h1 className="text-xl font-heading font-extrabold text-foreground mb-1 leading-tight">{activeLib.name}</h1>
+                      <h1 className="text-xl font-heading font-semibold text-foreground mb-1 leading-tight">{activeLib.name}</h1>
                       <div className="flex flex-wrap items-center gap-2 text-[11px] font-medium text-muted-foreground mb-4">
                         <span className="flex items-center gap-1 text-success bg-success/10 px-1.5 py-0.5 rounded border border-success/20"><CheckCircle2 className="w-2.5 h-2.5" /> Verified</span>
                         <span className="flex items-center gap-1"><MapPin className="w-3 h-3" /> {activeLib.locality}</span>
@@ -253,14 +253,14 @@ export function InteractivePhoneMockup({ libraries }: { libraries: MockupLibrary
 
                       <div className="py-4 space-y-4">
                         <div>
-                          <h3 className="text-xs font-bold text-foreground mb-1">About the Library</h3>
+                          <h3 className="text-xs font-semibold text-foreground mb-1">About the Library</h3>
                           <p className="text-[11px] text-muted-foreground leading-relaxed">
                             A premium study space designed for deep work. Features ergonomic chairs, high-speed internet, and a completely distraction-free environment.
                           </p>
                         </div>
                         
                         <div>
-                          <h3 className="text-xs font-bold text-foreground mb-2">Amenities</h3>
+                          <h3 className="text-xs font-semibold text-foreground mb-2">Amenities</h3>
                           <div className="flex flex-wrap gap-2">
                             <div className="flex items-center gap-1 bg-muted/50 px-2 py-1 rounded text-[10px] font-medium text-muted-foreground">
                               <span>📶</span> High-Speed WiFi
@@ -278,7 +278,7 @@ export function InteractivePhoneMockup({ libraries }: { libraries: MockupLibrary
                         </div>
                       </div>
 
-                      <label className="text-sm font-bold text-foreground flex items-center justify-between mb-3 pt-4 border-t border-border">
+                      <label className="text-sm font-semibold text-foreground flex items-center justify-between mb-3 pt-4 border-t border-border">
                         <span>Select a Plan</span>
                       </label>
 
@@ -290,8 +290,8 @@ export function InteractivePhoneMockup({ libraries }: { libraries: MockupLibrary
                           </div>
                           <div className="flex-1">
                             <div className="flex justify-between items-center mb-0.5">
-                              <span className="font-bold text-foreground text-sm">Flexible Booking</span>
-                              <span className="font-bold text-foreground text-sm">₹{activeLib.minPrice}</span>
+                              <span className="font-semibold text-foreground text-sm">Flexible Booking</span>
+                              <span className="font-semibold text-foreground text-sm">₹{activeLib.minPrice}</span>
                             </div>
                             <div className="text-[11px] text-muted-foreground">Any 4 hours • Valid for today</div>
                           </div>
@@ -303,12 +303,12 @@ export function InteractivePhoneMockup({ libraries }: { libraries: MockupLibrary
                   {/* Sticky Checkout Bar */}
                   <div className="absolute bottom-0 left-0 right-0 bg-white border-t border-border p-3 z-40 flex justify-between items-center shadow-[0_-4px_20px_-1px_rgba(0,0,0,0.1)] pb-5">
                     <div>
-                      <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Total Amount</div>
-                      <div className="text-sm font-black text-foreground">
+                      <div className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Total Amount</div>
+                      <div className="text-sm font-semibold text-foreground">
                         ₹{activeLib.minPrice}
                       </div>
                     </div>
-                    <div className="bg-primary text-primary-foreground font-bold px-6 py-2.5 rounded-full shadow-lg shadow-primary/30 flex items-center justify-center text-[13px]">
+                    <div className="bg-primary text-primary-foreground font-semibold px-6 py-2.5 rounded-full shadow-lg shadow-primary/30 flex items-center justify-center text-[13px]">
                       Proceed to Pay
                     </div>
                   </div>
@@ -329,10 +329,10 @@ export function InteractivePhoneMockup({ libraries }: { libraries: MockupLibrary
                     <div className="w-16 h-16 bg-success/10 text-success rounded-full flex items-center justify-center mx-auto mb-2">
                       <CheckCircle2 className="w-8 h-8" />
                     </div>
-                    <h2 className="text-xl font-heading font-black text-foreground">Booking Confirmed!</h2>
+                    <h2 className="text-xl font-heading font-semibold text-foreground">Booking Confirmed!</h2>
                     <p className="text-xs text-muted-foreground">Your seat has been successfully reserved. You can view all details in your dashboard.</p>
                     
-                    <div className="w-full bg-primary text-primary-foreground font-bold py-3 rounded-full transition-opacity mt-4 text-[13px] shadow-lg shadow-primary/30">
+                    <div className="w-full bg-primary text-primary-foreground font-semibold py-3 rounded-full transition-opacity mt-4 text-[13px] shadow-lg shadow-primary/30">
                       Go to Dashboard
                     </div>
                   </div>

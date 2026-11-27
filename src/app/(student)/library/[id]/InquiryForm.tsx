@@ -29,7 +29,7 @@ export function InquiryForm({ libraryId }: { libraryId: string }) {
   if (submitted) {
     return (
       <div className="bg-success/10 text-success p-6 rounded-2xl border border-success/20 text-center">
-        <h3 className="font-bold text-lg mb-2">Message Sent!</h3>
+        <h3 className="font-semibold text-lg mb-2">Message Sent!</h3>
         <p className="text-sm">The librarian has received your inquiry and will contact you shortly.</p>
       </div>
     )
@@ -37,7 +37,7 @@ export function InquiryForm({ libraryId }: { libraryId: string }) {
 
   return (
     <div className="bg-card p-6 rounded-2xl border border-border shadow-sm">
-      <h3 className="font-bold text-lg mb-4">Have Questions?</h3>
+      <h3 className="font-semibold text-lg mb-4">Have Questions?</h3>
       <p className="text-sm text-muted-foreground mb-4">Drop your details below and the librarian will get back to you.</p>
       
       <form onSubmit={handleSubmit} className="space-y-4">

@@ -143,7 +143,7 @@ export function AssignRFIDModal({ rfidTag, open, onOpenChange, onSuccess }: Assi
               <CheckCircle2 className="w-10 h-10" />
             </div>
             <div>
-              <h3 className="text-lg font-bold text-foreground">RFID Assigned Successfully!</h3>
+              <h3 className="text-lg font-semibold text-foreground">RFID Assigned Successfully!</h3>
               <p className="text-sm text-muted-foreground mt-1">
                 Tag <strong className="font-mono text-foreground">{rfidTag}</strong> is now linked to <strong className="text-foreground">{assignedStudentName}</strong>.
               </p>
@@ -159,7 +159,7 @@ export function AssignRFIDModal({ rfidTag, open, onOpenChange, onSuccess }: Assi
                 <summary className="font-medium hover:text-foreground">Show QR Code (Optional manual sync)</summary>
                 <div className="flex flex-col items-center p-4 mt-2 bg-white rounded-xl border border-border">
                   <QRCode value={qrPayload} size={150} />
-                  <span className="text-[10px] text-muted-foreground mt-2">Scan at door reader camera if gate is offline</span>
+                  <span className="text-xs text-muted-foreground mt-2">Scan at door reader camera if gate is offline</span>
                 </div>
               </details>
             )}
@@ -168,7 +168,7 @@ export function AssignRFIDModal({ rfidTag, open, onOpenChange, onSuccess }: Assi
           <div className="space-y-4 py-4">
             <div className="bg-muted p-3 rounded-lg border flex items-center justify-between mb-2">
               <span className="text-sm font-medium">Tag ID:</span>
-              <span className="font-mono font-bold text-primary">{rfidTag}</span>
+              <span className="font-mono font-semibold text-primary">{rfidTag}</span>
             </div>
 
             <div className="flex bg-muted p-1 rounded-lg">
@@ -209,9 +209,9 @@ export function AssignRFIDModal({ rfidTag, open, onOpenChange, onSuccess }: Assi
                     filtered.map(s => (
                       <div key={s.id} className="flex items-center justify-between p-3 rounded-lg border hover:border-primary/50 transition-colors">
                         <div>
-                          <p className="font-bold text-sm text-foreground">{s.name}</p>
+                          <p className="font-semibold text-sm text-foreground">{s.name}</p>
                           <p className="text-xs text-muted-foreground">{s.phone} • {s.uniqueId}</p>
-                          {s.rfidTag && <p className="text-[10px] text-warning mt-1">Currently has tag: {s.rfidTag}</p>}
+                          {s.rfidTag && <p className="text-xs text-warning mt-1">Currently has tag: {s.rfidTag}</p>}
                         </div>
                         <Button 
                           size="sm" 

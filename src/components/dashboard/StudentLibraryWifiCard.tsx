@@ -38,13 +38,13 @@ export function StudentLibraryWifiCard({
         </div>
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded-full border border-blue-500/20">
+            <span className="text-xs font-semibold text-blue-600 dark:text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded-full border border-blue-500/20">
               Library Wi-Fi
             </span>
             <span className="text-xs text-muted-foreground font-medium">{libraryName}</span>
           </div>
           <div className="flex items-center gap-2 mt-1">
-            <span className="text-sm font-bold text-foreground">
+            <span className="text-sm font-semibold text-foreground">
               {wifiSsid || 'Library Network'}
             </span>
             {wifiPassword && (

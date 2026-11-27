@@ -11,7 +11,7 @@ export function DashboardInsights({ insights }: { insights: Insight[] }) {
   if (insights.length === 0) {
     return (
       <div className="bg-card p-6 rounded-2xl border border-border shadow-sm">
-        <h2 className="text-xl font-bold font-heading mb-4">Actionable Insights</h2>
+        <h2 className="text-xl font-semibold font-heading mb-4">Actionable Insights</h2>
         <p className="text-sm text-muted-foreground">Everything looks perfectly optimized right now.</p>
       </div>
     )
@@ -19,7 +19,7 @@ export function DashboardInsights({ insights }: { insights: Insight[] }) {
 
   return (
     <div className="bg-card p-6 rounded-2xl border border-border shadow-sm flex flex-col h-full">
-      <h2 className="text-xl font-bold font-heading mb-4">Actionable Insights</h2>
+      <h2 className="text-xl font-semibold font-heading mb-4">Actionable Insights</h2>
       <div className="space-y-4 flex-1 overflow-y-auto pr-2">
         {insights.map((insight) => (
           <div key={insight.id} className="flex gap-4 p-4 rounded-xl bg-muted/30 border">

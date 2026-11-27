@@ -539,10 +539,10 @@ function ToastItem({ toast, onDismiss, onOpenInbox }: ToastItemProps) {
       {/* Content */}
       <div className="flex-1 min-w-0 pr-6 space-y-1">
         <div className="flex items-center justify-between gap-2">
-          <p className="text-sm font-bold text-foreground truncate leading-tight">
+          <p className="text-sm font-semibold text-foreground truncate leading-tight">
             {toast.title}
           </p>
-          <span className="text-[11px] font-medium text-muted-foreground shrink-0 whitespace-nowrap">
+          <span className="text-xs font-medium text-muted-foreground shrink-0 whitespace-nowrap">
             {relativeTime}
           </span>
         </div>

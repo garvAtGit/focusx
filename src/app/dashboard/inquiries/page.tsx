@@ -24,7 +24,7 @@ export default async function InquiriesPage() {
   return (
     <div className="max-w-5xl mx-auto space-y-6">
       <div>
-        <h1 className="text-3xl font-heading font-bold text-foreground">Inquiries & Leads</h1>
+        <h1 className="text-3xl font-heading font-semibold text-foreground">Inquiries & Leads</h1>
         <p className="text-muted-foreground mt-1">Manage prospective students who contacted you from the library page.</p>
       </div>
       

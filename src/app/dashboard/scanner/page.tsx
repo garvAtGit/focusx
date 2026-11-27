@@ -34,7 +34,7 @@ export default async function ScannerPage() {
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       <div>
-        <h1 className="text-3xl font-heading font-bold tracking-tight text-foreground">Web QR Scanner</h1>
+        <h1 className="text-3xl font-heading font-semibold tracking-tight text-foreground">Web QR Scanner</h1>
         <p className="text-muted-foreground mt-1">
           Use this device's camera to scan student entry QR codes.
         </p>

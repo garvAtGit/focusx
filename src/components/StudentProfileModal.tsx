@@ -178,10 +178,10 @@ export function StudentProfileModal({ studentId, open, onOpenChange, onChangeSea
                     )}
                   </div>
                   <div className="flex-1 pb-2 min-w-0">
-                    <h2 className="text-2xl font-black text-slate-900 tracking-tight leading-none truncate">
+                    <h2 className="text-2xl font-semibold text-slate-900 tracking-tight leading-none truncate">
                       {profileStudent.legalName || profileStudent.displayName || profileStudent.name}
                     </h2>
-                    <p className="text-[13px] font-bold text-slate-500 mt-1.5 opacity-80 truncate">
+                    <p className="text-[13px] font-semibold text-slate-500 mt-1.5 opacity-80 truncate">
                       {profileStudent.uniqueId && `${profileStudent.uniqueId} • `}
                       {profileStudent.username && `@${profileStudent.username} • `}
                       {profileStudent.phone}
@@ -189,7 +189,7 @@ export function StudentProfileModal({ studentId, open, onOpenChange, onChangeSea
                     
                     <div className="flex items-center gap-2 mt-3 flex-wrap">
                       {currentBooking && (
-                        <span className={`px-2.5 py-1 rounded-md text-[10px] font-black uppercase tracking-widest ${
+                        <span className={`px-2.5 py-1 rounded-md text-xs font-semibold ${
                           currentBooking.status === 'CONFIRMED' && !isExpired && !currentBooking.isPaused ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-500/20' : 
                           currentBooking.status === 'CONFIRMED' && currentBooking.isPaused ? 'bg-amber-50 text-amber-700 ring-1 ring-amber-500/20' : 
                           currentBooking.status === 'CANCELLED' ? 'bg-rose-50 text-rose-700 ring-1 ring-rose-500/20' :
@@ -199,20 +199,20 @@ export function StudentProfileModal({ studentId, open, onOpenChange, onChangeSea
                         </span>
                       )}
                       {profileStudent.isKycVerified || profileStudent.digilockerVerified ? (
-                        <span className="text-[10px] bg-emerald-50 px-2 py-1 rounded-md font-bold text-emerald-600 ring-1 ring-emerald-500/20 flex items-center gap-1">
+                        <span className="text-xs bg-emerald-50 px-2 py-1 rounded-md font-semibold text-emerald-600 ring-1 ring-emerald-500/20 flex items-center gap-1">
                           <ShieldCheck className="w-3 h-3" /> Verified Legal Name
                         </span>
                       ) : (
-                        <span className="text-[10px] bg-amber-50 px-2 py-1 rounded-md font-bold text-amber-700 ring-1 ring-amber-500/20 flex items-center gap-1">
+                        <span className="text-xs bg-amber-50 px-2 py-1 rounded-md font-semibold text-amber-700 ring-1 ring-amber-500/20 flex items-center gap-1">
                           Unverified
                         </span>
                       )}
                       {profileStudent.guardianName && (
-                        <span className="text-[10px] bg-blue-50 px-2 py-1 rounded-md font-semibold text-blue-700 ring-1 ring-blue-500/20">
+                        <span className="text-xs bg-blue-50 px-2 py-1 rounded-md font-semibold text-blue-700 ring-1 ring-blue-500/20">
                           Guardian: {profileStudent.guardianName} ({profileStudent.guardianContactNumber || 'No Phone'})
                         </span>
                       )}
-                      {currentBooking?.seatId && <span className="text-[10px] bg-slate-50 px-2 py-1 rounded-md font-bold text-slate-600 ring-1 ring-slate-200/60">Seat Assgn.</span>}
+                      {currentBooking?.seatId && <span className="text-xs bg-slate-50 px-2 py-1 rounded-md font-semibold text-slate-600 ring-1 ring-slate-200/60">Seat Assgn.</span>}
                     </div>
                   </div>
                 </div>
@@ -226,15 +226,15 @@ export function StudentProfileModal({ studentId, open, onOpenChange, onChangeSea
                 {currentBooking ? (
                   <>
                     {/* Current Plan with progress */}
-                    <div className="bg-white rounded-[24px] p-6 shadow-[0_2px_10px_rgba(0,0,0,0.03)] border border-slate-100 relative overflow-hidden group">
+                    <div className="bg-white rounded-2xl p-6 shadow-[0_2px_10px_rgba(0,0,0,0.03)] border border-slate-100 relative overflow-hidden group">
                       <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:opacity-10 transition-opacity pointer-events-none">
                         <RefreshCw className="w-24 h-24 text-indigo-900" />
                       </div>
                       <div className="flex flex-col gap-4 relative z-10">
                         <div className="flex justify-between items-start">
                           <div>
-                            <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Current Plan</div>
-                            <div className="font-black text-2xl text-slate-900 tracking-tight line-clamp-1">{currentBooking.plan?.name}</div>
+                            <div className="text-xs font-semibold text-slate-400 mb-1">Current Plan</div>
+                            <div className="font-semibold text-2xl text-slate-900 tracking-tight line-clamp-1">{currentBooking.plan?.name}</div>
                             <div className="text-[13px] font-medium text-slate-500 mt-1">{formatStandardDate(currentBooking.startTime)} → {formatStandardDate(currentBooking.endTime)}</div>
                             {currentBooking.isPaused && currentBooking.pausedAt && (
                               <div className="text-[12px] font-semibold text-amber-600 mt-1.5 flex items-center gap-1.5 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200/60 w-fit">
@@ -248,11 +248,11 @@ export function StudentProfileModal({ studentId, open, onOpenChange, onChangeSea
                                   <PlayCircle className="w-3.5 h-3.5 shrink-0" />
                                   <span>Resumed on {formatStandardDateTime(currentBooking.resumedAt || currentBooking.updatedAt)}</span>
                                   {(currentBooking.totalPausedDays ?? 0) > 0 && (
-                                    <span className="text-[11px] text-emerald-700 font-bold ml-1">({currentBooking.totalPausedDays}d paused)</span>
+                                    <span className="text-xs text-emerald-700 font-semibold ml-1">({currentBooking.totalPausedDays}d paused)</span>
                                   )}
                                 </div>
                                 {currentBooking.pausedAt && (
-                                  <div className="text-[11px] font-medium text-slate-400 ml-1">
+                                  <div className="text-xs font-medium text-slate-400 ml-1">
                                     Previously paused on: {formatStandardDateTime(currentBooking.pausedAt)}
                                   </div>
                                 )}
@@ -261,22 +261,22 @@ export function StudentProfileModal({ studentId, open, onOpenChange, onChangeSea
                           </div>
                           {(currentBooking.status === 'CONFIRMED' || currentBooking.status === 'PENDING_PAYMENT') && daysLeft > 0 && !currentBooking.isPaused ? (
                             <div className={`flex flex-col items-center justify-center w-16 h-16 rounded-2xl shadow-sm border ${daysLeft <= 7 ? 'bg-amber-50 border-amber-100 text-amber-700' : 'bg-emerald-50 border-emerald-100 text-emerald-700'}`}>
-                              <span className="text-xl font-black leading-none">{daysLeft}</span>
-                              <span className="text-[9px] font-black uppercase tracking-widest mt-1 opacity-80">Days</span>
+                              <span className="text-xl font-semibold leading-none">{daysLeft}</span>
+                              <span className="text-xs font-semibold mt-1 opacity-80">Days</span>
                             </div>
                           ) : currentBooking.status === 'CANCELLED' ? (
-                            <div className="text-sm font-bold px-4 py-2 rounded-xl bg-rose-50 text-rose-600 border border-rose-100">Revoked</div>
+                            <div className="text-sm font-semibold px-4 py-2 rounded-xl bg-rose-50 text-rose-600 border border-rose-100">Revoked</div>
                           ) : currentBooking.isPaused ? (
-                            <div className="text-sm font-bold px-4 py-2 rounded-xl bg-amber-50 text-amber-600 border border-amber-100">Paused</div>
+                            <div className="text-sm font-semibold px-4 py-2 rounded-xl bg-amber-50 text-amber-600 border border-amber-100">Paused</div>
                           ) : (
-                            <div className="text-sm font-bold px-4 py-2 rounded-xl bg-slate-50 text-slate-500 border border-slate-100">Expired</div>
+                            <div className="text-sm font-semibold px-4 py-2 rounded-xl bg-slate-50 text-slate-500 border border-slate-100">Expired</div>
                           )}
                         </div>
                         
                         {/* Progress bar */}
                         {(currentBooking.status === 'CONFIRMED' || currentBooking.status === 'PENDING_PAYMENT') && !currentBooking.isPaused && (
                           <div className="mt-2">
-                            <div className="flex justify-between text-[11px] font-bold text-slate-400 mb-2">
+                            <div className="flex justify-between text-xs font-semibold text-slate-400 mb-2">
                               <span>{elapsed} / {totalDays} days used</span>
                               <span>{Math.round(progressPct)}%</span>
                             </div>
@@ -294,30 +294,30 @@ export function StudentProfileModal({ studentId, open, onOpenChange, onChangeSea
                         <div className="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center mb-2">
                           <LayoutGrid className="w-5 h-5 text-slate-400" />
                         </div>
-                        <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Seat</div>
-                        <div className="font-black text-sm text-slate-800 break-words w-full">{currentBooking.seatId ? 'Assigned' : 'Flexible'}</div>
+                        <div className="text-xs font-semibold text-slate-400 mb-1">Seat</div>
+                        <div className="font-semibold text-sm text-slate-800 break-words w-full">{currentBooking.seatId ? 'Assigned' : 'Flexible'}</div>
                       </div>
                       <div className="bg-white p-5 rounded-[20px] border border-slate-100 shadow-[0_2px_10px_rgba(0,0,0,0.02)] flex flex-col items-center justify-center text-center">
                         <div className="w-10 h-10 rounded-full bg-indigo-50 flex items-center justify-center mb-2">
                           <Lock className="w-5 h-5 text-indigo-500" />
                         </div>
-                        <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Locker</div>
-                        <div className="font-black text-sm text-slate-800">
+                        <div className="text-xs font-semibold text-slate-400 mb-1">Locker</div>
+                        <div className="font-semibold text-sm text-slate-800">
                           {currentBooking.hasLocker ? 'Included' : currentBooking.standaloneLockerId ? 'Standalone' : 'None'}
                         </div>
                       </div>
                     </div>
                   </>
                 ) : (
-                  <div className="bg-white rounded-[24px] p-6 shadow-[0_2px_10px_rgba(0,0,0,0.03)] border border-slate-100 text-center">
+                  <div className="bg-white rounded-2xl p-6 shadow-[0_2px_10px_rgba(0,0,0,0.03)] border border-slate-100 text-center">
                     <p className="text-slate-500 text-sm font-medium">No active bookings for this student.</p>
                   </div>
                 )}
 
                 {/* Attendance Calendar */}
-                <div className="bg-white rounded-[24px] p-2 border border-slate-100 shadow-[0_2px_10px_rgba(0,0,0,0.03)] overflow-hidden">
+                <div className="bg-white rounded-2xl p-2 border border-slate-100 shadow-[0_2px_10px_rgba(0,0,0,0.03)] overflow-hidden">
                   <div className="px-4 pt-4 pb-2">
-                    <h3 className="text-[11px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2">
+                    <h3 className="text-xs font-semibold text-slate-400 flex items-center gap-2">
                       <CalendarDays className="w-4 h-4 text-indigo-500" /> Attendance Calendar
                     </h3>
                   </div>
@@ -329,7 +329,7 @@ export function StudentProfileModal({ studentId, open, onOpenChange, onChangeSea
                 {/* Plan History */}
                 {profileStudent.bookings && profileStudent.bookings.length > 0 && (
                   <div>
-                    <h3 className="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-3 ml-2 flex items-center gap-2">
+                    <h3 className="text-xs font-semibold text-slate-400 mb-3 ml-2 flex items-center gap-2">
                       <History className="w-4 h-4 text-slate-400" /> Plan History
                     </h3>
                     <div className="space-y-3">
@@ -348,11 +348,11 @@ export function StudentProfileModal({ studentId, open, onOpenChange, onChangeSea
                         <div key={hist.id} className="bg-white p-5 rounded-[20px] border border-slate-100 shadow-[0_2px_10px_rgba(0,0,0,0.02)] group hover:shadow-[0_8px_20px_rgba(0,0,0,0.04)] hover:border-slate-200 transition-all duration-300">
                           <div className="flex items-start justify-between">
                             <div className="flex-1 min-w-0 pr-4">
-                              <div className="font-black text-[15px] text-slate-800 tracking-tight truncate">{hist.plan?.name}</div>
+                              <div className="font-semibold text-[15px] text-slate-800 tracking-tight truncate">{hist.plan?.name}</div>
                               <div className="text-[12px] font-medium text-slate-500 mt-1 truncate">{formatStandardDate(hist.startTime)} → {formatStandardDate(hist.endTime)} <span className="opacity-60 hidden sm:inline">({histTotal} days)</span></div>
                               {(hist.amountDuePaise || 0) > 0 && (
                                 <div className="mt-2">
-                                  <span className="text-[10px] font-bold bg-rose-50 text-rose-600 px-2 py-1 rounded border border-rose-200 inline-block">
+                                  <span className="text-xs font-semibold bg-rose-50 text-rose-600 px-2 py-1 rounded border border-rose-200 inline-block">
                                     Dues: ₹{((hist.amountDuePaise || 0) / 100).toFixed(0)}
                                   </span>
                                   {collectingDuesId !== hist.id ? (
@@ -362,7 +362,7 @@ export function StudentProfileModal({ studentId, open, onOpenChange, onChangeSea
                                         setDuesCashInput("");
                                         setDuesOnlineInput("");
                                       }}
-                                      className="ml-2 text-[10px] font-bold text-indigo-600 bg-indigo-50 px-2 py-1 rounded hover:bg-indigo-100 transition-colors"
+                                      className="ml-2 text-xs font-semibold text-indigo-600 bg-indigo-50 px-2 py-1 rounded hover:bg-indigo-100 transition-colors"
                                     >
                                       Collect
                                     </button>
@@ -371,7 +371,7 @@ export function StudentProfileModal({ studentId, open, onOpenChange, onChangeSea
                               )}
                             </div>
                             <div className="flex flex-col items-end gap-1.5 shrink-0">
-                              <span className={`px-2.5 py-1 rounded-md text-[9px] font-black uppercase tracking-widest ${
+                              <span className={`px-2.5 py-1 rounded-md text-xs font-semibold ${
                                 hist.status === 'CONFIRMED' && !hIsExpired ? 'bg-emerald-50 text-emerald-600 border border-emerald-100' :
                                 hist.status === 'CANCELLED' ? 'bg-rose-50 text-rose-600 border border-rose-100' :
                                 'bg-slate-50 text-slate-500 border border-slate-100'
@@ -383,10 +383,10 @@ export function StudentProfileModal({ studentId, open, onOpenChange, onChangeSea
 
                           {collectingDuesId === hist.id && (
                             <div className="mt-4 p-3 bg-slate-50 border border-slate-200 rounded-xl">
-                              <div className="text-xs font-bold text-slate-600 mb-2">Collect Pending Dues</div>
+                              <div className="text-xs font-semibold text-slate-600 mb-2">Collect Pending Dues</div>
                               <div className="grid grid-cols-2 gap-2 mb-3">
                                 <div>
-                                  <label className="text-[10px] font-bold text-slate-400">Cash Received</label>
+                                  <label className="text-xs font-semibold text-slate-400">Cash Received</label>
                                   <input 
                                     type="number" 
                                     className="w-full text-sm p-2 border border-slate-200 rounded bg-white outline-none focus:border-indigo-500" 
@@ -396,7 +396,7 @@ export function StudentProfileModal({ studentId, open, onOpenChange, onChangeSea
                                   />
                                 </div>
                                 <div>
-                                  <label className="text-[10px] font-bold text-slate-400">Online Received</label>
+                                  <label className="text-xs font-semibold text-slate-400">Online Received</label>
                                   <input 
                                     type="number" 
                                     className="w-full text-sm p-2 border border-slate-200 rounded bg-white outline-none focus:border-indigo-500" 
@@ -409,14 +409,14 @@ export function StudentProfileModal({ studentId, open, onOpenChange, onChangeSea
                               <div className="flex justify-end gap-2">
                                 <button 
                                   onClick={() => setCollectingDuesId(null)}
-                                  className="text-[11px] font-bold px-3 py-1.5 text-slate-500 hover:bg-slate-200 rounded"
+                                  className="text-xs font-semibold px-3 py-1.5 text-slate-500 hover:bg-slate-200 rounded"
                                 >
                                   Cancel
                                 </button>
                                 <button 
                                   onClick={() => handleCollectDues(hist.id)}
                                   disabled={isSubmittingDues}
-                                  className="text-[11px] font-bold px-3 py-1.5 bg-indigo-600 text-white hover:opacity-90 rounded disabled:opacity-50 flex items-center"
+                                  className="text-xs font-semibold px-3 py-1.5 bg-indigo-600 text-white hover:opacity-90 rounded disabled:opacity-50 flex items-center"
                                 >
                                   {isSubmittingDues && <Loader2 className="w-3 h-3 mr-1 animate-spin" />}
                                   Confirm
@@ -442,7 +442,7 @@ export function StudentProfileModal({ studentId, open, onOpenChange, onChangeSea
                       onRenewPlan(currentBooking.id, currentBooking.planId, currentBooking.seatId || "NONE", currentBooking.hasLocker, currentBooking.standaloneLockerId);
                       onOpenChange(false);
                     }}
-                    className="flex items-center justify-center gap-2 py-2.5 px-4 bg-indigo-50 text-indigo-600 rounded-[14px] text-sm font-bold hover:bg-indigo-100 transition-colors shadow-sm"
+                    className="flex items-center justify-center gap-2 py-2.5 px-4 bg-indigo-50 text-indigo-600 rounded-[14px] text-sm font-semibold hover:bg-indigo-100 transition-colors shadow-sm"
                   >
                     <RefreshCw className="w-4 h-4" /> Renew
                   </button>
@@ -453,7 +453,7 @@ export function StudentProfileModal({ studentId, open, onOpenChange, onChangeSea
                       onChangeSeat(currentBooking.id, currentBooking.seatId || "NONE");
                       onOpenChange(false);
                     }}
-                    className="flex items-center justify-center gap-2 py-2.5 px-4 bg-slate-50 text-slate-600 rounded-[14px] text-sm font-bold hover:bg-slate-100 transition-colors shadow-sm"
+                    className="flex items-center justify-center gap-2 py-2.5 px-4 bg-slate-50 text-slate-600 rounded-[14px] text-sm font-semibold hover:bg-slate-100 transition-colors shadow-sm"
                   >
                     <LayoutGrid className="w-4 h-4" /> Change Seat
                   </button>

@@ -160,7 +160,7 @@ export default function AddLockerModal({
                   <Lock className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-heading font-black text-lg text-foreground flex items-center gap-2">
+                  <h3 className="font-heading font-semibold text-lg text-foreground flex items-center gap-2">
                     Add Locker to Active Booking
                   </h3>
                   <p className="text-xs text-muted-foreground mt-0.5">
@@ -187,12 +187,12 @@ export default function AddLockerModal({
                     {booking.seat ? `Seat ${booking.seat.name} • ` : ""}
                     {booking.plan?.name || "Active Membership"}
                   </p>
-                  <p className="text-muted-foreground text-[11px] mt-0.5">
+                  <p className="text-muted-foreground text-xs mt-0.5">
                     Valid until {formattedEndDate}
                   </p>
                 </div>
                 <div className="text-right">
-                  <span className="inline-block bg-primary/10 text-primary font-bold px-2.5 py-1 rounded-full text-xs">
+                  <span className="inline-block bg-primary/10 text-primary font-semibold px-2.5 py-1 rounded-full text-xs">
                     {remainingDays} days remaining
                   </span>
                 </div>
@@ -201,11 +201,11 @@ export default function AddLockerModal({
               {/* Locker Grid */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  <label className="text-xs font-semibold text-muted-foreground">
                     Select an Available Locker
                   </label>
                   {isLoadingAvailability && (
-                    <span className="text-[11px] text-muted-foreground flex items-center gap-1">
+                    <span className="text-xs text-muted-foreground flex items-center gap-1">
                       <Loader2 className="w-3 h-3 animate-spin" /> Checking availability...
                     </span>
                   )}
@@ -238,7 +238,7 @@ export default function AddLockerModal({
                           }`}
                         >
                           <div className="flex items-center justify-between gap-1 w-full">
-                            <span className="font-bold text-sm text-foreground truncate">
+                            <span className="font-semibold text-sm text-foreground truncate">
                               {locker.name}
                             </span>
                             {isSelected ? (
@@ -246,7 +246,7 @@ export default function AddLockerModal({
                                 <Check className="w-2.5 h-2.5 stroke-[3]" />
                               </div>
                             ) : isOccupied ? (
-                              <span className="text-[9px] font-bold text-rose-500 bg-rose-500/10 px-1.5 py-0.5 rounded">
+                              <span className="text-xs font-semibold text-rose-500 bg-rose-500/10 px-1.5 py-0.5 rounded">
                                 Taken
                               </span>
                             ) : (
@@ -255,10 +255,10 @@ export default function AddLockerModal({
                           </div>
 
                           <div className="mt-2">
-                            <p className="text-xs font-black text-foreground">
+                            <p className="text-xs font-semibold text-foreground">
                               ₹{dailyRate}/day
                             </p>
-                            <p className="text-[10px] text-muted-foreground">
+                            <p className="text-xs text-muted-foreground">
                               Total: ₹{lockerTotal} for {remainingDays}d
                             </p>
                           </div>
@@ -274,7 +274,7 @@ export default function AddLockerModal({
                 <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-2.5 animate-in fade-in duration-150">
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-muted-foreground">Daily Locker Price:</span>
-                    <span className="font-bold text-foreground">
+                    <span className="font-semibold text-foreground">
                       ₹{proratedCalculation.dailyRate}/day
                     </span>
                   </div>
@@ -294,10 +294,10 @@ export default function AddLockerModal({
                   </div>
                   <div className="pt-2 border-t border-amber-500/20 flex items-center justify-between">
                     <div>
-                      <span className="text-xs font-bold text-foreground">Total Locker Price</span>
-                      <p className="text-[10px] text-muted-foreground">Valid till plan end date</p>
+                      <span className="text-xs font-semibold text-foreground">Total Locker Price</span>
+                      <p className="text-xs text-muted-foreground">Valid till plan end date</p>
                     </div>
-                    <span className="text-xl font-black text-amber-700 dark:text-amber-300">
+                    <span className="text-xl font-semibold text-amber-700 dark:text-amber-300">
                       ₹{proratedCalculation.totalCost}
                     </span>
                   </div>
@@ -323,7 +323,7 @@ export default function AddLockerModal({
                 type="button"
                 disabled={!selectedLockerId || isSubmitting}
                 onClick={() => handleConfirmLocker("RECEPTION")}
-                className="flex-1 py-3 px-4 rounded-2xl bg-background border border-border hover:bg-muted font-bold text-xs text-foreground transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5 shadow-sm"
+                className="flex-1 py-3 px-4 rounded-2xl bg-background border border-border hover:bg-muted font-semibold text-xs text-foreground transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5 shadow-sm"
               >
                 {isSubmitting ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -339,7 +339,7 @@ export default function AddLockerModal({
                 type="button"
                 disabled={!selectedLockerId || isSubmitting}
                 onClick={() => handleConfirmLocker("ONLINE")}
-                className="flex-1 py-3 px-4 rounded-2xl bg-primary text-primary-foreground font-bold text-xs hover:opacity-90 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5 shadow-md"
+                className="flex-1 py-3 px-4 rounded-2xl bg-primary text-primary-foreground font-semibold text-xs hover:opacity-90 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5 shadow-md"
               >
                 {isSubmitting ? (
                   <Loader2 className="w-4 h-4 animate-spin" />

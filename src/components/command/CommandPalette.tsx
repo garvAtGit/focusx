@@ -447,7 +447,7 @@ export function CommandPalette() {
                    <Armchair className="w-4 h-4 mr-3" />
                    <div className="flex-1 text-left">
                      <span className="font-medium">{seat.name}</span>
-                     {seat.hasLocker && <span className="ml-2 text-[10px] bg-muted px-1.5 py-0.5 rounded text-muted-foreground">Has Locker</span>}
+                     {seat.hasLocker && <span className="ml-2 text-xs bg-muted px-1.5 py-0.5 rounded text-muted-foreground">Has Locker</span>}
                    </div>
                    {!isAvail && <span className="text-xs text-destructive">Occupied</span>}
                  </Command.Item>
@@ -525,7 +525,7 @@ export function CommandPalette() {
              <p className="text-sm text-muted-foreground mb-4">{context.student.phone} • {context.student.uniqueId}</p>
              {context.student.bookings[0] && (
                 <div className="w-full text-left bg-background border border-border rounded p-3">
-                   <p className="text-xs uppercase tracking-wider text-muted-foreground mb-2">Active Booking</p>
+                   <p className="text-xs text-muted-foreground mb-2">Active Booking</p>
                    <PlanCard plan={context.student.bookings[0].plan} />
                 </div>
              )}
@@ -604,7 +604,7 @@ export function CommandPalette() {
               {/* Preview Block */}
               {isReady && state && (
                 <div className="mt-6 pt-4 border-t border-border bg-emerald-500/5 rounded-lg p-4 border-emerald-500/20 border">
-                   <p className="text-xs uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-semibold mb-3">Live Preview</p>
+                   <p className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold mb-3">Live Preview</p>
                    
                    <div className="flex justify-between text-sm mb-2">
                      <span className="text-muted-foreground">Start</span>
@@ -617,7 +617,7 @@ export function CommandPalette() {
                    
                    <div className="flex justify-between items-center pt-3 border-t border-emerald-500/10">
                      <span className="font-semibold text-foreground">Total</span>
-                     <span className="text-xl font-bold text-emerald-600 dark:text-emerald-400">₹{(state.amountPaise / 100).toFixed(2)}</span>
+                     <span className="text-xl font-semibold text-emerald-600 dark:text-emerald-400">₹{(state.amountPaise / 100).toFixed(2)}</span>
                    </div>
                 </div>
               )}
@@ -677,7 +677,7 @@ export function CommandPalette() {
                 } 
                 disabled={isExecuting || engine.workflowState?.status === 'READY'}
               />
-              <div className="ml-2 text-[10px] text-muted-foreground font-medium px-1.5 py-0.5 rounded border border-border bg-muted/50 tracking-widest whitespace-nowrap">
+              <div className="ml-2 text-xs text-muted-foreground font-medium px-1.5 py-0.5 rounded border border-border bg-muted/50 tracking-widest whitespace-nowrap">
                 {viewStack.length > 1 ? "BACKSPACE" : "ESC"}
               </div>
             </div>

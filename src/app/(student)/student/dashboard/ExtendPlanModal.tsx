@@ -228,7 +228,7 @@ export default function ExtendPlanModal({
             {/* Header */}
             <div className="p-5 border-b border-border flex justify-between items-start">
               <div>
-                <h2 className="text-xl font-black text-foreground flex items-center gap-2">
+                <h2 className="text-xl font-semibold text-foreground flex items-center gap-2">
                   {selectedOperation === "CHANGE_PLAN" ? (
                     <>
                       <ArrowRightLeft className="w-5 h-5 text-indigo-500" />
@@ -262,7 +262,7 @@ export default function ExtendPlanModal({
               {step === "SELECT_PLAN" && (
                 <div className="space-y-3">
                   <div className="flex justify-between items-center">
-                    <p className="text-sm font-bold text-foreground">Select New Plan:</p>
+                    <p className="text-sm font-semibold text-foreground">Select New Plan:</p>
                     <span className="text-xs text-muted-foreground">Applies for remaining days</span>
                   </div>
 
@@ -282,11 +282,11 @@ export default function ExtendPlanModal({
                         >
                           <div>
                             <div className="flex items-center gap-2">
-                              <span className="font-bold text-sm text-foreground">{p.name}</span>
+                              <span className="font-semibold text-sm text-foreground">{p.name}</span>
                               {isCurrent && (
-                                <span className="text-[10px] bg-muted font-semibold px-2 py-0.5 rounded-full text-muted-foreground">Current</span>
+                                <span className="text-xs bg-muted font-semibold px-2 py-0.5 rounded-full text-muted-foreground">Current</span>
                               )}
-                              <span className="text-[10px] bg-primary/10 text-primary font-bold px-2 py-0.5 rounded-full">
+                              <span className="text-xs bg-primary/10 text-primary font-semibold px-2 py-0.5 rounded-full">
                                 {p.type === 'FIXED' ? 'Reserved Seat' : 'Flexible'}
                               </span>
                             </div>
@@ -296,8 +296,8 @@ export default function ExtendPlanModal({
                           </div>
 
                           <div className="text-right">
-                            <span className="text-base font-black text-foreground">₹{(discountedPrice / 100).toFixed(0)}</span>
-                            <span className="text-[11px] text-muted-foreground block">
+                            <span className="text-base font-semibold text-foreground">₹{(discountedPrice / 100).toFixed(0)}</span>
+                            <span className="text-xs text-muted-foreground block">
                               ₹{(discountedPrice / (p.validityDays * 100)).toFixed(0)}/day
                             </span>
                           </div>
@@ -312,7 +312,7 @@ export default function ExtendPlanModal({
               {step === "SELECT_SEAT" && (
                 <div className="space-y-3">
                   <div className="flex justify-between items-center">
-                    <p className="text-sm font-bold text-foreground">Select a Reserved Seat:</p>
+                    <p className="text-sm font-semibold text-foreground">Select a Reserved Seat:</p>
                     <button
                       onClick={() => setStep("SELECT_PLAN")}
                       className="text-xs text-primary font-semibold hover:underline"
@@ -338,8 +338,8 @@ export default function ExtendPlanModal({
                               : "border-border/40 opacity-40 cursor-not-allowed bg-muted/40"
                           }`}
                         >
-                          <span className="font-bold text-sm">{s.name}</span>
-                          <span className="text-[10px] text-muted-foreground">
+                          <span className="font-semibold text-sm">{s.name}</span>
+                          <span className="text-xs text-muted-foreground">
                             {s.hasLocker ? "🔒 Locker" : isAvailable ? "Available" : "Taken"}
                           </span>
                         </button>
@@ -352,14 +352,14 @@ export default function ExtendPlanModal({
               {/* Step 3: ASK_LOCKER */}
               {step === "ASK_LOCKER" && (
                 <div className="space-y-3">
-                  <p className="text-sm font-bold text-foreground">Include Seat Locker for remaining days?</p>
+                  <p className="text-sm font-semibold text-foreground">Include Seat Locker for remaining days?</p>
                   <div className="grid grid-cols-2 gap-2.5">
                     <button
                       onClick={() => {
                         updateDraft({ attachedLockerSelected: true });
                         setStep(selectedOperation === "CHANGE_PLAN" ? "CONFIRM_BREAKDOWN" : "PAYMENT_METHOD");
                       }}
-                      className="py-3.5 px-4 rounded-xl font-bold transition-all border-2 bg-primary/10 border-primary text-primary hover:bg-primary/20 text-sm"
+                      className="py-3.5 px-4 rounded-xl font-semibold transition-all border-2 bg-primary/10 border-primary text-primary hover:bg-primary/20 text-sm"
                     >
                       Yes, add locker
                     </button>
@@ -368,7 +368,7 @@ export default function ExtendPlanModal({
                         updateDraft({ attachedLockerSelected: false });
                         setStep(selectedOperation === "CHANGE_PLAN" ? "CONFIRM_BREAKDOWN" : "PAYMENT_METHOD");
                       }}
-                      className="py-3.5 px-4 rounded-xl font-bold transition-all border-2 bg-background border-border text-foreground hover:bg-muted text-sm"
+                      className="py-3.5 px-4 rounded-xl font-semibold transition-all border-2 bg-background border-border text-foreground hover:bg-muted text-sm"
                     >
                       No, skip locker
                     </button>
@@ -382,23 +382,23 @@ export default function ExtendPlanModal({
                   <div className="p-4 rounded-2xl bg-muted/40 border border-border space-y-3">
                     <div className="flex justify-between items-center text-sm font-medium">
                       <span className="text-muted-foreground">Remaining in Current Cycle:</span>
-                      <span className="font-bold text-foreground">{preview.remainingDays || 0} Days</span>
+                      <span className="font-semibold text-foreground">{preview.remainingDays || 0} Days</span>
                     </div>
 
                     <div className="flex justify-between items-center text-sm font-medium">
                       <span className="text-muted-foreground">Expiry Date:</span>
-                      <span className="font-bold text-foreground">{formatStandardDate(preview.endsAt)}</span>
+                      <span className="font-semibold text-foreground">{formatStandardDate(preview.endsAt)}</span>
                     </div>
 
                     <div className="border-t border-border pt-3 space-y-2">
                       <div className="flex justify-between items-center text-sm">
                         <span className="text-foreground">New Plan ({preview.planName} for {preview.remainingDays}d):</span>
-                        <span className="font-bold text-foreground">₹{((preview.newPlanProratedPaise || 0) / 100).toFixed(0)}</span>
+                        <span className="font-semibold text-foreground">₹{((preview.newPlanProratedPaise || 0) / 100).toFixed(0)}</span>
                       </div>
 
                       <div className="flex justify-between items-center text-sm text-emerald-600 dark:text-emerald-400">
                         <span>Current Plan Unused Credit ({preview.remainingDays}d):</span>
-                        <span className="font-bold">-₹{((preview.creditPaise || 0) / 100).toFixed(0)}</span>
+                        <span className="font-semibold">-₹{((preview.creditPaise || 0) / 100).toFixed(0)}</span>
                       </div>
 
                       {(preview.excessCreditPaise || 0) > 0 && (
@@ -407,14 +407,14 @@ export default function ExtendPlanModal({
                             <Sparkles className="w-4 h-4" />
                             Excess Credit Balance:
                           </span>
-                          <span className="font-black">₹{((preview.excessCreditPaise || 0) / 100).toFixed(0)}</span>
+                          <span className="font-semibold">₹{((preview.excessCreditPaise || 0) / 100).toFixed(0)}</span>
                         </div>
                       )}
                     </div>
 
                     <div className="border-t border-border pt-3 flex justify-between items-baseline">
-                      <span className="text-base font-bold text-foreground">Net Payable Amount:</span>
-                      <span className="text-2xl font-black text-primary">₹{((preview.amountPaise || 0) / 100).toFixed(0)}</span>
+                      <span className="text-base font-semibold text-foreground">Net Payable Amount:</span>
+                      <span className="text-2xl font-semibold text-primary">₹{((preview.amountPaise || 0) / 100).toFixed(0)}</span>
                     </div>
                   </div>
 
@@ -422,7 +422,7 @@ export default function ExtendPlanModal({
                     <button
                       onClick={() => handleCheckout("ONLINE")}
                       disabled={isProcessing}
-                      className="w-full py-4 px-4 rounded-xl font-bold transition-all bg-emerald-600 hover:bg-emerald-700 text-white flex justify-center items-center gap-2 shadow-lg"
+                      className="w-full py-4 px-4 rounded-xl font-semibold transition-all bg-emerald-600 hover:bg-emerald-700 text-white flex justify-center items-center gap-2 shadow-lg"
                     >
                       {isProcessing ? <Loader2 className="w-5 h-5 animate-spin" /> : <ShieldCheck className="w-5 h-5" />}
                       Confirm Plan Change (Free - Credit Applied)
@@ -432,7 +432,7 @@ export default function ExtendPlanModal({
                       <button
                         onClick={() => handleCheckout("ONLINE")}
                         disabled={isProcessing}
-                        className="w-full py-3.5 px-4 rounded-xl font-bold transition-all bg-primary hover:bg-primary/90 text-primary-foreground flex justify-center items-center gap-2 shadow-md"
+                        className="w-full py-3.5 px-4 rounded-xl font-semibold transition-all bg-primary hover:bg-primary/90 text-primary-foreground flex justify-center items-center gap-2 shadow-md"
                       >
                         {isProcessing ? <Loader2 className="w-5 h-5 animate-spin" /> : null}
                         Pay ₹{((preview.amountPaise || 0) / 100).toFixed(0)} Online (UPI / Card)
@@ -464,15 +464,15 @@ export default function ExtendPlanModal({
                     <div className="p-4 rounded-2xl bg-muted/40 border border-border space-y-2">
                       <div className="flex justify-between items-center text-sm font-medium">
                         <span className="text-muted-foreground">Renewal Plan:</span>
-                        <span className="font-bold text-foreground">{preview.planName}</span>
+                        <span className="font-semibold text-foreground">{preview.planName}</span>
                       </div>
                       <div className="flex justify-between items-center text-sm font-medium">
                         <span className="text-muted-foreground">Extended Until:</span>
-                        <span className="font-bold text-emerald-600 dark:text-emerald-400">{formatStandardDate(preview.endsAt)}</span>
+                        <span className="font-semibold text-emerald-600 dark:text-emerald-400">{formatStandardDate(preview.endsAt)}</span>
                       </div>
                       <div className="border-t border-border pt-2 flex justify-between items-baseline">
-                        <span className="text-sm font-bold text-foreground">Total Price:</span>
-                        <span className="text-xl font-black text-primary">₹{((preview.amountPaise || 0) / 100).toFixed(0)}</span>
+                        <span className="text-sm font-semibold text-foreground">Total Price:</span>
+                        <span className="text-xl font-semibold text-primary">₹{((preview.amountPaise || 0) / 100).toFixed(0)}</span>
                       </div>
                     </div>
                   )}
@@ -480,7 +480,7 @@ export default function ExtendPlanModal({
                   <button 
                     onClick={() => handleCheckout("ONLINE")}
                     disabled={isProcessing || isEvaluating}
-                    className="w-full py-4 px-4 rounded-xl font-bold transition-all border-2 bg-primary/10 border-primary text-primary hover:bg-primary/20 disabled:opacity-50 flex justify-center items-center gap-2"
+                    className="w-full py-4 px-4 rounded-xl font-semibold transition-all border-2 bg-primary/10 border-primary text-primary hover:bg-primary/20 disabled:opacity-50 flex justify-center items-center gap-2"
                   >
                     {isProcessing ? <Loader2 className="w-5 h-5 animate-spin" /> : null}
                     Pay Online (UPI / Card)
@@ -488,7 +488,7 @@ export default function ExtendPlanModal({
                   <button 
                     onClick={() => handleCheckout("RECEPTION")}
                     disabled={isProcessing || isEvaluating}
-                    className="w-full py-4 px-4 rounded-xl font-bold transition-all border-2 bg-background border-border text-foreground hover:bg-muted disabled:opacity-50"
+                    className="w-full py-4 px-4 rounded-xl font-semibold transition-all border-2 bg-background border-border text-foreground hover:bg-muted disabled:opacity-50"
                   >
                     Pay at Reception
                   </button>

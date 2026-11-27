@@ -359,7 +359,7 @@ export default function LibrarianNotificationsView({
       {/* Header and Multi-Library Switcher */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-heading font-bold text-foreground">
+          <h1 className="text-3xl font-heading font-semibold text-foreground">
             Student Notifications
           </h1>
           <p className="text-muted-foreground mt-1 text-sm">
@@ -461,7 +461,7 @@ export default function LibrarianNotificationsView({
           {/* Form Side (7 cols) */}
           <div className="lg:col-span-7 space-y-6">
             <div className="bg-card border border-border rounded-2xl p-6 shadow-sm space-y-5">
-              <h2 className="text-xl font-bold flex items-center gap-2 text-foreground">
+              <h2 className="text-xl font-semibold flex items-center gap-2 text-foreground">
                 <Send className="w-5 h-5 text-primary" /> Create Notification
               </h2>
 
@@ -491,7 +491,7 @@ export default function LibrarianNotificationsView({
                     key={cat}
                     type="button"
                     onClick={() => setType(cat)}
-                    className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all ${
+                    className={`py-2 px-3 rounded-xl border text-xs font-semibold transition-all ${
                       type === cat
                         ? 'border-primary bg-primary/10 text-primary'
                         : 'border-border bg-background text-muted-foreground hover:bg-muted'
@@ -562,7 +562,7 @@ export default function LibrarianNotificationsView({
               {/* Audience Mode */}
               <div className="space-y-3 pt-2 border-t border-border">
                 <div className="flex items-center justify-between">
-                  <label className="text-sm font-bold flex items-center gap-2">
+                  <label className="text-sm font-semibold flex items-center gap-2">
                     <Users className="w-4 h-4 text-primary" /> Target Audience
                   </label>
                   <div className="flex items-center gap-3 text-xs text-muted-foreground">
@@ -629,11 +629,11 @@ export default function LibrarianNotificationsView({
             {(audienceMode === 'INDIVIDUAL_STUDENT' || audienceMode === 'SELECTED_STUDENTS') && (
               <div className="bg-card border border-border rounded-2xl p-5 shadow-sm space-y-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-bold text-base flex items-center gap-2">
+                  <h3 className="font-semibold text-base flex items-center gap-2">
                     <UserCheck className="w-4 h-4 text-primary" />
                     {audienceMode === 'INDIVIDUAL_STUDENT' ? 'Select 1 Student' : 'Select Students'}
                   </h3>
-                  <span className="text-xs px-2.5 py-1 bg-primary/10 text-primary font-bold rounded-full">
+                  <span className="text-xs px-2.5 py-1 bg-primary/10 text-primary font-semibold rounded-full">
                     {selectedStudents.length} Selected
                   </span>
                 </div>
@@ -741,12 +741,12 @@ export default function LibrarianNotificationsView({
                               <div className="font-semibold text-foreground flex items-center gap-1.5">
                                 <span>{student.name}</span>
                                 {student.role && student.role !== 'STUDENT' && (
-                                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-bold uppercase tracking-wider">
+                                  <span className="text-xs px-1.5 py-0.5 rounded bg-primary/10 text-primary font-semibold">
                                     {student.role}
                                   </span>
                                 )}
                               </div>
-                              <div className="text-[11px] text-muted-foreground">
+                              <div className="text-xs text-muted-foreground">
                                 {student.phone || student.email || student.uniqueId || 'Member'}
                               </div>
                             </div>
@@ -760,7 +760,7 @@ export default function LibrarianNotificationsView({
                                 const waMsg = formatNotificationForWhatsApp(title, message, selectedLib?.name, actionUrl);
                                 openWhatsAppChat(student.phone, waMsg);
                               }}
-                              className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20 border border-emerald-500/20 transition-colors flex items-center gap-1 text-[11px] font-semibold shrink-0"
+                              className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20 border border-emerald-500/20 transition-colors flex items-center gap-1 text-xs font-semibold shrink-0"
                             >
                               <WhatsAppIcon className="w-3 h-3" />
                               <span className="hidden sm:inline">WhatsApp</span>
@@ -803,7 +803,7 @@ export default function LibrarianNotificationsView({
 
             {/* Delivery Summary & Action Button */}
             <div className="bg-card border border-border rounded-2xl p-6 shadow-sm space-y-4">
-              <h3 className="font-bold text-base flex items-center gap-2">
+              <h3 className="font-semibold text-base flex items-center gap-2">
                 <Info className="w-4 h-4 text-primary" /> Summary
               </h3>
 
@@ -818,7 +818,7 @@ export default function LibrarianNotificationsView({
                 </div>
                 <div className="flex justify-between py-1.5 border-b border-border">
                   <span className="text-muted-foreground">Estimated Recipients</span>
-                  <span className="font-bold text-primary">
+                  <span className="font-semibold text-primary">
                     {audienceMode === 'ALL_LIBRARY_STUDENTS'
                       ? `${audienceCounts.allStudentsCount} Students`
                       : audienceMode === 'CURRENTLY_CHECKED_IN'
@@ -837,7 +837,7 @@ export default function LibrarianNotificationsView({
                   <button
                     type="button"
                     onClick={() => setSendMode('NOW')}
-                    className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all ${
+                    className={`py-2 px-3 rounded-xl text-xs font-semibold border transition-all ${
                       sendMode === 'NOW'
                         ? 'bg-primary text-primary-foreground border-primary shadow-sm'
                         : 'bg-muted/50 border-border text-muted-foreground hover:bg-muted'
@@ -848,7 +848,7 @@ export default function LibrarianNotificationsView({
                   <button
                     type="button"
                     onClick={() => setSendMode('SCHEDULE')}
-                    className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all flex items-center justify-center gap-1.5 ${
+                    className={`py-2 px-3 rounded-xl text-xs font-semibold border transition-all flex items-center justify-center gap-1.5 ${
                       sendMode === 'SCHEDULE'
                         ? 'bg-primary text-primary-foreground border-primary shadow-sm'
                         : 'bg-muted/50 border-border text-muted-foreground hover:bg-muted'
@@ -860,7 +860,7 @@ export default function LibrarianNotificationsView({
 
                 {sendMode === 'SCHEDULE' && (
                   <div className="space-y-2 bg-muted/40 p-3 rounded-xl border border-border">
-                    <label className="text-[11px] font-semibold text-muted-foreground block">
+                    <label className="text-xs font-semibold text-muted-foreground block">
                       Target Date & Time
                     </label>
                     <input
@@ -869,18 +869,18 @@ export default function LibrarianNotificationsView({
                       onChange={(e) => setScheduledDateTime(e.target.value)}
                       className="w-full px-3 py-2 bg-background border border-border rounded-lg text-xs font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20"
                     />
-                    <div className="text-[10px] text-muted-foreground flex items-center justify-between">
+                    <div className="text-xs text-muted-foreground flex items-center justify-between">
                       <span>Timezone: <span className="font-semibold text-foreground">{localTimeZone}</span></span>
                       <span>(Saved in UTC)</span>
                     </div>
 
-                    <div className="text-[10px] text-amber-600 bg-amber-500/10 p-2 rounded-lg border border-amber-500/20 mt-1">
+                    <div className="text-xs text-amber-600 bg-amber-500/10 p-2 rounded-lg border border-amber-500/20 mt-1">
                       <span className="font-semibold">Note:</span> Background worker runs hourly on Vercel (`0 * * * *`). Scheduled notifications dispatch at the earliest cron pass after the selected threshold.
                     </div>
 
                     {scheduledDateTime && (
-                      <div className="mt-2 p-2 bg-primary/5 border border-primary/20 rounded-lg text-[11px] space-y-1">
-                        <div className="font-bold text-primary flex items-center gap-1">
+                      <div className="mt-2 p-2 bg-primary/5 border border-primary/20 rounded-lg text-xs space-y-1">
+                        <div className="font-semibold text-primary flex items-center gap-1">
                           <Clock className="w-3 h-3" /> Scheduled Preview
                         </div>
                         <div className="text-muted-foreground">
@@ -901,10 +901,10 @@ export default function LibrarianNotificationsView({
                         <WhatsAppIcon className="w-4 h-4" />
                       </div>
                       <div>
-                        <div className="text-xs font-bold text-emerald-950 dark:text-emerald-100 flex items-center gap-1.5">
+                        <div className="text-xs font-semibold text-emerald-950 dark:text-emerald-100 flex items-center gap-1.5">
                           Direct WhatsApp Option
                         </div>
-                        <div className="text-[11px] text-emerald-700 dark:text-emerald-300 font-medium">
+                        <div className="text-xs text-emerald-700 dark:text-emerald-300 font-medium">
                           {selectedStudents[0].name} ({selectedStudents[0].phone})
                         </div>
                       </div>
@@ -916,7 +916,7 @@ export default function LibrarianNotificationsView({
                         const waMsg = formatNotificationForWhatsApp(title, message, selectedLib?.name, actionUrl);
                         openWhatsAppChat(selectedStudents[0].phone, waMsg);
                       }}
-                      className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm transition-all flex items-center gap-1.5 disabled:opacity-50 active:scale-95 shrink-0"
+                      className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5 disabled:opacity-50 active:scale-95 shrink-0"
                     >
                       <WhatsAppIcon className="w-3.5 h-3.5" />
                       Open WhatsApp Chat
@@ -956,7 +956,7 @@ export default function LibrarianNotificationsView({
                       const waMsg = formatNotificationForWhatsApp(title, message, selectedLib?.name, actionUrl);
                       openWhatsAppChat(selectedStudents[0].phone, waMsg);
                     }}
-                    className="sm:w-1/2 py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-sm shadow transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="sm:w-1/2 py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-semibold text-sm shadow transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <WhatsAppIcon className="w-4 h-4" /> Message on WhatsApp
                   </button>
@@ -976,7 +976,7 @@ export default function LibrarianNotificationsView({
                     (actionUrl.trim().length > 0 && !actionUrl.trim().startsWith('/'))
                   }
                   onClick={() => setIsConfirmOpen(true)}
-                  className={`py-3 px-4 bg-primary text-primary-foreground rounded-xl font-bold text-sm shadow hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2 ${
+                  className={`py-3 px-4 bg-primary text-primary-foreground rounded-xl font-semibold text-sm shadow hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2 ${
                     audienceMode === 'INDIVIDUAL_STUDENT' && selectedStudents[0]?.phone ? 'sm:w-1/2' : 'w-full'
                   }`}
                 >
@@ -1000,7 +1000,7 @@ export default function LibrarianNotificationsView({
       {activeTab === 'history' && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-xl font-bold flex items-center gap-2 text-foreground">
+            <h2 className="text-xl font-semibold flex items-center gap-2 text-foreground">
               <Clock className="w-5 h-5 text-primary" /> Past Notifications for {selectedLib?.name}
             </h2>
             <button
@@ -1037,11 +1037,11 @@ export default function LibrarianNotificationsView({
                   history.map((bcast) => (
                     <tr key={bcast.id} className="hover:bg-muted/40 transition-colors">
                       <td className="px-6 py-4">
-                        <div className="font-bold text-foreground text-sm">{bcast.title}</div>
+                        <div className="font-semibold text-foreground text-sm">{bcast.title}</div>
                         <div className="text-muted-foreground text-xs line-clamp-1 max-w-sm mt-0.5">
                           {bcast.message}
                         </div>
-                        <span className="inline-block mt-1 text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
+                        <span className="inline-block mt-1 text-xs font-semibold uppercase px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
                           {bcast.type}
                         </span>
                       </td>
@@ -1060,19 +1060,19 @@ export default function LibrarianNotificationsView({
                         <button
                           type="button"
                           onClick={() => setInspectedBroadcast(bcast)}
-                          className="group flex items-center gap-1.5 font-bold text-xs hover:text-primary transition-colors text-left"
+                          className="group flex items-center gap-1.5 font-semibold text-xs hover:text-primary transition-colors text-left"
                           title="Click to inspect student read receipts"
                         >
                           <Eye className="w-3.5 h-3.5 text-muted-foreground group-hover:text-primary transition-colors" />
                           <span>{bcast.readCount ?? 0} read</span>
-                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                          <span className="text-xs font-semibold px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                             {bcast.readRate ?? 0}%
                           </span>
                         </button>
                       </td>
                       <td className="px-6 py-4">
                         <span
-                          className={`px-2.5 py-1 text-[11px] font-bold rounded-full uppercase tracking-wider ${
+                          className={`px-2.5 py-1 text-xs font-semibold rounded-full ${
                             bcast.status === 'COMPLETED'
                               ? 'bg-success/10 text-success border border-success/20'
                               : bcast.status === 'SCHEDULED'
@@ -1092,7 +1092,7 @@ export default function LibrarianNotificationsView({
                       <td className="px-6 py-4 text-muted-foreground">
                         {bcast.scheduledFor ? (
                           <div>
-                            <div className="text-[10px] uppercase font-bold text-amber-500">Scheduled:</div>
+                            <div className="text-xs uppercase font-semibold text-amber-500">Scheduled:</div>
                             {new Date(bcast.scheduledFor).toLocaleString('en-IN', {
                               timeZone: 'Asia/Kolkata',
                               dateStyle: 'medium',
@@ -1114,7 +1114,7 @@ export default function LibrarianNotificationsView({
                           <button
                             type="button"
                             onClick={() => setInspectedBroadcast(bcast)}
-                            className="px-2 py-1 text-[11px] font-semibold rounded-lg border border-border bg-card hover:bg-muted text-foreground flex items-center gap-1 transition-colors"
+                            className="px-2 py-1 text-xs font-semibold rounded-lg border border-border bg-card hover:bg-muted text-foreground flex items-center gap-1 transition-colors"
                             title="Inspect recipient delivery and reactions"
                           >
                             <Eye className="w-3 h-3 text-primary" />
@@ -1124,7 +1124,7 @@ export default function LibrarianNotificationsView({
                             <button
                               type="button"
                               onClick={() => handleCancelBroadcast(bcast.id)}
-                              className="px-2.5 py-1 text-[11px] font-bold rounded-lg border border-destructive/30 text-destructive hover:bg-destructive/10 transition-colors"
+                              className="px-2.5 py-1 text-xs font-semibold rounded-lg border border-destructive/30 text-destructive hover:bg-destructive/10 transition-colors"
                             >
                               Cancel
                             </button>
@@ -1163,7 +1163,7 @@ export default function LibrarianNotificationsView({
                 <Send className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="font-bold text-lg text-foreground">Confirm Notification</h3>
+                <h3 className="font-semibold text-lg text-foreground">Confirm Notification</h3>
                 <p className="text-xs text-muted-foreground">Sending to members of {selectedLib?.name}</p>
               </div>
             </div>
@@ -1171,15 +1171,15 @@ export default function LibrarianNotificationsView({
             <div className="bg-muted/50 p-4 rounded-xl space-y-2 text-xs border border-border">
               <div>
                 <span className="text-muted-foreground">Title: </span>
-                <span className="font-bold text-foreground">{title}</span>
+                <span className="font-semibold text-foreground">{title}</span>
               </div>
               <div>
                 <span className="text-muted-foreground">Audience Mode: </span>
-                <span className="font-bold text-foreground">{audienceMode.replace(/_/g, ' ')}</span>
+                <span className="font-semibold text-foreground">{audienceMode.replace(/_/g, ' ')}</span>
               </div>
               <div>
                 <span className="text-muted-foreground">Recipients: </span>
-                <span className="font-bold text-primary">
+                <span className="font-semibold text-primary">
                   {audienceMode === 'ALL_LIBRARY_STUDENTS'
                     ? `${audienceCounts.allStudentsCount} Students`
                     : audienceMode === 'CURRENTLY_CHECKED_IN'
@@ -1188,7 +1188,7 @@ export default function LibrarianNotificationsView({
                 </span>
               </div>
               {alsoSendWhatsApp && audienceMode === 'INDIVIDUAL_STUDENT' && selectedStudents[0]?.phone && (
-                <div className="flex items-center gap-2 p-2 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 font-semibold text-[11px] mt-2">
+                <div className="flex items-center gap-2 p-2 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 font-semibold text-xs mt-2">
                   <WhatsAppIcon className="w-4 h-4 text-emerald-600 shrink-0" />
                   <span>Will also open WhatsApp chat for {selectedStudents[0].name}</span>
                 </div>
@@ -1207,7 +1207,7 @@ export default function LibrarianNotificationsView({
                 type="button"
                 onClick={handleSendBroadcast}
                 disabled={isPending}
-                className="px-5 py-2 bg-primary text-primary-foreground rounded-xl font-bold text-xs shadow hover:opacity-90 disabled:opacity-50"
+                className="px-5 py-2 bg-primary text-primary-foreground rounded-xl font-semibold text-xs shadow hover:opacity-90 disabled:opacity-50"
               >
                 {isPending ? 'Sending...' : 'Confirm & Send'}
               </button>

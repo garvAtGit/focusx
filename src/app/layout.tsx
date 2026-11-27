@@ -1,20 +1,25 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, IBM_Plex_Serif } from "next/font/google";
+import { Inter, Inter_Tight } from "next/font/google";
 import { Toaster } from "react-hot-toast";
 import NextTopLoader from 'nextjs-toploader';
 import { WebVitals } from "@/components/web-vitals";
+import { MotionProvider } from "@/components/providers/MotionProvider";
+import { ConfirmProvider } from "@/components/ui/confirm-dialog";
 import Script from "next/script";
 import "./globals.css";
 
-const jakartaSans = Plus_Jakarta_Sans({
+// Type system: Inter for reading, Inter Tight for headings.
+const textFont = Inter({
   variable: "--font-sans",
   subsets: ["latin"],
+  display: "swap",
 });
 
-const headingFont = IBM_Plex_Serif({
+const headingFont = Inter_Tight({
   variable: "--font-heading",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -63,7 +68,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${jakartaSans.variable} ${headingFont.variable} h-full antialiased`}
+      className={`${textFont.variable} ${headingFont.variable} h-full antialiased`}
     >
       <head>
         <link rel="preconnect" href="https://focusdesk-95385.firebaseapp.com" crossOrigin="anonymous" />
@@ -71,12 +76,22 @@ export default function RootLayout({
       </head>
       <body className="min-h-full flex flex-col font-sans bg-background text-foreground">
         <NextTopLoader color="hsl(var(--primary))" showSpinner={false} />
+        <a href="#main-content" className="skip-link">Skip to content</a>
         <WebVitals />
         <Suspense fallback={null}>
           <SessionRestorerWrapper />
         </Suspense>
-        {children}
-        <Toaster position="bottom-center" />
+        <MotionProvider>
+          <ConfirmProvider>
+            {children}
+          </ConfirmProvider>
+        </MotionProvider>
+        <Toaster
+          position="bottom-center"
+          toastOptions={{
+            style: { borderRadius: "8px", fontSize: "14px", padding: "10px 14px" },
+          }}
+        />
         <Script id="register-sw" strategy="afterInteractive">
           {`
             if ('serviceWorker' in navigator) {

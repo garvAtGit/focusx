@@ -34,7 +34,7 @@ export default async function StudentLayout({ children }: { children: ReactNode 
       </header>
 
       {/* Main Content Area */}
-      <main className="flex-1 w-full bg-background flex flex-col">
+      <main id="main-content" tabIndex={-1} className="flex-1 w-full bg-background flex flex-col outline-none">
         {children}
       </main>
 

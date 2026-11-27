@@ -64,7 +64,7 @@ export function MobileNav({
           </div>
         )}
         <nav className="flex-1 px-3 py-1 space-y-0.5 overflow-y-auto overflow-x-hidden min-h-0 focusx-sidebar-scroll">
-          <div className="px-2 pt-1 pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">
+          <div className="px-2 pt-1 pb-1 text-xs font-semibold text-muted-foreground/60">
             Menu
           </div>
           {isVisible('/dashboard') && (
@@ -135,7 +135,7 @@ export function MobileNav({
 
           {(isVisible('/dashboard/staff') || isVisible('/dashboard/widgets') || isVisible('/dashboard/settings')) && (
             <div className="pt-2">
-              <div className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60 border-t border-sidebar-border/40 pt-2">
+              <div className="px-2 pb-1 text-xs font-semibold text-muted-foreground/60 border-t border-sidebar-border/40 pt-2">
                 System
               </div>
               {isVisible('/dashboard/staff') && (
@@ -164,7 +164,7 @@ export function MobileNav({
                 <span className="w-4 h-4 flex items-center justify-center shrink-0 [&>svg]:w-4 [&>svg]:h-4"><LogOut className="w-4 h-4" /></span>
                 Logout
               </div>
-              <span className="text-[10px] text-muted-foreground group-hover:text-destructive opacity-70">Sign out</span>
+              <span className="text-xs text-muted-foreground group-hover:text-destructive opacity-70">Sign out</span>
             </button>
           </form>
         </div>

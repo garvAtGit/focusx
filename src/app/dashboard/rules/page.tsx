@@ -27,7 +27,7 @@ export default async function AutomationsPage() {
   return (
     <div className="max-w-4xl mx-auto space-y-6 pb-20">
       <div>
-        <h1 className="text-3xl font-heading font-bold text-foreground">
+        <h1 className="text-3xl font-heading font-semibold text-foreground">
           Automations
         </h1>
         <p className="text-muted-foreground mt-1">

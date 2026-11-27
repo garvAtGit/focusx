@@ -163,7 +163,7 @@ export function LibraryPhotoGallery({
             </div>
 
             <div className="grid flex-1 gap-6 py-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-              <div className="relative flex min-h-[360px] items-center justify-center overflow-hidden rounded-[28px] bg-[#f7f7f7]">
+              <div className="relative flex min-h-[360px] items-center justify-center overflow-hidden rounded-2xl bg-[#f7f7f7]">
                 <Image
                   src={images[activeIndex]}
                   alt={`${libraryName} photo ${activeIndex + 1}`}
@@ -205,7 +205,7 @@ export function LibraryPhotoGallery({
                 </div>
               </div>
 
-              <div className="flex min-h-0 flex-col rounded-[28px] border border-border/70 bg-[#fbfbfb] p-4">
+              <div className="flex min-h-0 flex-col rounded-2xl border border-border/70 bg-[#fbfbfb] p-4">
                 <p className="mb-3 text-sm font-semibold text-black">All photos</p>
                 <div className="grid grid-cols-2 gap-3 overflow-y-auto pr-1">
                   {images.map((image, index) => (

@@ -127,7 +127,7 @@ export function HistoryClient({ initialLibraryId }: { initialLibraryId?: string 
             <div className="p-2 rounded-lg bg-primary/10 text-primary">
               <History className="w-5 h-5" />
             </div>
-            <h1 className="text-2xl font-bold font-heading tracking-tight text-foreground">
+            <h1 className="text-2xl font-semibold font-heading tracking-tight text-foreground">
               Activity History
             </h1>
           </div>
@@ -232,7 +232,7 @@ export function HistoryClient({ initialLibraryId }: { initialLibraryId?: string 
                         <span className="inline-flex items-center gap-1 font-medium text-foreground/80">
                           <User className="w-3 h-3 text-muted-foreground" />
                           {act.actorName}
-                          <span className="text-[10px] uppercase font-mono px-1.5 py-0.5 rounded-sm bg-muted border border-border/60 text-muted-foreground">
+                          <span className="text-xs uppercase font-mono px-1.5 py-0.5 rounded-sm bg-muted border border-border/60 text-muted-foreground">
                             {act.actorRole}
                           </span>
                         </span>
@@ -240,7 +240,7 @@ export function HistoryClient({ initialLibraryId }: { initialLibraryId?: string 
                         <span>•</span>
 
                         {/* Category Badge */}
-                        <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium border ${badge.bg}`}>
+                        <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border ${badge.bg}`}>
                           {badge.label}
                         </span>
 

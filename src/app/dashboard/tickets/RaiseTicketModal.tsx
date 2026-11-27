@@ -148,11 +148,11 @@ export function RaiseTicketModal({
       <DialogContent className="sm:max-w-xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center font-bold">
+            <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center font-semibold">
               FX
             </div>
             <div>
-              <DialogTitle className="text-lg font-bold font-heading">Raise a Support Ticket</DialogTitle>
+              <DialogTitle className="text-lg font-semibold font-heading">Raise a Support Ticket</DialogTitle>
               <DialogDescription className="text-xs text-muted-foreground">
                 Direct B2B line to FocusX Engineering &amp; Operations Support ({libraryName})
               </DialogDescription>
@@ -163,7 +163,7 @@ export function RaiseTicketModal({
         <form onSubmit={handleSubmit} className="space-y-4 pt-2">
           {/* Category Selection */}
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-foreground uppercase tracking-wider">
+            <label className="text-xs font-semibold text-foreground">
               Issue Category
             </label>
             <div className="grid grid-cols-2 gap-2">
@@ -184,7 +184,7 @@ export function RaiseTicketModal({
                     <Icon className={`w-4 h-4 shrink-0 mt-0.5 ${isSelected ? 'text-primary' : 'text-muted-foreground'}`} />
                     <div className="min-w-0">
                       <p className="text-xs font-semibold truncate">{cat.label}</p>
-                      <p className="text-[10px] text-muted-foreground line-clamp-1">{cat.description}</p>
+                      <p className="text-xs text-muted-foreground line-clamp-1">{cat.description}</p>
                     </div>
                   </button>
                 );
@@ -231,7 +231,7 @@ export function RaiseTicketModal({
               </Select>
             </div>
 
-            <div className="flex items-center gap-2 p-2.5 rounded-lg bg-blue-500/10 border border-blue-500/20 text-blue-500 text-[11px] leading-tight">
+            <div className="flex items-center gap-2 p-2.5 rounded-lg bg-blue-500/10 border border-blue-500/20 text-blue-500 text-xs leading-tight">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>
                 {priority === 'URGENT'

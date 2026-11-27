@@ -101,7 +101,7 @@ export default async function StaffPage() {
   return (
     <div className="max-w-6xl mx-auto space-y-8 pb-12">
       <div>
-        <h1 className="text-3xl font-heading font-black text-foreground tracking-tight">Staff & Roles</h1>
+        <h1 className="text-3xl font-heading font-semibold text-foreground tracking-tight">Staff & Roles</h1>
         <p className="text-muted-foreground mt-1 text-sm">
           Configure role templates and granular permissions for staff members at <strong className="text-foreground">{library.name}</strong>.
         </p>
@@ -115,7 +115,7 @@ export default async function StaffPage() {
               <UserPlus className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-lg font-bold font-heading text-foreground">Add Staff Member</h2>
+              <h2 className="text-lg font-semibold font-heading text-foreground">Add Staff Member</h2>
               <p className="text-xs text-muted-foreground">Authorize a new receptionist or manager</p>
             </div>
           </div>
@@ -137,7 +137,7 @@ export default async function StaffPage() {
                 <Shield className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="text-lg font-bold font-heading text-foreground">Active Staff Roster</h2>
+                <h2 className="text-lg font-semibold font-heading text-foreground">Active Staff Roster</h2>
                 <p className="text-xs text-muted-foreground">
                   {mappedStaff.length} staff member{mappedStaff.length === 1 ? "" : "s"} authorized
                 </p>

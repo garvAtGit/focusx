@@ -55,7 +55,7 @@ export function DashboardPendingApprovals({ pendingApprovals }: { pendingApprova
   return (
     <div className="bg-card rounded-2xl border border-warning shadow-sm overflow-hidden flex flex-col h-full">
       <div className="p-6 border-b border-border flex justify-between items-center bg-warning/5">
-        <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
+        <h2 className="text-xl font-semibold text-foreground flex items-center gap-2">
           <span className="w-3 h-3 rounded-full bg-warning animate-pulse" />
           Pending Approvals
         </h2>
@@ -70,19 +70,19 @@ export function DashboardPendingApprovals({ pendingApprovals }: { pendingApprova
               <div key={booking.id} className="flex justify-between items-center p-4 border border-border rounded-xl hover:bg-muted/30 transition-colors">
                 <div>
                   <StudentProfileTrigger studentId={booking.studentId}>
-                    <p className="text-sm font-bold text-primary hover:underline cursor-pointer">#{index + 1}. {booking.student?.name || 'Unknown'}</p>
+                    <p className="text-sm font-semibold text-primary hover:underline cursor-pointer">#{index + 1}. {booking.student?.name || 'Unknown'}</p>
                   </StudentProfileTrigger>
                   <p className="text-xs text-muted-foreground mt-0.5">
                     {booking.student?.phone || booking.student?.email}
                   </p>
-                  <div className="text-[11px] font-medium text-slate-500 mt-0.5">
+                  <div className="text-xs font-medium text-slate-500 mt-0.5">
                     {booking.plan?.name} • ₹{calculateBookingTotal(booking)}
                   </div>
                 </div>
                 <Button 
                   size="sm" 
                   onClick={() => setPaymentApprovalId(booking.id)}
-                  className="bg-warning text-warning-foreground hover:bg-warning/90 h-8 text-xs font-bold"
+                  className="bg-warning text-warning-foreground hover:bg-warning/90 h-8 text-xs font-semibold"
                 >
                   Approve
                 </Button>

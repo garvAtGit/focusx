@@ -101,8 +101,8 @@ export function FocusActivityCalendar({ logs }: { logs: Log[] }) {
     if (hours === 0) return 'bg-muted text-muted-foreground opacity-50';
     if (hours < 2) return 'bg-primary/30 text-primary-foreground';
     if (hours < 4) return 'bg-primary/60 text-primary-foreground';
-    if (hours < 6) return 'bg-primary/80 text-primary-foreground font-bold';
-    return 'bg-primary text-primary-foreground font-bold shadow-sm';
+    if (hours < 6) return 'bg-primary/80 text-primary-foreground font-semibold';
+    return 'bg-primary text-primary-foreground font-semibold shadow-sm';
   };
 
   const handleMonthChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -175,7 +175,7 @@ export function FocusActivityCalendar({ logs }: { logs: Log[] }) {
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
-            <span className="text-xs font-bold px-2 text-slate-600 min-w-[70px] text-center">
+            <span className="text-xs font-semibold px-2 text-slate-600 min-w-[70px] text-center">
               {format(currentDate, 'MMM yyyy')}
             </span>
             <button 
@@ -195,7 +195,7 @@ export function FocusActivityCalendar({ logs }: { logs: Log[] }) {
         {/* Grid */}
         <div className="grid grid-cols-7 gap-1 sm:gap-1.5 mb-6">
           {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((day, i) => (
-            <div key={i} className="text-center text-xs font-bold text-muted-foreground mb-1 uppercase tracking-wider">{day}</div>
+            <div key={i} className="text-center text-xs font-semibold text-muted-foreground mb-1">{day}</div>
           ))}
 
           {/* Padding days */}
@@ -251,7 +251,7 @@ export function FocusActivityCalendar({ logs }: { logs: Log[] }) {
       <Dialog open={!!selectedDay} onOpenChange={(open) => !open && setSelectedDay(null)}>
         <DialogContent className="max-w-md bg-card border-border sm:rounded-2xl">
           <DialogHeader>
-            <DialogTitle className="font-heading font-black text-xl flex items-center gap-2">
+            <DialogTitle className="font-heading font-semibold text-xl flex items-center gap-2">
               <Clock className="w-5 h-5 text-primary" />
               Activity for {selectedDay && format(selectedDay, 'MMMM d, yyyy')}
             </DialogTitle>
@@ -273,7 +273,7 @@ export function FocusActivityCalendar({ logs }: { logs: Log[] }) {
                     <div key={i} className="relative pl-6">
                       <div className={`absolute -left-[9px] top-1 w-4 h-4 rounded-full border-2 border-card ${log.status === 'CHECK_IN' ? 'bg-primary' : 'bg-muted-foreground'}`} />
                       <div className="flex flex-col">
-                        <span className="font-bold text-foreground">{log.status === 'CHECK_IN' ? 'Checked In' : 'Checked Out'}</span>
+                        <span className="font-semibold text-foreground">{log.status === 'CHECK_IN' ? 'Checked In' : 'Checked Out'}</span>
                         <span className="text-sm text-muted-foreground">{timeString} (IST)</span>
                       </div>
                     </div>

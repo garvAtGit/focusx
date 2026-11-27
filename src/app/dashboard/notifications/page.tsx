@@ -39,7 +39,7 @@ export default async function LibrarianNotificationsPage() {
   if (libraries.length === 0) {
     return (
       <div className="max-w-4xl mx-auto py-12 text-center">
-        <h2 className="text-xl font-bold text-foreground">No Managed Library Found</h2>
+        <h2 className="text-xl font-semibold text-foreground">No Managed Library Found</h2>
         <p className="text-sm text-muted-foreground mt-2">
           Your account is not currently linked as an active librarian or staff member for any registered library.
         </p>

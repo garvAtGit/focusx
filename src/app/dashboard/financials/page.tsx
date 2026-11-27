@@ -34,17 +34,17 @@ function source(ref: string | null) {
 function Amount({ t }: { t: FinanceTransaction }) {
   const m = t.money;
   if (!m.counted) {
-    return <div className="text-right"><div className="text-[14px] font-semibold text-slate-400 line-through">{formatRupees(m.pricePaise)}</div><div className="text-[11px] text-slate-400 mt-0.5">Cancelled · not counted</div></div>;
+    return <div className="text-right"><div className="text-[14px] font-semibold text-slate-400 line-through">{formatRupees(m.pricePaise)}</div><div className="text-xs text-slate-400 mt-0.5">Cancelled · not counted</div></div>;
   }
   const paid = m.cashPaise + m.onlinePaise + m.otherPaise;
   const method = m.cashPaise && m.onlinePaise ? 'Cash + online' : m.cashPaise ? 'Cash' : m.onlinePaise ? 'Online' : 'Paid';
   return (
     <div className="text-right">
-      <div className="text-[15px] font-bold text-slate-900 tabular-nums">{formatRupees(paid)}</div>
-      <div className="text-[11px] text-slate-500 mt-0.5">
+      <div className="text-[15px] font-semibold text-slate-900 tabular-nums">{formatRupees(paid)}</div>
+      <div className="text-xs text-slate-500 mt-0.5">
         {method}{m.basis === 'inferred' && <span title="The amount was not saved on this booking, so its price and payment method are used."> · from plan price</span>}
       </div>
-      {m.duePaise > 0 && <div className="text-[11px] font-semibold text-amber-700 mt-0.5">{formatRupees(m.duePaise)} due</div>}
+      {m.duePaise > 0 && <div className="text-xs font-semibold text-amber-700 mt-0.5">{formatRupees(m.duePaise)} due</div>}
     </div>
   );
 }
@@ -70,7 +70,7 @@ export default async function FinancialsPage({
 
   const header = (
     <div>
-      <h1 className="text-[28px] font-black text-slate-900 tracking-tight leading-none">Financials</h1>
+      <h1 className="text-[28px] font-semibold text-slate-900 tracking-tight leading-none">Financials</h1>
       <p className="text-sm text-slate-500 mt-2">Money in from plans sold, minus refunds and expenses.</p>
     </div>
   );
@@ -100,7 +100,7 @@ export default async function FinancialsPage({
         {header}
         <div className="flex items-center gap-3">
           <span className="text-sm font-semibold text-slate-700">{periodLabel(range.fromDay, range.toDay)}</span>
-          <a href={exportHref} className="inline-flex items-center gap-2 min-h-10 px-4 rounded-xl border border-slate-200 bg-white text-[13px] font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-[#2D64F5]">
+          <a href={exportHref} className="inline-flex items-center gap-2 min-h-10 px-4 rounded-xl border border-slate-200 bg-white text-[13px] font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-primary">
             <Download className="w-4 h-4" aria-hidden /> Export CSV
           </a>
         </div>
@@ -111,10 +111,10 @@ export default async function FinancialsPage({
       {/* Headline figures */}
       <section aria-label="Summary" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <div className="bg-slate-900 rounded-3xl p-6 text-white relative overflow-hidden">
-          <div className="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-[#2D64F5]/30 blur-3xl pointer-events-none" />
+          <div className="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-primary/30 blur-3xl pointer-events-none" />
           <div className="relative">
             <p className="text-[13px] font-semibold text-slate-300">Net profit</p>
-            <p className={`text-[34px] font-black tracking-tight mt-3 tabular-nums ${totals.profitPaise < 0 ? 'text-rose-300' : 'text-white'}`}>{formatRupees(totals.profitPaise)}</p>
+            <p className={`text-[34px] font-semibold tracking-tight mt-3 tabular-nums ${totals.profitPaise < 0 ? 'text-rose-300' : 'text-white'}`}>{formatRupees(totals.profitPaise)}</p>
             <p className="text-[12px] text-slate-400 mt-2">
               {margin === null ? 'No money in yet' : totals.profitPaise >= 0 ? `${margin}% of money in kept as profit` : 'Expenses are more than money in'}
             </p>
@@ -126,15 +126,15 @@ export default async function FinancialsPage({
             <p className="text-[13px] font-semibold text-slate-500">Money in</p>
             <span className="p-2 rounded-xl bg-emerald-50"><ArrowUpRight className="w-4 h-4 text-emerald-600" aria-hidden /></span>
           </div>
-          <p className="text-[30px] font-black text-slate-900 tracking-tight mt-1 tabular-nums">{formatRupees(totals.collectedPaise)}</p>
+          <p className="text-[30px] font-semibold text-slate-900 tracking-tight mt-1 tabular-nums">{formatRupees(totals.collectedPaise)}</p>
           <div className="mt-3 h-2 rounded-full bg-slate-100 overflow-hidden flex" aria-hidden>
             <div className="bg-emerald-500" style={{ width: inShare(totals.cashPaise) }} />
-            <div className="bg-[#2D64F5]" style={{ width: inShare(totals.onlinePaise) }} />
+            <div className="bg-primary" style={{ width: inShare(totals.onlinePaise) }} />
             <div className="bg-slate-400" style={{ width: inShare(totals.otherPaise) }} />
           </div>
           <dl className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-slate-600">
             <div className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-emerald-500" /><dt>Cash</dt><dd className="font-semibold text-slate-900 tabular-nums">{formatRupees(totals.cashPaise)}</dd></div>
-            <div className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-[#2D64F5]" /><dt>Online</dt><dd className="font-semibold text-slate-900 tabular-nums">{formatRupees(totals.onlinePaise)}</dd></div>
+            <div className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-primary" /><dt>Online</dt><dd className="font-semibold text-slate-900 tabular-nums">{formatRupees(totals.onlinePaise)}</dd></div>
             {totals.otherPaise > 0 && <div className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-slate-400" /><dt>Method not saved</dt><dd className="font-semibold text-slate-900 tabular-nums">{formatRupees(totals.otherPaise)}</dd></div>}
           </dl>
         </div>
@@ -144,7 +144,7 @@ export default async function FinancialsPage({
             <p className="text-[13px] font-semibold text-slate-500">Expenses</p>
             <span className="p-2 rounded-xl bg-rose-50"><ArrowDownRight className="w-4 h-4 text-rose-600" aria-hidden /></span>
           </div>
-          <p className="text-[30px] font-black text-slate-900 tracking-tight mt-1 tabular-nums">{formatRupees(totals.expensesPaise)}</p>
+          <p className="text-[30px] font-semibold text-slate-900 tracking-tight mt-1 tabular-nums">{formatRupees(totals.expensesPaise)}</p>
           <p className="text-[12px] text-slate-500 mt-3">{report.expenseCount} {report.expenseCount === 1 ? 'bill' : 'bills'} dated in this period</p>
           {totals.refundsPaise > 0 && <p className="text-[12px] text-slate-500 mt-1">+ {formatRupees(totals.refundsPaise)} refunded to students</p>}
         </div>
@@ -154,7 +154,7 @@ export default async function FinancialsPage({
             <p className="text-[13px] font-semibold text-slate-500">Still to collect</p>
             <span className="p-2 rounded-xl bg-amber-50"><Wallet className="w-4 h-4 text-amber-600" aria-hidden /></span>
           </div>
-          <p className={`text-[30px] font-black tracking-tight mt-1 tabular-nums ${totals.duePaise > 0 ? 'text-amber-700' : 'text-slate-900'}`}>{formatRupees(totals.duePaise)}</p>
+          <p className={`text-[30px] font-semibold tracking-tight mt-1 tabular-nums ${totals.duePaise > 0 ? 'text-amber-700' : 'text-slate-900'}`}>{formatRupees(totals.duePaise)}</p>
           <p className="text-[12px] text-slate-500 mt-3">Unpaid dues on plans sold in this period. Not counted in profit until paid.</p>
         </div>
       </section>
@@ -162,12 +162,12 @@ export default async function FinancialsPage({
       {/* How profit is worked out, and the trend */}
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
         <section aria-labelledby="breakdown" className={`${card} p-6 lg:col-span-2`}>
-          <h2 id="breakdown" className="text-[16px] font-bold text-slate-900">How profit is worked out</h2>
+          <h2 id="breakdown" className="text-[16px] font-semibold text-slate-900">How profit is worked out</h2>
           <dl className="mt-4 divide-y divide-slate-100 text-[14px]">
-            <div className="flex justify-between py-2.5"><dt className="font-semibold text-slate-900">Money in</dt><dd className="font-bold text-slate-900 tabular-nums">{formatRupees(totals.collectedPaise)}</dd></div>
+            <div className="flex justify-between py-2.5"><dt className="font-semibold text-slate-900">Money in</dt><dd className="font-semibold text-slate-900 tabular-nums">{formatRupees(totals.collectedPaise)}</dd></div>
             <div className="flex justify-between py-2.5"><dt className="text-slate-600">Refunds</dt><dd className="font-semibold text-slate-900 tabular-nums">− {formatRupees(totals.refundsPaise)}</dd></div>
             <div className="flex justify-between py-2.5"><dt className="text-slate-600">Expenses</dt><dd className="font-semibold text-slate-900 tabular-nums">− {formatRupees(totals.expensesPaise)}</dd></div>
-            <div className="flex justify-between pt-3"><dt className="font-bold text-slate-900">Net profit</dt><dd className={`font-black tabular-nums ${totals.profitPaise < 0 ? 'text-rose-600' : 'text-emerald-700'}`}>{formatRupees(totals.profitPaise)}</dd></div>
+            <div className="flex justify-between pt-3"><dt className="font-semibold text-slate-900">Net profit</dt><dd className={`font-semibold tabular-nums ${totals.profitPaise < 0 ? 'text-rose-600' : 'text-emerald-700'}`}>{formatRupees(totals.profitPaise)}</dd></div>
           </dl>
           <p className="text-[12px] text-slate-500 mt-3">
             {totals.bookings} {totals.bookings === 1 ? 'plan' : 'plans'} sold, worth {formatRupees(totals.salesPaise)}{totals.duePaise > 0 ? `; ${formatRupees(totals.duePaise)} of that is still to collect` : ''}.
@@ -183,7 +183,7 @@ export default async function FinancialsPage({
 
         <section aria-labelledby="trend" className={`${card} p-6 lg:col-span-3`}>
           <div className="flex items-center justify-between gap-4">
-            <h2 id="trend" className="text-[16px] font-bold text-slate-900">Money in vs expenses</h2>
+            <h2 id="trend" className="text-[16px] font-semibold text-slate-900">Money in vs expenses</h2>
             <div className="flex items-center gap-4 text-[12px] text-slate-600">
               <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-[#16a34a]" />Money in</span>
               <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-[#f43f5e]" />Expenses</span>
@@ -197,10 +197,10 @@ export default async function FinancialsPage({
         <section aria-labelledby="revocations" className="rounded-3xl border border-rose-200 bg-rose-50/60 p-6">
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
             <div>
-              <h2 id="revocations" className="text-[16px] font-bold text-rose-700 flex items-center gap-2"><ShieldAlert className="w-5 h-5" aria-hidden /> Plans cancelled more than a day after sale</h2>
+              <h2 id="revocations" className="text-[16px] font-semibold text-rose-700 flex items-center gap-2"><ShieldAlert className="w-5 h-5" aria-hidden /> Plans cancelled more than a day after sale</h2>
               <p className="text-[13px] text-rose-700/80 mt-1 max-w-2xl">Worth a check: a plan paid in cash and cancelled days later takes that money out of these totals.</p>
             </div>
-            <span className="self-start bg-rose-600 text-white text-[11px] font-bold px-3 py-1 rounded-full">Admin review</span>
+            <span className="self-start bg-rose-600 text-white text-xs font-semibold px-3 py-1 rounded-full">Admin review</span>
           </div>
           <ul className="mt-4 space-y-2">
             {report.suspiciousRevocations.map((b) => {
@@ -208,7 +208,7 @@ export default async function FinancialsPage({
               return (
                 <li key={b.id} className="bg-white rounded-2xl border border-rose-100 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
-                    <p className="font-semibold text-slate-900 text-[14px]">{b.studentName ?? 'Unknown'} <span className="text-slate-400 font-mono text-[11px] ml-1">{b.uniqueId}</span></p>
+                    <p className="font-semibold text-slate-900 text-[14px]">{b.studentName ?? 'Unknown'} <span className="text-slate-400 font-mono text-xs ml-1">{b.uniqueId}</span></p>
                     <p className="text-[12px] text-slate-500 mt-0.5">{b.planName} · {formatRupees(b.pricePaise)} · “{b.revokedReason || 'No reason given'}”</p>
                   </div>
                   <span className="text-[12px] font-semibold text-rose-700">Cancelled {hours >= 24 ? `${Math.floor(hours / 24)}d ${hours % 24}h` : `${hours}h`} after sale</span>
@@ -223,7 +223,7 @@ export default async function FinancialsPage({
         {/* Transactions */}
         <section aria-labelledby="transactions" className={`${card} xl:col-span-3 overflow-hidden`}>
           <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
-            <h2 id="transactions" className="text-[16px] font-bold text-slate-900">Plans sold</h2>
+            <h2 id="transactions" className="text-[16px] font-semibold text-slate-900">Plans sold</h2>
             <span className="text-[12px] text-slate-500">{count} {count === 1 ? 'booking' : 'bookings'}</span>
           </div>
           {transactions.length === 0 ? (
@@ -257,7 +257,7 @@ export default async function FinancialsPage({
         {/* Expenses */}
         <section aria-labelledby="expenses" className={`${card} xl:col-span-2 overflow-hidden`}>
           <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
-            <h2 id="expenses" className="text-[16px] font-bold text-slate-900 flex items-center gap-2"><ReceiptIndianRupee className="w-4 h-4 text-slate-400" aria-hidden />Expenses</h2>
+            <h2 id="expenses" className="text-[16px] font-semibold text-slate-900 flex items-center gap-2"><ReceiptIndianRupee className="w-4 h-4 text-slate-400" aria-hidden />Expenses</h2>
             <span className="text-[12px] text-slate-500">{formatRupees(totals.expensesPaise)}</span>
           </div>
           {canManageFinancials && <div className="px-6 py-5 border-b border-slate-100"><ExpenseForm libraryId={library.id} /></div>}
@@ -272,7 +272,7 @@ export default async function FinancialsPage({
                     <p className="text-[12px] text-slate-500 mt-0.5">{formatStandardDate(e.date)}</p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-[14px] font-bold text-slate-900 tabular-nums">{formatRupees(e.amountPaise)}</span>
+                    <span className="text-[14px] font-semibold text-slate-900 tabular-nums">{formatRupees(e.amountPaise)}</span>
                     {canManageFinancials && <DeleteExpenseButton expenseId={e.id} libraryId={library.id} name={e.name} />}
                   </div>
                 </li>

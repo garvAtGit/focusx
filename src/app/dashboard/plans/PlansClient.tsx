@@ -1,4 +1,5 @@
 'use client'
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { plural } from "@/lib/format";
 
 import { useState } from "react"
@@ -176,8 +177,10 @@ export function PlansClient({ initialPlans }: { initialPlans: Plan[] }) {
     return true;
   });
 
+  const confirmAction = useConfirm();
+
   async function handleDelete(id: string) {
-    if (confirm("Are you sure you want to delete this plan?")) {
+    if (await confirmAction({ title: "Delete this plan?", description: "Students will no longer see it. Bookings already made on it stay as they are.", confirmLabel: "Delete plan", destructive: true })) {
       try {
         await deletePlan(id)
         toast.success("Plan removed")
@@ -189,7 +192,7 @@ export function PlansClient({ initialPlans }: { initialPlans: Plan[] }) {
 
   async function handleBatchSubmit() {
     if (!basePlanName.trim()) {
-      alert("Please enter a valid base plan name.");
+      toast.error("Please enter a valid base plan name.");
       return;
     }
 
@@ -216,7 +219,7 @@ export function PlansClient({ initialPlans }: { initialPlans: Plan[] }) {
     }).filter(p => p.price > 0);
 
     if (plansToCreate.length === 0) {
-      alert("Please include at least one plan with a valid base price > 0.");
+      toast.error("Please include at least one plan with a valid base price > 0.");
       return;
     }
 
@@ -278,7 +281,7 @@ export function PlansClient({ initialPlans }: { initialPlans: Plan[] }) {
     <>
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
         <div>
-          <h1 className="text-3xl font-heading font-bold text-foreground">Manage Plans</h1>
+          <h1 className="text-3xl font-heading font-semibold text-foreground">Manage Plans</h1>
           <p className="text-muted-foreground mt-1">Configure bulk pricing and access rules.</p>
         </div>
         
@@ -430,7 +433,7 @@ export function PlansClient({ initialPlans }: { initialPlans: Plan[] }) {
                     <div className="space-y-2">
                       <Label>Monthly Price Template</Label>
                       <Input value={monthlyPrice} onChange={e => setMonthlyPrice(e.target.value)} type="number" placeholder="e.g. 1500" />
-                      <p className="text-[10px] text-muted-foreground">Used to auto-generate prices below.</p>
+                      <p className="text-xs text-muted-foreground">Used to auto-generate prices below.</p>
                     </div>
                   </div>
                 </div>
@@ -459,7 +462,7 @@ export function PlansClient({ initialPlans }: { initialPlans: Plan[] }) {
                           </div>
                           
                           <div className="col-span-2 space-y-1">
-                            <div className="font-bold text-sm">
+                            <div className="font-semibold text-sm">
                               {row.months > 0 ? `${row.months} Month${row.months > 1 ? 's' : ''}` : `${row.days} Day`}
                             </div>
                             <div className="text-xs text-muted-foreground bg-background border border-border px-1.5 py-0.5 w-max rounded">
@@ -496,7 +499,7 @@ export function PlansClient({ initialPlans }: { initialPlans: Plan[] }) {
                           
                           <div className="col-span-2 space-y-1 text-right">
                             <div className="text-xs text-muted-foreground">Final Price</div>
-                            <div className="font-bold text-success">₹{finalPrice > 0 ? finalPrice.toFixed(0) : 0}</div>
+                            <div className="font-semibold text-success">₹{finalPrice > 0 ? finalPrice.toFixed(0) : 0}</div>
                           </div>
                         </div>
                       )
@@ -590,17 +593,17 @@ export function PlansClient({ initialPlans }: { initialPlans: Plan[] }) {
             <div className="p-6 flex-1 flex flex-col">
               <div className="flex justify-between items-start mb-4">
                 <div>
-                  <span className={`text-xs font-bold px-2 py-1 rounded mb-2 inline-block ${plan.type === 'FIXED' ? 'bg-primary/10 text-primary' : 'bg-warning/10 text-warning'}`}>
+                  <span className={`text-xs font-semibold px-2 py-1 rounded mb-2 inline-block ${plan.type === 'FIXED' ? 'bg-primary/10 text-primary' : 'bg-warning/10 text-warning'}`}>
                     {plan.type}
                   </span>
-                  <h3 className="text-xl font-bold text-foreground line-clamp-2">{plan.name}</h3>
+                  <h3 className="text-xl font-semibold text-foreground line-clamp-2">{plan.name}</h3>
                 </div>
                 <div className="flex flex-col items-end">
                   <div className="flex items-baseline gap-1">
-                    <span className="text-2xl font-black text-foreground">
+                    <span className="text-2xl font-semibold text-foreground">
                       ₹{plan.validityDays < 30 ? Math.round(plan.price * (1 - (plan.discount || 0) / 100)) : Math.round((plan.price * (1 - (plan.discount || 0) / 100)) / Math.max(1, Math.round(plan.validityDays / 30)))}
                     </span>
-                    {plan.validityDays >= 30 && <span className="text-sm font-bold text-muted-foreground">/mo</span>}
+                    {plan.validityDays >= 30 && <span className="text-sm font-semibold text-muted-foreground">/mo</span>}
                   </div>
                   {plan.validityDays >= 30 && (
                     <div className="text-xs font-semibold text-muted-foreground flex items-center gap-2">

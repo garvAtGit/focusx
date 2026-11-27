@@ -164,11 +164,11 @@ export function ProfileClient({ user: initialUser }: { user: ProfileUser }) {
         setUser((currentUser) => ({ ...currentUser, ...data.user }));
         setPhotoUrl(data.user.profilePhotoUrl ?? "");
       } else {
-        alert("DigiLocker verification failed or was cancelled.");
+        toast.error("DigiLocker verification failed or was cancelled.");
       }
     } catch (e) {
       console.error(e);
-      alert("Error verifying DigiLocker data.");
+      toast.error("Error verifying DigiLocker data.");
     } finally {
       setVerifying(false);
     }
@@ -197,7 +197,7 @@ export function ProfileClient({ user: initialUser }: { user: ProfileUser }) {
       setTimeout(() => setSuccess(false), 3000)
     } catch (e: any) {
       console.error("Save profile error:", e);
-      alert(e.message || "Failed to save profile. Please check your connection and try again.");
+      toast.error(e.message || "Failed to save profile. Please check your connection and try again.");
     } finally {
       setLoading(false);
     }
@@ -220,7 +220,7 @@ export function ProfileClient({ user: initialUser }: { user: ProfileUser }) {
         localStorage.setItem("cashfreeVerificationId", data.verification_id);
         window.location.href = data.url; // Redirect to Cashfree Sandbox
       } else {
-        alert(data.error || "Failed to initiate DigiLocker");
+        toast.error(data.error || "Failed to initiate DigiLocker");
         setVerifying(false);
       }
     } catch (e) {
@@ -244,7 +244,7 @@ export function ProfileClient({ user: initialUser }: { user: ProfileUser }) {
       )}
 
       {user.digilockerVerified && (
-        <div className="absolute top-6 right-6 flex items-center gap-2 bg-success/10 text-success px-4 py-2 rounded-full font-bold text-sm">
+        <div className="absolute top-6 right-6 flex items-center gap-2 bg-success/10 text-success px-4 py-2 rounded-full font-semibold text-sm">
           <ShieldCheck className="w-5 h-5" /> KYC Verified
         </div>
       )}
@@ -256,7 +256,7 @@ export function ProfileClient({ user: initialUser }: { user: ProfileUser }) {
             <Sparkles className="w-4 h-4" />
           </div>
           <div className="flex-1">
-            <h4 className="font-bold text-sm text-slate-900">Choose your FocusX username</h4>
+            <h4 className="font-semibold text-sm text-slate-900">Choose your FocusX username</h4>
             <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">
               You currently have a default handle (<strong className="font-mono text-blue-600">@{user.username}</strong>). Pick your permanent username below anytime.
             </p>
@@ -268,7 +268,7 @@ export function ProfileClient({ user: initialUser }: { user: ProfileUser }) {
       <div className="bg-slate-50/80 border border-slate-200/80 rounded-2xl p-6 mb-8 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+            <h3 className="text-base font-semibold text-slate-900 flex items-center gap-2">
               <span>FocusX Handle</span>
               <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">
                 @{user.username}
@@ -294,7 +294,7 @@ export function ProfileClient({ user: initialUser }: { user: ProfileUser }) {
 
         <div className="relative max-w-md">
           <div className="flex items-center rounded-xl border border-slate-200 bg-white focus-within:ring-2 focus-within:ring-blue-500/20 focus-within:border-blue-500 transition-all overflow-hidden shadow-2xs">
-            <span className="pl-3.5 pr-1 text-slate-400 font-mono font-bold select-none text-sm">@</span>
+            <span className="pl-3.5 pr-1 text-slate-400 font-mono font-semibold select-none text-sm">@</span>
             <Input
               value={usernameInput}
               onChange={(e) => setUsernameInput(e.target.value.toLowerCase().replace(/\s+/g, '_'))}
@@ -323,7 +323,7 @@ export function ProfileClient({ user: initialUser }: { user: ProfileUser }) {
         {/* Suggestion Pills when handle is taken */}
         {usernameSuggestions.length > 0 && (
           <div className="pt-2">
-            <span className="text-[11px] font-semibold text-slate-500 block mb-2">Available Suggestions:</span>
+            <span className="text-xs font-semibold text-slate-500 block mb-2">Available Suggestions:</span>
             <div className="flex flex-wrap gap-2">
               {usernameSuggestions.map((sug) => (
                 <button
@@ -383,7 +383,7 @@ export function ProfileClient({ user: initialUser }: { user: ProfileUser }) {
         {/* KYC Details Section */}
         <div>
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-            <h2 className="text-2xl font-bold text-foreground">KYC Details</h2>
+            <h2 className="text-2xl font-semibold text-foreground">KYC Details</h2>
             {!user.digilockerVerified && (
               <Button 
                 type="button" 
@@ -402,7 +402,7 @@ export function ProfileClient({ user: initialUser }: { user: ProfileUser }) {
               <Label htmlFor="name" className="flex items-center gap-1.5">
                 <span>Legal Name</span>
                 {user.digilockerVerified && (
-                  <span className="text-[10px] text-emerald-600 font-bold bg-emerald-50 px-1.5 py-0.5 rounded">Verified</span>
+                  <span className="text-xs text-emerald-600 font-semibold bg-emerald-50 px-1.5 py-0.5 rounded">Verified</span>
                 )}
               </Label>
               <Input 
@@ -427,7 +427,7 @@ export function ProfileClient({ user: initialUser }: { user: ProfileUser }) {
 
             <div className="space-y-2">
               <Label htmlFor="uniqueId">FocusX ID</Label>
-              <Input id="uniqueId" value={user.uniqueId || "Not Generated"} readOnly className="bg-muted font-mono font-bold cursor-not-allowed text-muted-foreground" />
+              <Input id="uniqueId" value={user.uniqueId || "Not Generated"} readOnly className="bg-muted font-mono font-semibold cursor-not-allowed text-muted-foreground" />
             </div>
             
             <div className="space-y-2">
@@ -510,7 +510,7 @@ export function ProfileClient({ user: initialUser }: { user: ProfileUser }) {
         {/* Attendance History */}
         <div className="mt-12 space-y-6">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border pb-4">
-            <h2 className="text-2xl font-bold text-foreground">Attendance History (Last 7 Days)</h2>
+            <h2 className="text-2xl font-semibold text-foreground">Attendance History (Last 7 Days)</h2>
           </div>
           
           {(!user.checkins || user.checkins.length === 0) ? (
@@ -523,10 +523,10 @@ export function ProfileClient({ user: initialUser }: { user: ProfileUser }) {
                 <table className="w-full text-left border-collapse">
                   <thead className="bg-muted/50 border-b border-border">
                     <tr>
-                      <th className="px-6 py-4 text-xs uppercase tracking-wider font-bold text-muted-foreground">Date</th>
-                      <th className="px-6 py-4 text-xs uppercase tracking-wider font-bold text-muted-foreground">First In</th>
-                      <th className="px-6 py-4 text-xs uppercase tracking-wider font-bold text-muted-foreground">Last Out</th>
-                      <th className="px-6 py-4 text-xs uppercase tracking-wider font-bold text-muted-foreground text-right">Duration</th>
+                      <th className="px-6 py-4 text-xs font-semibold text-muted-foreground">Date</th>
+                      <th className="px-6 py-4 text-xs font-semibold text-muted-foreground">First In</th>
+                      <th className="px-6 py-4 text-xs font-semibold text-muted-foreground">Last Out</th>
+                      <th className="px-6 py-4 text-xs font-semibold text-muted-foreground text-right">Duration</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
@@ -600,11 +600,11 @@ export function ProfileClient({ user: initialUser }: { user: ProfileUser }) {
                           </td>
                           <td className="px-6 py-4 text-right">
                             <div className="flex flex-col items-end">
-                              <span className={`text-[14px] font-bold ${row.isOverstaying ? 'text-rose-600' : 'text-slate-700'}`}>
+                              <span className={`text-[14px] font-semibold ${row.isOverstaying ? 'text-rose-600' : 'text-slate-700'}`}>
                                 {row.formatted}
                               </span>
                               {row.isOverstaying && (
-                                <span className="text-[10px] font-black uppercase text-rose-500 tracking-widest mt-0.5">Time Exceeded</span>
+                                <span className="text-xs font-semibold text-rose-500 mt-0.5">Time Exceeded</span>
                               )}
                             </div>
                           </td>
@@ -620,9 +620,9 @@ export function ProfileClient({ user: initialUser }: { user: ProfileUser }) {
 
         <div className="pt-6 border-t border-border flex items-center justify-between mt-8">
           <div>
-            {success && <span className="text-success font-bold text-sm bg-success/10 px-3 py-1 rounded-full">Profile updated successfully!</span>}
+            {success && <span className="text-success font-semibold text-sm bg-success/10 px-3 py-1 rounded-full">Profile updated successfully!</span>}
           </div>
-          <Button type="submit" disabled={loading} className="px-8 font-bold text-lg h-12 rounded-xl w-full sm:w-auto">
+          <Button type="submit" disabled={loading} className="px-8 font-semibold text-lg h-12 rounded-xl w-full sm:w-auto">
             {loading ? "Saving..." : "Save Profile"}
           </Button>
         </div>

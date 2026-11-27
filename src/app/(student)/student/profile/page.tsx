@@ -52,7 +52,7 @@ export default async function StudentProfilePage() {
   return (
     <div className="max-w-4xl mx-auto py-12 px-6 w-full space-y-8">
       <div className="mb-8">
-        <h1 className="text-4xl font-heading font-black text-foreground">My Profile</h1>
+        <h1 className="text-4xl font-heading font-semibold text-foreground">My Profile</h1>
         <p className="text-muted-foreground mt-2 text-lg">Manage your personal information, KYC details, and profile photo.</p>
       </div>
 

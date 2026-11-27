@@ -1,4 +1,6 @@
 "use client";
+import toast from "react-hot-toast";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 
 import React, { useState } from "react";
 import { Plus, CheckCircle2, AlertCircle, Cpu, Loader2, ArrowUpCircle, RefreshCw, RotateCcw } from "lucide-react";
@@ -21,8 +23,10 @@ export default function HardwareSetupClient({
   const [message, setMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null);
   const router = useRouter();
 
+  const confirmAction = useConfirm();
+
   const handleSelfDestruct = async (hwId: string) => {
-    if (!confirm('Are you sure you want to factory reset this device? It will erase all memory and reboot into setup mode.')) return;
+    if (!(await confirmAction({ title: "Factory reset this device?", description: "It erases its memory and restarts in setup mode. You will need to set it up again.", confirmLabel: "Factory reset", destructive: true }))) return;
     
     setActionLoading(prev => ({ ...prev, [hwId]: 'reset' }));
     try {
@@ -32,12 +36,12 @@ export default function HardwareSetupClient({
         body: JSON.stringify({ id: hwId, command: 'factory_reset' })
       });
       if (res.ok) {
-        alert('Self-destruct command queued! The device will wipe its memory on the next ping or heartbeat.');
+        toast.success('Factory reset queued. The device resets the next time it checks in.');
       } else {
-        alert('Failed to send command.');
+        toast.error('Failed to send command.');
       }
     } catch {
-      alert('Error sending command.');
+      toast.error('Error sending command.');
     } finally {
       setActionLoading(prev => {
         const next = { ...prev };
@@ -56,12 +60,12 @@ export default function HardwareSetupClient({
         body: JSON.stringify({ id: hwId, command })
       });
       if (res.ok) {
-        alert(`${description} queued successfully! The device will execute it on the next heartbeat.`);
+        toast.success(`${description} queued. The device runs it the next time it checks in.`);
       } else {
-        alert(`Failed to queue ${description}.`);
+        toast.error(`Failed to queue ${description}.`);
       }
     } catch {
-      alert(`Error queueing ${description}.`);
+      toast.error(`Error queueing ${description}.`);
     } finally {
       setActionLoading(prev => {
         const next = { ...prev };
@@ -72,7 +76,7 @@ export default function HardwareSetupClient({
   };
 
   const handleQueueOTA = async (hwId: string) => {
-    if (!confirm(`Queue OTA firmware update (${latestReleaseVersion}) to this device? It will be downloaded and verified on the next heartbeat.`)) return;
+    if (!(await confirmAction({ title: `Update this device to ${latestReleaseVersion}?`, description: "The update downloads the next time the device checks in, usually within a few minutes.", confirmLabel: "Queue update" }))) return;
 
     setActionLoading(prev => ({ ...prev, [hwId]: 'ota' }));
     try {
@@ -83,12 +87,12 @@ export default function HardwareSetupClient({
       });
       const data = await res.json();
       if (res.ok) {
-        alert(`OTA firmware update queued! Command: ${data.queuedCommand}`);
+        toast.success(`Update queued. It downloads the next time the device checks in.`);
       } else {
-        alert(`Failed to queue OTA: ${data.error || 'Server error'}`);
+        toast.error(`Failed to queue OTA: ${data.error || 'Server error'}`);
       }
     } catch {
-      alert('Network error while requesting OTA update.');
+      toast.error('Network error while requesting OTA update.');
     } finally {
       setActionLoading(prev => {
         const next = { ...prev };
@@ -241,12 +245,12 @@ export default function HardwareSetupClient({
                         </div>
                         {/* Subsystem Health Indicators */}
                         <div className="flex items-center gap-2 mt-2">
-                          <span className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium ${
+                          <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${
                             hw.clockState === '1' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'
                           }`}>
                             {hw.clockState === '1' ? '✓ NTP Clock Synced' : '⚠ Clock Sync Pending'}
                           </span>
-                          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">
                             {hw.pendingEventsCount === 0 ? '✓ Outbox Clean (0 queued)' : `⟳ ${hw.pendingEventsCount} queued`}
                           </span>
                           {(() => {
@@ -254,14 +258,14 @@ export default function HardwareSetupClient({
                               if (!lastOta) return null;
                               if (lastOta.status === "SUCCESS") {
                                 return (
-                                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs font-mono font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
                                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                                     <span>✓ {lastOta.reason || "OTA Update Complete"}</span>
                                   </span>
                                 );
                               } else if (lastOta.status === "FAILED") {
                                 return (
-                                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-rose-50 text-rose-700 border border-rose-200">
+                                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs font-mono font-medium bg-rose-50 text-rose-700 border border-rose-200">
                                     <AlertCircle className="w-3.5 h-3.5 text-rose-600" />
                                     <span>✕ OTA Failed: {lastOta.reason || "Execution error"}</span>
                                   </span>
@@ -278,31 +282,31 @@ export default function HardwareSetupClient({
                             const st = (cmd.status || "QUEUED").toUpperCase();
                             if (st === "DOWNLOADING") {
                               return (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-blue-50 text-blue-700 border border-blue-200">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-mono font-medium bg-blue-50 text-blue-700 border border-blue-200">
                                   <Loader2 className="w-3 h-3 animate-spin text-blue-600" /> Downloading Firmware...
                                 </span>
                               );
                             } else if (st === "INSTALLING") {
                               return (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-mono font-medium bg-indigo-50 text-indigo-700 border border-indigo-200">
                                   <Loader2 className="w-3 h-3 animate-spin text-indigo-600" /> Installing to Inactive Slot...
                                 </span>
                               );
                             } else if (st === "REBOOTING") {
                               return (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-purple-50 text-purple-700 border border-purple-200 animate-pulse">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-mono font-medium bg-purple-50 text-purple-700 border border-purple-200 animate-pulse">
                                   ⟳ Rebooting Device...
                                 </span>
                               );
                             } else if (st === "VALIDATING") {
                               return (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-cyan-50 text-cyan-700 border border-cyan-200 animate-pulse">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-mono font-medium bg-cyan-50 text-cyan-700 border border-cyan-200 animate-pulse">
                                   ⚙ Validating Health Gate...
                                 </span>
                               );
                             } else {
                               return (
-                                <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-amber-50 text-amber-700 border border-amber-200">
+                                <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-mono font-medium bg-amber-50 text-amber-700 border border-amber-200">
                                   Queued: {cmd.action}
                                 </span>
                               );

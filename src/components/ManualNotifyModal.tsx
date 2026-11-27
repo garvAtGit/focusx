@@ -97,7 +97,7 @@ export function ManualNotifyModal({ studentId, studentName, studentPhone }: Prop
             {studentPhone && (
               <Button
                 type="button"
-                className="bg-emerald-600 text-white hover:bg-emerald-700 flex items-center gap-1.5 font-bold"
+                className="bg-emerald-600 text-white hover:bg-emerald-700 flex items-center gap-1.5 font-semibold"
                 onClick={() => {
                   const waMsg = formatNotificationForWhatsApp(title, message);
                   openWhatsAppChat(studentPhone, waMsg);

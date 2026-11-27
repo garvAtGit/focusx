@@ -128,7 +128,7 @@ const PRIORITY_META: Record<TicketPriority, { label: string; badgeClass: string 
   LOW: { label: 'Low', badgeClass: 'bg-slate-500/10 text-slate-400 border-slate-500/20' },
   MEDIUM: { label: 'Medium', badgeClass: 'bg-blue-500/10 text-blue-500 border-blue-500/20' },
   HIGH: { label: 'High', badgeClass: 'bg-amber-500/10 text-amber-500 border-amber-500/20' },
-  URGENT: { label: 'Urgent', badgeClass: 'bg-red-500/15 text-red-500 border-red-500/30 font-bold' },
+  URGENT: { label: 'Urgent', badgeClass: 'bg-red-500/15 text-red-500 border-red-500/30 font-semibold' },
 };
 
 function formatRelativeTime(dateInput: Date | string) {
@@ -203,7 +203,7 @@ export function TicketsDashboardClient({
               <LifeBuoy className="w-5 h-5" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold font-heading text-foreground">Support &amp; Tickets</h1>
+              <h1 className="text-2xl font-semibold font-heading text-foreground">Support &amp; Tickets</h1>
               <p className="text-xs text-muted-foreground">
                 Track past inquiries, report hardware/billing bugs, and chat with FocusX Operations engineers.
               </p>
@@ -223,27 +223,27 @@ export function TicketsDashboardClient({
       {/* SLA Metric Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <div className="p-4 rounded-xl border border-border bg-card shadow-xs">
-          <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Total Tickets</p>
-          <p className="text-2xl font-bold text-foreground mt-1">{counts.all}</p>
-          <p className="text-[10px] text-muted-foreground mt-0.5">Raised for {libraryName}</p>
+          <p className="text-xs font-semibold text-muted-foreground">Total Tickets</p>
+          <p className="text-2xl font-semibold text-foreground mt-1">{counts.all}</p>
+          <p className="text-xs text-muted-foreground mt-0.5">Raised for {libraryName}</p>
         </div>
 
         <div className="p-4 rounded-xl border border-border bg-card shadow-xs">
-          <p className="text-[11px] font-semibold text-emerald-500 uppercase tracking-wider">Active / Open</p>
-          <p className="text-2xl font-bold text-emerald-500 mt-1">{counts.open + counts.inProgress}</p>
-          <p className="text-[10px] text-muted-foreground mt-0.5">Being investigated by engineering</p>
+          <p className="text-xs font-semibold text-emerald-500">Active / Open</p>
+          <p className="text-2xl font-semibold text-emerald-500 mt-1">{counts.open + counts.inProgress}</p>
+          <p className="text-xs text-muted-foreground mt-0.5">Being investigated by engineering</p>
         </div>
 
         <div className="p-4 rounded-xl border border-border bg-card shadow-xs">
-          <p className="text-[11px] font-semibold text-amber-500 uppercase tracking-wider">Needs Your Reply</p>
-          <p className="text-2xl font-bold text-amber-500 mt-1">{counts.awaiting}</p>
-          <p className="text-[10px] text-muted-foreground mt-0.5">Support answered with questions</p>
+          <p className="text-xs font-semibold text-amber-500">Needs Your Reply</p>
+          <p className="text-2xl font-semibold text-amber-500 mt-1">{counts.awaiting}</p>
+          <p className="text-xs text-muted-foreground mt-0.5">Support answered with questions</p>
         </div>
 
         <div className="p-4 rounded-xl border border-border bg-card shadow-xs">
-          <p className="text-[11px] font-semibold text-blue-500 uppercase tracking-wider">Resolved</p>
-          <p className="text-2xl font-bold text-blue-500 mt-1">{counts.resolved}</p>
-          <p className="text-[10px] text-muted-foreground mt-0.5">Successfully closed issues</p>
+          <p className="text-xs font-semibold text-blue-500">Resolved</p>
+          <p className="text-2xl font-semibold text-blue-500 mt-1">{counts.resolved}</p>
+          <p className="text-xs text-muted-foreground mt-0.5">Successfully closed issues</p>
         </div>
       </div>
 
@@ -263,12 +263,12 @@ export function TicketsDashboardClient({
               onClick={() => setSelectedStatusTab(tab.id)}
               className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors flex items-center gap-1.5 ${
                 selectedStatusTab === tab.id
-                  ? 'bg-primary/10 text-primary font-bold border border-primary/25'
+                  ? 'bg-primary/10 text-primary font-semibold border border-primary/25'
                   : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
               }`}
             >
               <span>{tab.label}</span>
-              <span className={`px-1.5 py-0.2 rounded-full text-[10px] ${
+              <span className={`px-1.5 py-0.2 rounded-full text-xs ${
                 selectedStatusTab === tab.id ? 'bg-primary/20 text-primary' : 'bg-muted text-muted-foreground'
               }`}>
                 {tab.count}
@@ -329,7 +329,7 @@ export function TicketsDashboardClient({
           <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center mx-auto mb-3 text-muted-foreground">
             <LifeBuoy className="w-6 h-6" />
           </div>
-          <h3 className="font-bold text-foreground text-base">No support tickets found</h3>
+          <h3 className="font-semibold text-foreground text-base">No support tickets found</h3>
           <p className="text-xs text-muted-foreground mt-1 max-w-sm mx-auto">
             {searchQuery || selectedStatusTab !== 'ALL' || categoryFilter !== 'ALL'
               ? 'No tickets match your active filter criteria. Try resetting filters.'
@@ -362,27 +362,27 @@ export function TicketsDashboardClient({
                   {/* Left info */}
                   <div className="space-y-1.5 flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2 text-xs">
-                      <span className="font-mono font-bold text-primary">#FX-{ticket.ticketNumber}</span>
+                      <span className="font-mono font-semibold text-primary">#FX-{ticket.ticketNumber}</span>
                       
                       {/* Status */}
-                      <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium border ${status.badgeClass}`}>
+                      <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium border ${status.badgeClass}`}>
                         <span className={`w-1.5 h-1.5 rounded-full ${status.dotClass}`} />
                         {status.label}
                       </span>
 
                       {/* Category */}
-                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium border ${cat.color}`}>
+                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium border ${cat.color}`}>
                         <CatIcon className="w-3 h-3" />
                         {cat.label}
                       </span>
 
                       {/* Priority */}
-                      <span className={`px-2 py-0.5 rounded-md text-[11px] border ${priority.badgeClass}`}>
+                      <span className={`px-2 py-0.5 rounded-md text-xs border ${priority.badgeClass}`}>
                         {priority.label}
                       </span>
                     </div>
 
-                    <h3 className="text-sm font-bold text-foreground group-hover:text-primary transition-colors line-clamp-1">
+                    <h3 className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors line-clamp-1">
                       {ticket.title}
                     </h3>
 
@@ -400,12 +400,12 @@ export function TicketsDashboardClient({
 
                   {/* Right metadata */}
                   <div className="flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto shrink-0 text-xs text-muted-foreground gap-1 border-t sm:border-t-0 pt-2 sm:pt-0 border-border/50">
-                    <span className="flex items-center gap-1 text-[11px]">
+                    <span className="flex items-center gap-1 text-xs">
                       <Clock className="w-3 h-3" />
                       {formatRelativeTime(ticket.updatedAt)}
                     </span>
                     <div className="flex items-center gap-2">
-                      <span className="flex items-center gap-1 text-[11px] bg-muted/80 px-2 py-0.5 rounded">
+                      <span className="flex items-center gap-1 text-xs bg-muted/80 px-2 py-0.5 rounded">
                         <MessageSquare className="w-3 h-3" />
                         {ticket._count.messages}
                       </span>

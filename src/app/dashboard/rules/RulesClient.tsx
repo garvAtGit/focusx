@@ -1,4 +1,5 @@
 "use client";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 
 import { useState, useTransition } from "react";
 import {
@@ -217,8 +218,10 @@ export function RulesClient({ initialRules }: Props) {
 
   // ---- delete ----
 
-  function handleDelete(ruleId: string) {
-    if (!confirm("Delete this rule? This cannot be undone.")) return;
+  const confirmAction = useConfirm();
+
+  async function handleDelete(ruleId: string) {
+    if (!(await confirmAction({ title: "Delete this rule?", description: "This cannot be undone.", confirmLabel: "Delete rule", destructive: true }))) return;
     startTransition(async () => {
       const res = await deleteRule(ruleId);
       if (res.error) { toast.error(res.error); return; }
@@ -248,7 +251,7 @@ export function RulesClient({ initialRules }: Props) {
       {showForm && (
         <div className="bg-card border border-border rounded-2xl p-6 shadow-sm space-y-5">
           <div className="flex items-center justify-between">
-            <h2 className="font-bold text-lg text-foreground">
+            <h2 className="font-semibold text-lg text-foreground">
               {editingId ? "Edit Rule" : "New Rule"}
             </h2>
             <button onClick={closeForm} className="p-1 hover:bg-muted rounded-full">
@@ -379,7 +382,7 @@ export function RulesClient({ initialRules }: Props) {
       {rules.length === 0 ? (
         <div className="bg-card border border-dashed border-border rounded-2xl p-12 text-center">
           <Zap className="w-10 h-10 text-muted-foreground opacity-30 mx-auto mb-3" />
-          <h3 className="font-bold text-foreground">No automations yet</h3>
+          <h3 className="font-semibold text-foreground">No automations yet</h3>
           <p className="text-muted-foreground text-sm mt-1">
             Add a rule to automatically take action when something happens in your library.
           </p>
@@ -425,7 +428,7 @@ export function RulesClient({ initialRules }: Props) {
 
                   {/* Action badge */}
                   <span
-                    className={`shrink-0 text-xs font-bold px-2.5 py-1 rounded-full ${ACTION_COLORS[rule.action]}`}
+                    className={`shrink-0 text-xs font-semibold px-2.5 py-1 rounded-full ${ACTION_COLORS[rule.action]}`}
                   >
                     {ACTION_LABELS[rule.action]}
                   </span>

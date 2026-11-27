@@ -1,4 +1,5 @@
 "use client";
+import toast from "react-hot-toast";
 
 import { Search, MapPin, X, Loader2 } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -98,7 +99,7 @@ function SearchBarInner({ compact = false }: SearchBarProps) {
 
   function handleNearMeClick() {
     if (!navigator.geolocation) {
-      alert("Location is not supported in this browser.");
+      toast.error("Location is not supported in this browser.");
       return;
     }
 
@@ -120,7 +121,7 @@ function SearchBarInner({ compact = false }: SearchBarProps) {
         setNearbyPhase("idle");
       },
       () => {
-        alert("Unable to get your current location.");
+        toast.error("Unable to get your current location.");
         setNearbyLoading(false);
         setNearbyPhase("idle");
       },
@@ -150,7 +151,7 @@ function SearchBarInner({ compact = false }: SearchBarProps) {
           <Search className="h-4 w-4 md:h-5 md:w-5" strokeWidth={3} />
         </button>
         <div className={`flex-1 flex flex-col justify-center min-w-0 ${compact ? "" : "md:py-1"}`}>
-          {!compact ? <span className="hidden md:block text-[10px] font-bold tracking-wider text-black md:text-[11px]">Where</span> : null}
+          {!compact ? <span className="hidden md:block text-[10px] font-semibold tracking-wider text-black md:text-[11px]">Where</span> : null}
           <div className={`${compact ? "min-h-8" : "min-h-10 md:min-h-8"} flex items-center gap-2`}>
             <input
               ref={inputRef}

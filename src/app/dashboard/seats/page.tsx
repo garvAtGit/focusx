@@ -1,4 +1,5 @@
 'use client'
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { useState, useEffect, useRef } from "react";
 import { Plus, Trash2, Save, Undo2, Loader2, Lock, X, Layers, RefreshCw } from "lucide-react";
 import {
@@ -307,8 +308,10 @@ export default function SeatsManagerPage() {
     setSeats(seats.map(s => s.id === selectedSeatId ? { ...s, [field]: value } : s));
   };
 
-  const handleReset = () => {
-    if (confirm("Are you sure you want to reset the entire grid? All seats will become NORMAL and lockers will be cleared.")) {
+  const confirmAction = useConfirm();
+
+  const handleReset = async () => {
+    if (await confirmAction({ title: "Reset the whole seat grid?", description: "Every seat becomes a normal seat and all lockers are cleared. Nothing is saved until you press Save.", confirmLabel: "Reset grid", destructive: true })) {
       setSeats(
         Array.from({ length: rows * cols }, (_, i) => {
           const x = i % cols;
@@ -410,9 +413,9 @@ export default function SeatsManagerPage() {
     setIsSaving(true);
     try {
       await saveSeatLayoutAndLockers(seats, standaloneLockers, true, seatNaming);
-      alert("Layout & Lockers saved successfully!");
+      toast.success("Seat layout and lockers saved");
     } catch {
-      alert("Failed to save layout.");
+      toast.error("Failed to save layout.");
     } finally {
       setIsSaving(false);
     }
@@ -428,14 +431,14 @@ export default function SeatsManagerPage() {
     <div className="max-w-7xl mx-auto space-y-6 pb-20">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-3xl font-heading font-bold text-foreground">Seat Plan & Lockers</h1>
+          <h1 className="text-3xl font-heading font-semibold text-foreground">Seat Plan & Lockers</h1>
           <p className="text-muted-foreground mt-1">Design your library layout and manage locker pricing.</p>
         </div>
         <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
           <div className="flex p-1 bg-muted/50 rounded-xl border border-border shadow-inner">
             <button 
               onClick={() => setViewMode('LIVE')}
-              className={`px-4 sm:px-5 py-2 rounded-lg text-sm font-bold transition-all ${viewMode === 'LIVE' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
+              className={`px-4 sm:px-5 py-2 rounded-lg text-sm font-semibold transition-all ${viewMode === 'LIVE' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
             >
               Live Seats
             </button>
@@ -444,13 +447,13 @@ export default function SeatsManagerPage() {
                 setViewMode('LOCKERS');
                 void fetchLockerData();
               }}
-              className={`px-4 sm:px-5 py-2 rounded-lg text-sm font-bold transition-all ${viewMode === 'LOCKERS' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
+              className={`px-4 sm:px-5 py-2 rounded-lg text-sm font-semibold transition-all ${viewMode === 'LOCKERS' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
             >
               Locker Chart
             </button>
             <button 
               onClick={() => setViewMode('EDIT')}
-              className={`px-4 sm:px-5 py-2 rounded-lg text-sm font-bold transition-all ${viewMode === 'EDIT' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
+              className={`px-4 sm:px-5 py-2 rounded-lg text-sm font-semibold transition-all ${viewMode === 'EDIT' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
             >
               Edit Layout
             </button>
@@ -516,13 +519,13 @@ export default function SeatsManagerPage() {
           
           {/* Seat Properties Panel */}
           <div className="bg-card p-6 rounded-2xl border border-border shadow-sm">
-            <h2 className="font-bold text-foreground mb-4">Selected Seat</h2>
+            <h2 className="font-semibold text-foreground mb-4">Selected Seat</h2>
             
             {selectedSeat ? (
               <div className="space-y-4">
                 <div className="flex items-center justify-between p-3 bg-muted rounded-xl">
-                  <span className="font-bold text-lg">{selectedSeat.id}</span>
-                  <span className="text-xs font-bold px-2 py-1 bg-background rounded text-muted-foreground">Col {selectedSeat.x + 1}, Row {String.fromCharCode(65 + selectedSeat.y)}</span>
+                  <span className="font-semibold text-lg">{selectedSeat.id}</span>
+                  <span className="text-xs font-semibold px-2 py-1 bg-background rounded text-muted-foreground">Col {selectedSeat.x + 1}, Row {String.fromCharCode(65 + selectedSeat.y)}</span>
                 </div>
 
                 <div className="space-y-2">
@@ -564,7 +567,7 @@ export default function SeatsManagerPage() {
                       />
                     </div>
                     
-                    <label className="flex items-center gap-2 text-sm font-bold text-foreground cursor-pointer">
+                    <label className="flex items-center gap-2 text-sm font-semibold text-foreground cursor-pointer">
                       <input 
                         type="checkbox" 
                         checked={selectedSeat.syncPremiumOffers !== false} 
@@ -578,7 +581,7 @@ export default function SeatsManagerPage() {
 
                 {selectedSeat.type !== 'EMPTY' && selectedSeat.type !== 'NON_RESERVABLE' && (
                   <div className="space-y-3 pt-4 border-t border-border">
-                    <label className="flex items-center gap-2 text-sm font-bold text-foreground cursor-pointer">
+                    <label className="flex items-center gap-2 text-sm font-semibold text-foreground cursor-pointer">
                       <input 
                         type="checkbox" 
                         checked={selectedSeat.hasLocker} 
@@ -594,7 +597,7 @@ export default function SeatsManagerPage() {
                           <div className="space-y-1">
                             <label className="text-xs font-semibold text-foreground flex items-center justify-between">
                               <span>Monthly Price (₹)</span>
-                              <span className="text-[10px] text-muted-foreground font-normal">30 days</span>
+                              <span className="text-xs text-muted-foreground font-normal">30 days</span>
                             </label>
                             <input 
                               type="number" 
@@ -612,14 +615,14 @@ export default function SeatsManagerPage() {
                               placeholder="e.g. 300"
                               className="w-full p-2 rounded-lg border border-border bg-background focus:outline-none focus:ring-1 focus:ring-primary text-sm font-medium"
                             />
-                            <p className="text-[10px] text-muted-foreground">Fill monthly rate</p>
+                            <p className="text-xs text-muted-foreground">Fill monthly rate</p>
                           </div>
 
                           <div className="space-y-1">
                             <label className="text-xs font-semibold text-foreground flex items-center justify-between">
                               <span>Daily Price (₹)</span>
                               {selectedSeat.lockerPriceDaily && (
-                                <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold">
+                                <span className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">
                                   ₹{selectedSeat.lockerPriceDaily}/d
                                 </span>
                               )}
@@ -632,12 +635,12 @@ export default function SeatsManagerPage() {
                               placeholder="e.g. 10"
                               className="w-full p-2 rounded-lg border border-border bg-background focus:outline-none focus:ring-1 focus:ring-primary text-sm font-medium"
                             />
-                            <p className="text-[10px] text-muted-foreground">Daily rate for billing</p>
+                            <p className="text-xs text-muted-foreground">Daily rate for billing</p>
                           </div>
                         </div>
 
                         {selectedSeat.lockerPriceDaily && Number(selectedSeat.lockerPriceDaily) > 0 && (
-                          <div className="text-[11px] bg-primary/5 text-primary border border-primary/20 px-2.5 py-1.5 rounded-lg flex items-center justify-between">
+                          <div className="text-xs bg-primary/5 text-primary border border-primary/20 px-2.5 py-1.5 rounded-lg flex items-center justify-between">
                             <span>Locker Daily Rate: <strong>₹{selectedSeat.lockerPriceDaily}/day</strong></span>
                             <span className="text-muted-foreground">(₹{Number(selectedSeat.lockerPriceDaily) * 30}/month)</span>
                           </div>
@@ -656,7 +659,7 @@ export default function SeatsManagerPage() {
 
           {/* Grid Dimensions Panel */}
           <div className="bg-card p-6 rounded-2xl border border-border shadow-sm">
-            <h2 className="font-bold text-foreground mb-4">Grid Dimensions</h2>
+            <h2 className="font-semibold text-foreground mb-4">Grid Dimensions</h2>
             <div className="space-y-4">
               <div>
                 <label className="text-sm font-medium text-foreground mb-1 block">Rows (A-Z)</label>
@@ -682,7 +685,7 @@ export default function SeatsManagerPage() {
         <div className="lg:col-span-3 space-y-6">
           <div className="bg-card rounded-2xl border border-border p-6 shadow-sm max-w-full min-h-[500px]">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 gap-4">
-              <h2 className="font-bold text-foreground">Interactive Seat Grid</h2>
+              <h2 className="font-semibold text-foreground">Interactive Seat Grid</h2>
               <div className="flex items-center gap-4">
                 <div className="flex gap-4 text-xs font-medium text-muted-foreground">
                   <span className="flex items-center gap-1"><div className="w-3 h-3 rounded-sm border border-border bg-background"></div> Normal</span>
@@ -741,7 +744,7 @@ export default function SeatsManagerPage() {
                       <div 
                         key={seat.id} 
                         onClick={() => handleSeatClick(seat.id)}
-                        className={`relative w-14 h-14 rounded-xl border flex items-center justify-center font-bold text-sm transition-all cursor-pointer select-none ${bgClass} ${textClass}`}
+                        className={`relative w-14 h-14 rounded-xl border flex items-center justify-center font-semibold text-sm transition-all cursor-pointer select-none ${bgClass} ${textClass}`}
                         title={seat.id}
                       >
                         {seat.type === 'EMPTY' ? '+' : seat.id}
@@ -759,7 +762,7 @@ export default function SeatsManagerPage() {
             </div>
             </div>
             
-            <div className="mt-8 mx-auto max-w-sm text-center py-3 bg-muted rounded-xl text-muted-foreground text-sm tracking-widest uppercase font-bold border border-border shadow-sm">
+            <div className="mt-8 mx-auto max-w-sm text-center py-3 bg-muted rounded-xl text-muted-foreground text-sm tracking-widest uppercase font-semibold border border-border shadow-sm">
               Front Desk / Entrance
             </div>
           </div>
@@ -772,9 +775,9 @@ export default function SeatsManagerPage() {
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
           <div>
             <div className="flex items-center gap-3">
-              <h2 className="font-bold text-foreground text-xl">Standalone Lockers</h2>
+              <h2 className="font-semibold text-foreground text-xl">Standalone Lockers</h2>
               {standaloneLockers.length > 0 && (
-                <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
+                <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
                   {standaloneLockers.length} {standaloneLockers.length === 1 ? 'Locker' : 'Lockers'}
                 </span>
               )}
@@ -807,7 +810,7 @@ export default function SeatsManagerPage() {
           <div className="space-y-3">
             {standaloneLockers.map((locker, idx) => (
               <div key={locker.id} className="flex gap-4 items-center bg-background p-3 rounded-xl border border-border">
-                <div className="font-bold text-muted-foreground w-8 text-center">{idx + 1}</div>
+                <div className="font-semibold text-muted-foreground w-8 text-center">{idx + 1}</div>
                 <div className="flex-1 space-y-1">
                   <label className="text-xs font-medium text-muted-foreground">Locker Name/Number</label>
                   <input 
@@ -821,7 +824,7 @@ export default function SeatsManagerPage() {
                 <div className="w-32 sm:w-36 space-y-1">
                   <label className="text-xs font-medium text-muted-foreground flex items-center justify-between">
                     <span>Monthly (₹)</span>
-                    <span className="text-[10px] text-muted-foreground/80">30d</span>
+                    <span className="text-xs text-muted-foreground/80">30d</span>
                   </label>
                   <input 
                     type="number" 
@@ -844,7 +847,7 @@ export default function SeatsManagerPage() {
                   <label className="text-xs font-medium text-muted-foreground flex items-center justify-between">
                     <span>Daily Price (₹)</span>
                     {locker.price && Number(locker.price) > 0 && (
-                      <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold">₹{locker.price}/d</span>
+                      <span className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">₹{locker.price}/d</span>
                     )}
                   </label>
                   <input 
@@ -904,7 +907,7 @@ export default function SeatsManagerPage() {
               {popupSeatId && (
                 <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 bg-card border border-border shadow-2xl rounded-2xl p-6 min-w-[300px] animate-in zoom-in-95 duration-200">
                   <div className="flex justify-between items-start mb-4">
-                    <h3 className="font-bold text-lg text-foreground">Seat {popupSeatLabel || popupSeatId}</h3>
+                    <h3 className="font-semibold text-lg text-foreground">Seat {popupSeatLabel || popupSeatId}</h3>
                     <button onClick={() => {
                       setPopupSeatId(null);
                       setPopupSeatLabel(null);
@@ -924,7 +927,7 @@ export default function SeatsManagerPage() {
                           // eslint-disable-next-line @next/next/no-img-element
                           <img src={popupData.booking.student.profilePhotoUrl} alt="Avatar" className="w-10 h-10 rounded-full object-cover border border-border" />
                         ) : (
-                          <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold">
+                          <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-semibold">
                             {popupData.booking.student.name.charAt(0)}
                           </div>
                         )}
@@ -946,7 +949,7 @@ export default function SeatsManagerPage() {
                         <div className="flex justify-between items-center pt-2 mt-2 border-t border-border/50">
                           <span className="text-muted-foreground">Current Status</span>
                           {popupData.latestCheckin ? (
-                            <span className={`font-bold ${popupData.latestCheckin.status === 'CHECK_IN' ? 'text-green-600' : 'text-amber-600'}`}>
+                            <span className={`font-semibold ${popupData.latestCheckin.status === 'CHECK_IN' ? 'text-green-600' : 'text-amber-600'}`}>
                               {popupData.latestCheckin.status === 'CHECK_IN' ? 'Checked In' : 'Checked Out'}
                               <span className="text-muted-foreground font-normal text-xs ml-2">
                                 at {new Date(popupData.latestCheckin.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
@@ -971,7 +974,7 @@ export default function SeatsManagerPage() {
                     return (
                       <div className="space-y-4">
                         <div className="text-center pb-3 border-b border-border/50">
-                          <p className="font-bold text-success flex items-center justify-center gap-2">
+                          <p className="font-semibold text-success flex items-center justify-center gap-2">
                             <span className="w-2 h-2 rounded-full bg-success shadow-[0_0_8px_rgba(0,200,0,0.8)]"></span>
                             Available for Booking
                           </p>
@@ -1011,7 +1014,7 @@ export default function SeatsManagerPage() {
       <Dialog open={bulkModalOpen} onOpenChange={setBulkModalOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-xl font-bold">
+            <DialogTitle className="flex items-center gap-2 text-xl font-semibold">
               <Layers className="w-5 h-5 text-primary" />
               Bulk Add Lockers
             </DialogTitle>
@@ -1030,7 +1033,7 @@ export default function SeatsManagerPage() {
                   onChange={(e) => handlePrefixChange(e.target.value)}
                   placeholder="e.g. L"
                 />
-                <p className="text-[11px] text-muted-foreground">e.g. &quot;L&quot; for L1, L2...</p>
+                <p className="text-xs text-muted-foreground">e.g. &quot;L&quot; for L1, L2...</p>
               </div>
 
               <div className="space-y-1.5">
@@ -1043,7 +1046,7 @@ export default function SeatsManagerPage() {
                   onChange={(e) => setBulkStartNum(e.target.value)}
                   placeholder="1"
                 />
-                <p className="text-[11px] text-muted-foreground">Auto-detected next number</p>
+                <p className="text-xs text-muted-foreground">Auto-detected next number</p>
               </div>
             </div>
 
@@ -1058,7 +1061,7 @@ export default function SeatsManagerPage() {
                 onChange={(e) => setBulkCount(e.target.value)}
                 placeholder="10"
               />
-              <p className="text-[11px] text-muted-foreground">Count of lockers to create</p>
+              <p className="text-xs text-muted-foreground">Count of lockers to create</p>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
@@ -1080,14 +1083,14 @@ export default function SeatsManagerPage() {
                   }}
                   placeholder="e.g. 300"
                 />
-                <p className="text-[11px] text-muted-foreground">Calculates daily rate (÷ 30)</p>
+                <p className="text-xs text-muted-foreground">Calculates daily rate (÷ 30)</p>
               </div>
 
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
                   <Label htmlFor="bulk-price">Daily Price (₹)</Label>
                   {bulkPrice && Number(bulkPrice) > 0 && (
-                    <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">₹{bulkPrice}/day</span>
+                    <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">₹{bulkPrice}/day</span>
                   )}
                 </div>
                 <Input
@@ -1098,19 +1101,19 @@ export default function SeatsManagerPage() {
                   onChange={(e) => setBulkPrice(e.target.value)}
                   placeholder="e.g. 10"
                 />
-                <p className="text-[11px] text-muted-foreground">Per day rate for student billing</p>
+                <p className="text-xs text-muted-foreground">Per day rate for student billing</p>
               </div>
             </div>
 
             {/* Live Preview Box */}
             <div className="bg-muted/50 p-3.5 rounded-xl border border-border text-sm space-y-1.5">
-              <div className="font-semibold text-xs text-muted-foreground uppercase tracking-wider">Preview</div>
+              <div className="font-semibold text-xs text-muted-foreground">Preview</div>
               <div className="text-foreground font-medium text-sm flex items-center justify-between">
                 <span>
                   Will generate <strong>{parseInt(bulkCount, 10) || 0}</strong> lockers:
                 </span>
                 {bulkPrice && parseFloat(bulkPrice) >= 0 && (
-                  <span className="text-xs bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold px-2 py-0.5 rounded">
+                  <span className="text-xs bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold px-2 py-0.5 rounded">
 ₹{bulkPrice}/day (≈ ₹{Math.round(parseFloat(bulkPrice) * 30)}/mo)
                   </span>
                 )}
@@ -1135,7 +1138,7 @@ export default function SeatsManagerPage() {
             <Button variant="outline" onClick={() => setBulkModalOpen(false)}>
               Cancel
             </Button>
-            <Button onClick={handleBulkAdd} className="bg-primary text-primary-foreground font-bold">
+            <Button onClick={handleBulkAdd} className="bg-primary text-primary-foreground font-semibold">
               Add {parseInt(bulkCount, 10) || 0} Lockers
             </Button>
           </DialogFooter>

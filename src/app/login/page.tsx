@@ -427,7 +427,7 @@ export default function LoginPage() {
             className="object-contain transition-transform group-hover:scale-105" 
             priority
           />
-          <span className="text-xl font-bold tracking-tight text-slate-900">
+          <span className="text-xl font-semibold tracking-tight text-slate-900">
             Focus<span className="text-blue-600">X</span>
           </span>
         </Link>
@@ -442,7 +442,7 @@ export default function LoginPage() {
       </header>
 
       {/* Center Main Content */}
-      <main className="flex-1 flex flex-col items-center justify-center px-4 py-6 relative z-10 w-full">
+      <main id="main-content" className="flex-1 flex flex-col items-center justify-center px-4 py-6 relative z-10 w-full">
         <motion.div 
           initial={false}
           className="w-full max-w-[420px] bg-white border border-slate-200/90 rounded-2xl p-7 sm:p-9 shadow-xl shadow-slate-200/60 backdrop-blur-sm"
@@ -452,7 +452,7 @@ export default function LoginPage() {
             <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-blue-50 border border-blue-100/80 mb-3.5 shadow-2xs">
               <Image src="/final-logo.svg" alt="FocusX Logo" width={26} height={26} className="object-contain" />
             </div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">Welcome</h1>
+            <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Welcome</h1>
             <p className="text-sm text-slate-500 mt-1">{partnerIntent ? 'Sign in to list and manage your library' : 'Sign in or create your student account'}</p>
           </div>
 
@@ -559,7 +559,7 @@ export default function LoginPage() {
                   </button>
 
                   <div className="text-center">
-                    <h2 className="text-xl font-bold tracking-tight text-slate-900">Enter verification code</h2>
+                    <h2 className="text-xl font-semibold tracking-tight text-slate-900">Enter verification code</h2>
                     <p className="text-xs sm:text-sm text-slate-500 mt-1">
                       Sent via {otpChannel === 'WHATSAPP' ? 'WhatsApp' : 'SMS'} to{' '}
                       <span className="font-semibold text-slate-800">+91 {phone}</span>
@@ -570,7 +570,7 @@ export default function LoginPage() {
                   {previewOtp && (
                     <div className="flex items-center justify-center gap-2 py-1.5 px-3 bg-emerald-50 border border-emerald-200/80 rounded-lg text-emerald-800 text-xs font-medium">
                       <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                      <span>Sandbox OTP: <strong className="font-mono font-bold tracking-wider">{previewOtp}</strong></span>
+                      <span>Sandbox OTP: <strong className="font-mono font-semibold tracking-wider">{previewOtp}</strong></span>
                     </div>
                   )}
 
@@ -650,7 +650,7 @@ export default function LoginPage() {
               >
                 <form onSubmit={handleSaveName} className="space-y-4">
                   <div className="text-center mb-4">
-                    <h2 className="text-xl font-bold tracking-tight text-slate-900">What should we call you?</h2>
+                    <h2 className="text-xl font-semibold tracking-tight text-slate-900">What should we call you?</h2>
                     <p className="text-xs sm:text-sm text-slate-500 mt-1">Looks like you&apos;re new to FocusX!</p>
                   </div>
                   <Input 

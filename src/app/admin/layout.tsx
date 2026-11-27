@@ -96,7 +96,7 @@ async function AdminAuthWrapper({ children }: { children: React.ReactNode }) {
 
         {/* Main Content Area */}
         <div className="flex-1 flex flex-col md:pl-64 min-w-0">
-          <main className="flex-1 p-4 md:p-8 overflow-y-auto">
+          <main id="main-content" className="flex-1 p-4 md:p-8 overflow-y-auto">
             {children}
           </main>
         </div>

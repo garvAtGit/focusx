@@ -271,7 +271,7 @@ export function ScannerClient({ libraryId }: { libraryId: string }) {
               
               <div>
                 {lastResult.studentName && (
-                  <h3 className="text-xl font-bold text-foreground">
+                  <h3 className="text-xl font-semibold text-foreground">
                     {lastResult.studentName}
                   </h3>
                 )}

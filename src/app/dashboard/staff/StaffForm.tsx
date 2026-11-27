@@ -260,7 +260,7 @@ export function StaffForm({ libraryName }: StaffFormProps) {
       {/* Staff Phone & Identity Verification Section */}
       <div className="space-y-4">
         <div className="space-y-1.5">
-          <Label htmlFor="staff-phone" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+          <Label htmlFor="staff-phone" className="text-xs font-semibold text-muted-foreground">
             Staff Phone Number (OTP Verification Required) *
           </Label>
           <div className="flex gap-2">
@@ -304,7 +304,7 @@ export function StaffForm({ libraryName }: StaffFormProps) {
             </div>
           )}
           {verifiedIdToken && (
-            <div className="text-xs text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1.5 mt-1">
+            <div className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1.5 mt-1">
               <Check className="w-3.5 h-3.5" /> Phone Verified & Identity Confirmed
             </div>
           )}
@@ -315,21 +315,21 @@ export function StaffForm({ libraryName }: StaffFormProps) {
           <div className="p-4 rounded-2xl bg-muted/40 border border-border space-y-3 animate-in fade-in slide-in-from-top-2 duration-300">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold text-base uppercase shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-semibold text-base uppercase shrink-0">
                   {name ? name.slice(0, 2) : <ShieldCheck className="w-5 h-5" />}
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-sm text-foreground">
+                    <span className="font-semibold text-sm text-foreground">
                       {name || "New Staff Member"}
                     </span>
                     {candidateProfile?.digilockerVerified && (
-                      <span className="text-[10px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-full font-bold uppercase">
+                      <span className="text-xs bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-full font-semibold uppercase">
                         Verified Profile
                       </span>
                     )}
                     {candidateProfile && !candidateProfile.digilockerVerified && (
-                      <span className="text-[10px] bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 px-2 py-0.5 rounded-full font-bold uppercase">
+                      <span className="text-xs bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 px-2 py-0.5 rounded-full font-semibold uppercase">
                         Existing User
                       </span>
                     )}
@@ -343,7 +343,7 @@ export function StaffForm({ libraryName }: StaffFormProps) {
 
             {/* Editable name input if the user wants to adjust, or if new user with no name in DB */}
             <div className="space-y-1.5 pt-2 border-t border-border/60">
-              <Label htmlFor="staff-name" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              <Label htmlFor="staff-name" className="text-xs font-semibold text-muted-foreground">
                 Staff Name {name ? "" : "*"}
               </Label>
               <Input
@@ -354,7 +354,7 @@ export function StaffForm({ libraryName }: StaffFormProps) {
                 required={!name}
                 className="rounded-xl bg-background"
               />
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 {candidateProfile?.name
                   ? "Profile automatically fetched from platform database. You can keep or edit this name."
                   : "Please enter the staff member's full name to complete onboarding."}
@@ -375,7 +375,7 @@ export function StaffForm({ libraryName }: StaffFormProps) {
 
       {/* Role Template Selector */}
       <div className="space-y-2 pt-2 border-t border-border">
-        <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+        <Label className="text-xs font-semibold text-muted-foreground">
           Role Template Preset
         </Label>
         <div className="grid grid-cols-3 gap-2">
@@ -384,7 +384,7 @@ export function StaffForm({ libraryName }: StaffFormProps) {
               key={r}
               type="button"
               onClick={() => handleRoleChange(r)}
-              className={`py-2 px-3 text-xs font-bold rounded-xl border text-center transition-all ${
+              className={`py-2 px-3 text-xs font-semibold rounded-xl border text-center transition-all ${
                 role === r
                   ? "bg-primary text-primary-foreground border-primary shadow-sm"
                   : "bg-background text-muted-foreground border-border hover:bg-muted/50"
@@ -415,10 +415,10 @@ export function StaffForm({ libraryName }: StaffFormProps) {
       <div className="space-y-3 pt-2 border-t border-border">
         <div className="flex items-center justify-between">
           <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-foreground">
+            <span className="text-xs font-semibold text-foreground">
               Granular Permissions
             </span>
-            <span className="ml-2 text-xs px-2 py-0.5 bg-primary/10 text-primary rounded-full font-bold">
+            <span className="ml-2 text-xs px-2 py-0.5 bg-primary/10 text-primary rounded-full font-semibold">
               {selectedPermissions.length} Granted
             </span>
           </div>
@@ -463,7 +463,7 @@ export function StaffForm({ libraryName }: StaffFormProps) {
                   <button
                     type="button"
                     onClick={() => toggleGroupExpand(group.key)}
-                    className="flex items-center gap-2 text-left flex-1 font-bold text-xs text-foreground cursor-pointer"
+                    className="flex items-center gap-2 text-left flex-1 font-semibold text-xs text-foreground cursor-pointer"
                   >
                     {isExpanded ? (
                       <ChevronUp className="w-3.5 h-3.5 text-muted-foreground" />
@@ -471,7 +471,7 @@ export function StaffForm({ libraryName }: StaffFormProps) {
                       <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
                     )}
                     <span>{group.label}</span>
-                    <span className="text-[10px] px-1.5 py-0.5 bg-background border rounded font-semibold text-muted-foreground">
+                    <span className="text-xs px-1.5 py-0.5 bg-background border rounded font-semibold text-muted-foreground">
                       {selectedInGroup}/{groupPermIds.length}
                     </span>
                   </button>
@@ -479,7 +479,7 @@ export function StaffForm({ libraryName }: StaffFormProps) {
                   <button
                     type="button"
                     onClick={() => toggleGroupAll(group.key)}
-                    className="text-[11px] text-muted-foreground hover:text-foreground font-semibold px-2 py-0.5 rounded hover:bg-background transition-colors flex items-center gap-1"
+                    className="text-xs text-muted-foreground hover:text-foreground font-semibold px-2 py-0.5 rounded hover:bg-background transition-colors flex items-center gap-1"
                   >
                     {allSelected ? (
                       <>
@@ -518,7 +518,7 @@ export function StaffForm({ libraryName }: StaffFormProps) {
                             <span className="font-semibold block truncate text-foreground">
                               {perm.label}
                             </span>
-                            <span className="text-[10px] text-muted-foreground block line-clamp-1">
+                            <span className="text-xs text-muted-foreground block line-clamp-1">
                               {perm.description}
                             </span>
                           </div>
@@ -536,7 +536,7 @@ export function StaffForm({ libraryName }: StaffFormProps) {
       <button
         type="submit"
         disabled={loading || !verifiedIdToken || selectedPermissions.length === 0}
-        className="w-full bg-primary text-primary-foreground font-bold py-3 rounded-xl hover:bg-primary/90 transition-all flex items-center justify-center gap-2 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+        className="w-full bg-primary text-primary-foreground font-semibold py-3 rounded-xl hover:bg-primary/90 transition-all flex items-center justify-center gap-2 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
       >
         {loading && <Loader2 className="w-4 h-4 animate-spin" />}
         {loading ? "Authorizing Staff..." : `Confirm & Add Staff (${selectedPermissions.length} Perms)`}

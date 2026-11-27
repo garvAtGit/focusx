@@ -23,7 +23,7 @@ export default function NotificationsError({
         <div className="w-12 h-12 rounded-full bg-red-500/10 text-red-500 flex items-center justify-center mx-auto mb-4">
           <AlertCircle className="w-6 h-6" />
         </div>
-        <h2 className="text-xl font-heading font-bold text-foreground mb-2">
+        <h2 className="text-xl font-heading font-semibold text-foreground mb-2">
           Unable to Load Notifications
         </h2>
         <p className="text-sm text-muted-foreground mb-6">

@@ -74,7 +74,7 @@ export default function PlanTimeline({
 
   return (
     <div className="mt-3 pt-3 border-t border-border/60 space-y-2.5">
-      <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+      <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground">
         <span>Plan Timeline</span>
         {isPaused ? (
           <span className="flex items-center gap-1 text-amber-600 dark:text-amber-400">
@@ -164,7 +164,7 @@ export default function PlanTimeline({
       </div>
 
       {/* ── Date labels ── */}
-      <div className="flex justify-between text-[10px] font-medium text-muted-foreground">
+      <div className="flex justify-between text-xs font-medium text-muted-foreground">
         <span className="flex items-center gap-1">
           <Calendar className="w-3 h-3" />
           {fmtShort(startTime)}
@@ -182,19 +182,19 @@ export default function PlanTimeline({
       {(pausedAt || totalPausedDays > 0) && (
         <div className="flex flex-wrap gap-1.5 pt-0.5">
           {pausedAt && (
-            <span className="inline-flex items-center gap-1 text-[10px] font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20 px-2 py-0.5 rounded-full">
+            <span className="inline-flex items-center gap-1 text-xs font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20 px-2 py-0.5 rounded-full">
               <PauseCircle className="w-3 h-3" />
               Paused {fmtShort(pausedAt)}
             </span>
           )}
           {resumedAt && !isPaused && (
-            <span className="inline-flex items-center gap-1 text-[10px] font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-full">
+            <span className="inline-flex items-center gap-1 text-xs font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-full">
               <PlayCircle className="w-3 h-3" />
               Resumed {fmtShort(resumedAt)}
             </span>
           )}
           {totalPausedDays > 0 && (
-            <span className="inline-flex items-center gap-1 text-[10px] font-semibold bg-blue-500/10 text-blue-700 dark:text-blue-400 border border-blue-500/20 px-2 py-0.5 rounded-full">
+            <span className="inline-flex items-center gap-1 text-xs font-semibold bg-blue-500/10 text-blue-700 dark:text-blue-400 border border-blue-500/20 px-2 py-0.5 rounded-full">
               +{totalPausedDays}d extended
             </span>
           )}

@@ -358,7 +358,7 @@ export default async function StudentDashboardPage({
       {hasPledged && (
         <div className="bg-amber-950/20 border border-amber-600/30 text-amber-200 text-xs px-4 py-2.5 rounded-xl flex items-center justify-between mb-6">
           <span>❄️ Winter Arc Challenge Enrolled (Oct 6 – Nov 6)</span>
-          <Link href="/student/dashboard" className="font-bold underline text-amber-400 hover:text-amber-200">
+          <Link href="/student/dashboard" className="font-semibold underline text-amber-400 hover:text-amber-200">
             View Cozy Winter Arc →
           </Link>
         </div>
@@ -395,7 +395,7 @@ export default async function StudentDashboardPage({
             <div className="space-y-4">
               <div>
                 <p className="text-sm text-muted-foreground mb-1">FocusX ID</p>
-                <div className="bg-muted px-4 py-2 rounded-lg font-mono font-bold text-lg tracking-widest text-center text-foreground border border-border/50 select-all">
+                <div className="bg-muted px-4 py-2 rounded-lg font-mono font-semibold text-lg tracking-widest text-center text-foreground border border-border/50 select-all">
                   {student.uniqueId}
                 </div>
                 <p className="text-xs text-center text-muted-foreground mt-2">
@@ -419,14 +419,14 @@ export default async function StudentDashboardPage({
 
         {/* Bookings Section */}
         <div className="lg:col-span-2 space-y-8">
-            <h2 className="text-2xl font-heading font-bold text-foreground mb-4">Active Bookings</h2>
+            <h2 className="text-2xl font-heading font-semibold text-foreground mb-4">Active Bookings</h2>
 
             {activeBookings.length === 0 ? (
               <div className="bg-card rounded-2xl border border-dashed border-border p-8 text-center shadow-sm">
                 <BookOpen className="w-12 h-12 text-muted-foreground opacity-50 mx-auto mb-4" />
-                <h3 className="text-lg font-bold text-foreground">No Active Bookings</h3>
+                <h3 className="text-lg font-semibold text-foreground">No Active Bookings</h3>
                 <p className="text-muted-foreground text-sm mt-1 mb-6">You don&apos;t have any ongoing library subscriptions.</p>
-                <Link href="/libraries" className="bg-primary text-primary-foreground px-6 py-2.5 rounded-lg font-bold text-sm hover:opacity-90 transition-opacity inline-flex items-center gap-2">
+                <Link href="/libraries" className="bg-primary text-primary-foreground px-6 py-2.5 rounded-lg font-semibold text-sm hover:opacity-90 transition-opacity inline-flex items-center gap-2">
                   <MapPin className="w-4 h-4" /> Find a Library
                 </Link>
               </div>
@@ -480,7 +480,7 @@ export default async function StudentDashboardPage({
                   <div key={booking.id} className="bg-card rounded-2xl border border-border overflow-hidden shadow-sm flex flex-col">
                     {/* Header: Status & Date */}
                     <div className="bg-muted/30 px-6 py-3 border-b border-border flex justify-between items-center">
-                      <span className={`text-xs font-bold px-2.5 py-0.5 rounded uppercase tracking-wider ${booking.isPaused ? 'bg-amber-500/10 text-amber-600 border border-amber-500/20' : booking.status === 'CONFIRMED' ? 'bg-success/10 text-success' : 'bg-warning/10 text-warning'}`}>
+                      <span className={`text-xs font-semibold px-2.5 py-0.5 rounded ${booking.isPaused ? 'bg-amber-500/10 text-amber-600 border border-amber-500/20' : booking.status === 'CONFIRMED' ? 'bg-success/10 text-success' : 'bg-warning/10 text-warning'}`}>
                         {booking.isPaused ? 'PAUSED' : booking.status}
                       </span>
                       <span className="text-xs text-muted-foreground font-medium flex items-center gap-1.5">
@@ -490,7 +490,7 @@ export default async function StudentDashboardPage({
 
                     {/* Title & Location */}
                     <div className="p-6 pb-4">
-                      <Link href={`/library/${booking.libraryId}`} className="text-2xl font-black text-foreground hover:underline inline-block mb-1">
+                      <Link href={`/library/${booking.libraryId}`} className="text-2xl font-semibold text-foreground hover:underline inline-block mb-1">
                         {booking.library.name}
                       </Link>
                       <div className="flex items-center gap-1.5 text-foreground/70 text-sm">
@@ -503,13 +503,13 @@ export default async function StudentDashboardPage({
                       <div className="bg-background rounded-xl border border-border p-5 flex flex-col sm:flex-row justify-between gap-5">
                         <div className="space-y-4">
                           <div>
-                            <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold mb-1">Plan details</p>
-                            <p className="text-base font-bold text-foreground">{booking.plan.name} <span className="text-muted-foreground font-normal mx-1">•</span> <span className="text-primary">₹{calculateTotalAmount(booking)}</span></p>
+                            <p className="text-xs text-muted-foreground font-semibold mb-1">Plan details</p>
+                            <p className="text-base font-semibold text-foreground">{booking.plan.name} <span className="text-muted-foreground font-normal mx-1">•</span> <span className="text-primary">₹{calculateTotalAmount(booking)}</span></p>
                           </div>
                           <div className="flex flex-col gap-2">
                             <div className="flex items-center gap-2.5 text-foreground/80 text-sm">
                               <Calendar className="w-4 h-4 text-muted-foreground" />
-                              <span>Valid: <strong className="text-foreground">{formatDate(booking.startTime)}</strong> to <strong className="text-foreground">{formatDate(booking.endTime)}</strong> <span className={`ml-1 text-xs font-bold ${daysLeft <= 3 ? 'text-rose-500' : daysLeft <= 7 ? 'text-amber-500' : 'text-primary'}`}>({daysLeft} days left)</span></span>
+                              <span>Valid: <strong className="text-foreground">{formatDate(booking.startTime)}</strong> to <strong className="text-foreground">{formatDate(booking.endTime)}</strong> <span className={`ml-1 text-xs font-semibold ${daysLeft <= 3 ? 'text-rose-500' : daysLeft <= 7 ? 'text-amber-500' : 'text-primary'}`}>({daysLeft} days left)</span></span>
                             </div>
                             <div className="flex items-center gap-2.5 text-foreground/80 text-sm">
                               <Clock className="w-4 h-4 text-muted-foreground" />
@@ -544,8 +544,8 @@ export default async function StudentDashboardPage({
 
                           {booking.hasLocker && (
                             <div className="bg-transparent border border-border px-5 py-3 rounded-xl text-center min-w-[90px]">
-                              <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold mb-0.5">Locker</p>
-                              <p className="text-base font-bold text-foreground">
+                              <p className="text-xs text-muted-foreground font-semibold mb-0.5">Locker</p>
+                              <p className="text-base font-semibold text-foreground">
                                 {booking.standaloneLocker ? booking.standaloneLocker.name : "Attached"}
                               </p>
                             </div>
@@ -595,13 +595,13 @@ export default async function StudentDashboardPage({
           {/* Past Bookings */}
           {pastBookings.length > 0 && (
             <div>
-              <h2 className="text-2xl font-heading font-bold text-foreground mb-4">Past Bookings</h2>
+              <h2 className="text-2xl font-heading font-semibold text-foreground mb-4">Past Bookings</h2>
 
               <div className="space-y-3">
                 {pastBookings.map((booking) => (
                   <div key={booking.id} className="bg-card rounded-xl border border-border p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 opacity-75 hover:opacity-100 transition-opacity">
                     <div>
-                      <h3 className="font-bold text-foreground">{booking.library.name}</h3>
+                      <h3 className="font-semibold text-foreground">{booking.library.name}</h3>
                       <div className="flex items-center gap-4 text-sm mt-1">
                         <span className="text-muted-foreground flex items-center gap-1">
                           <Calendar className="w-3.5 h-3.5" /> Expired {formatDate(booking.endTime)}

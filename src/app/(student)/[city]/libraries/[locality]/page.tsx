@@ -241,7 +241,7 @@ async function LibraryList({
         />
       )}
       <div className="flex items-center justify-between mb-8">
-        <h1 className="text-2xl font-bold tracking-tight text-foreground font-heading">
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground font-heading">
           {query
             ? `Results for "${query}" in ${displayLocality}, ${displayCity}`
             : `${localityCount} libraries in ${displayLocality}, ${displayCity}`}
@@ -305,7 +305,7 @@ async function LibraryList({
                     }} 
                   />
 
-                  <div className="absolute top-3 left-3 bg-white/95 px-2 py-0.5 rounded-md text-xs font-bold border border-black/5 shadow-sm z-10 text-black">
+                  <div className="absolute top-3 left-3 bg-white/95 px-2 py-0.5 rounded-md text-xs font-semibold border border-black/5 shadow-sm z-10 text-black">
                     Verified
                   </div>
                 </div>
@@ -314,7 +314,7 @@ async function LibraryList({
                   <p className="text-[13px] text-slate-700">{minPrice > 0 ? 'Listed plans from ₹' + minPrice : 'See listed plans'}</p>
                   <p className="text-[13px] text-slate-700">{library.openingTime && library.closingTime ? library.openingTime + '–' + library.closingTime : 'Hours not listed'}</p>
                   <p className="text-[13px] text-slate-700">{availability.get(library.id) ?? 0} unheld seats right now; checked again for your dates.</p>
-                  <h3 className="font-bold text-[15px] truncate text-foreground leading-snug tracking-tight">
+                  <h3 className="font-semibold text-[15px] truncate text-foreground leading-snug tracking-tight">
                     {library.name}
                   </h3>
                   <p className="text-[13px] text-muted-foreground truncate">{libraryLocality}</p>

@@ -173,7 +173,7 @@ export function BookingClient({
       <div className="lg:col-span-2 space-y-6">
         <div className="bg-card rounded-2xl border border-border p-6 shadow-sm">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 gap-4">
-            <h2 className="text-xl font-bold text-foreground">Select a Seat</h2>
+            <h2 className="text-xl font-semibold text-foreground">Select a Seat</h2>
           </div>
           
           <div className="bg-muted/10 p-6 rounded-xl border border-border/50 overflow-x-auto">
@@ -192,7 +192,7 @@ export function BookingClient({
       {/* Right Column: Checkout Options */}
       <div className="space-y-6">
         <div className="bg-card rounded-2xl border border-border p-6 shadow-sm">
-          <h2 className="text-xl font-bold text-foreground mb-4">Plan Details</h2>
+          <h2 className="text-xl font-semibold text-foreground mb-4">Plan Details</h2>
           
           {error && (
             <div className="bg-destructive/10 text-destructive text-sm font-medium p-3 rounded-lg mb-4 border border-destructive/20">
@@ -221,11 +221,11 @@ export function BookingClient({
                           className="text-primary focus:ring-primary accent-primary" 
                         />
                         <div>
-                          <p className="font-bold text-sm">{plan.name}</p>
+                          <p className="font-semibold text-sm">{plan.name}</p>
                           <p className="text-xs text-muted-foreground">{plural(plan.validityDays, "day")}</p>
                         </div>
                       </div>
-                      <span className="font-bold text-sm">₹{plan.price}</span>
+                      <span className="font-semibold text-sm">₹{plan.price}</span>
                     </label>
                   ))}
                 </div>
@@ -235,7 +235,7 @@ export function BookingClient({
             {selectedSeat && (
               <div className="p-3 bg-muted/50 rounded-xl border border-border flex justify-between items-center text-sm">
                 <span className="font-medium text-muted-foreground">Selected Seat:</span>
-                <span className="font-bold">{selectedSeat.id}</span>
+                <span className="font-semibold">{selectedSeat.id}</span>
               </div>
             )}
 
@@ -247,12 +247,12 @@ export function BookingClient({
                 <label className={`border rounded-xl p-3 flex flex-col items-center gap-2 cursor-pointer transition-colors relative overflow-hidden ${paymentMethod === 'ONLINE' ? 'border-primary bg-primary/5' : 'border-border bg-background hover:border-primary/50'}`}>
                   <input type="radio" name="payment" checked={paymentMethod === 'ONLINE'} onChange={() => setPaymentMethod('ONLINE')} className="absolute opacity-0" />
                   <CreditCard className={`w-6 h-6 ${paymentMethod === 'ONLINE' ? 'text-primary' : 'text-muted-foreground'}`} />
-                  <span className={`text-sm font-bold ${paymentMethod === 'ONLINE' ? 'text-primary' : 'text-muted-foreground'}`}>Pay Online</span>
+                  <span className={`text-sm font-semibold ${paymentMethod === 'ONLINE' ? 'text-primary' : 'text-muted-foreground'}`}>Pay Online</span>
                 </label>
                 <label className={`border rounded-xl p-3 flex flex-col items-center gap-2 cursor-pointer transition-colors relative overflow-hidden ${paymentMethod === 'RECEPTION' ? 'border-primary bg-primary/5' : 'border-border bg-background hover:border-primary/50'}`}>
                   <input type="radio" name="payment" checked={paymentMethod === 'RECEPTION'} onChange={() => setPaymentMethod('RECEPTION')} className="absolute opacity-0" />
                   <Wallet className={`w-6 h-6 ${paymentMethod === 'RECEPTION' ? 'text-primary' : 'text-muted-foreground'}`} />
-                  <span className={`text-sm font-bold ${paymentMethod === 'RECEPTION' ? 'text-primary' : 'text-muted-foreground'}`}>Reception</span>
+                  <span className={`text-sm font-semibold ${paymentMethod === 'RECEPTION' ? 'text-primary' : 'text-muted-foreground'}`}>Reception</span>
                 </label>
               </div>
             </div>
@@ -261,7 +261,7 @@ export function BookingClient({
           <div className="mt-8 space-y-4">
             <div className="flex justify-between items-center text-lg">
               <span className="font-medium text-foreground">Total</span>
-              <span className="font-bold text-3xl text-foreground">₹{totalAmount}</span>
+              <span className="font-semibold text-3xl text-foreground">₹{totalAmount}</span>
             </div>
             <button 
               onClick={handleCheckout}

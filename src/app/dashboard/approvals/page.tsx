@@ -39,7 +39,7 @@ export default async function PendingApprovalsPage() {
   return (
     <div className="max-w-6xl mx-auto space-y-8">
       <div>
-        <h1 className="text-3xl font-heading font-bold text-foreground">Pending Approvals</h1>
+        <h1 className="text-3xl font-heading font-semibold text-foreground">Pending Approvals</h1>
         <p className="text-muted-foreground mt-1">Review and approve &ldquo;Pay at Reception&rdquo; requests.</p>
       </div>
 
@@ -49,7 +49,7 @@ export default async function PendingApprovalsPage() {
             <div className="w-16 h-16 bg-muted/50 rounded-full flex items-center justify-center text-muted-foreground mb-4">
               <Clock className="w-8 h-8 opacity-50" />
             </div>
-            <h3 className="text-xl font-bold text-foreground mb-2">No pending requests</h3>
+            <h3 className="text-xl font-semibold text-foreground mb-2">No pending requests</h3>
             <p className="text-muted-foreground">When students request a seat via &ldquo;Pay at Reception&rdquo;, it will appear here for your approval.</p>
           </div>
         ) : (
@@ -95,7 +95,7 @@ export default async function PendingApprovalsPage() {
                       {b.standaloneLocker && <div className="text-xs text-primary font-medium">Standalone Locker {b.standaloneLocker.name}</div>}
                     </td>
                     <td className="p-4">
-                      <div className="font-bold text-foreground">
+                      <div className="font-semibold text-foreground">
                         ₹{calculateBookingTotal(b).toLocaleString()}
                       </div>
                     </td>

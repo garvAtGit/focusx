@@ -66,10 +66,10 @@ export default function LibrarianOnboarding() {
     <div className="min-h-screen bg-background flex flex-col">
       <header className="h-16 border-b border-border bg-card flex items-center px-6 gap-2 group">
         <Image src="/final-logo.svg" alt="FocusX Logo" width={48} height={48} className="object-contain" />
-        <div className="text-xl font-heading font-bold text-primary hidden sm:block">FocusX for Partners</div>
+        <div className="text-xl font-heading font-semibold text-primary hidden sm:block">FocusX for Partners</div>
       </header>
 
-      <main className="flex-1 flex items-center justify-center p-4">
+      <main id="main-content" className="flex-1 flex items-center justify-center p-4">
         <div className="max-w-3xl w-full">
           
           {/* Progress Bar */}
@@ -79,15 +79,15 @@ export default function LibrarianOnboarding() {
               <div className="absolute left-0 top-1/2 -translate-y-1/2 h-1 bg-primary -z-10 rounded-full transition-all duration-300" style={{ width: `${((step - 1) / 2) * 100}%` }} />
               
               {[1, 2, 3].map((num) => (
-                <div key={num} className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm transition-colors shadow-sm ${step >= num ? 'bg-primary text-primary-foreground' : 'bg-card text-muted-foreground border-2 border-muted'}`}>
+                <div key={num} className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold text-sm transition-colors shadow-sm ${step >= num ? 'bg-primary text-primary-foreground' : 'bg-card text-muted-foreground border-2 border-muted'}`}>
                   {step > num ? <CheckCircle2 className="w-5 h-5" /> : num}
                 </div>
               ))}
             </div>
             <div className="flex justify-between mt-2 px-1">
-              <span className={`text-xs font-bold uppercase tracking-wider ${step >= 1 ? 'text-primary' : 'text-muted-foreground'}`}>Basics</span>
-              <span className={`text-xs font-bold uppercase tracking-wider ${step >= 2 ? 'text-primary' : 'text-muted-foreground'}`}>Location</span>
-              <span className={`text-xs font-bold uppercase tracking-wider ${step >= 3 ? 'text-primary' : 'text-muted-foreground'}`}>Payments</span>
+              <span className={`text-xs font-semibold ${step >= 1 ? 'text-primary' : 'text-muted-foreground'}`}>Basics</span>
+              <span className={`text-xs font-semibold ${step >= 2 ? 'text-primary' : 'text-muted-foreground'}`}>Location</span>
+              <span className={`text-xs font-semibold ${step >= 3 ? 'text-primary' : 'text-muted-foreground'}`}>Payments</span>
             </div>
           </div>
 
@@ -102,7 +102,7 @@ export default function LibrarianOnboarding() {
                   <div className="mb-6 flex items-center gap-3">
                     <Building2 className="w-8 h-8 text-primary" />
                     <div>
-                      <h2 className="text-2xl font-heading font-bold text-foreground">Library Details</h2>
+                      <h2 className="text-2xl font-heading font-semibold text-foreground">Library Details</h2>
                       <p className="text-muted-foreground">Let&apos;s start with the basics of your establishment.</p>
                     </div>
                   </div>
@@ -154,7 +154,7 @@ export default function LibrarianOnboarding() {
                   <div className="mb-6 flex items-center gap-3">
                     <MapPin className="w-8 h-8 text-primary" />
                     <div>
-                      <h2 className="text-2xl font-heading font-bold text-foreground">Location & Capacity</h2>
+                      <h2 className="text-2xl font-heading font-semibold text-foreground">Location & Capacity</h2>
                       <p className="text-muted-foreground">Help students find your library easily.</p>
                     </div>
                   </div>
@@ -198,7 +198,7 @@ export default function LibrarianOnboarding() {
                   <div className="mb-6 flex items-center gap-3">
                     <CheckCircle2 className="w-8 h-8 text-primary" />
                     <div>
-                      <h2 className="text-2xl font-heading font-bold text-foreground">Review & Submit</h2>
+                      <h2 className="text-2xl font-heading font-semibold text-foreground">Review & Submit</h2>
                       <p className="text-muted-foreground">Almost done! Submit your details to create your library.</p>
                     </div>
                   </div>
@@ -220,13 +220,13 @@ export default function LibrarianOnboarding() {
                 <div className="mb-6 flex items-center gap-3">
                   <CreditCard className="w-8 h-8 text-success" />
                   <div>
-                    <h2 className="text-2xl font-heading font-bold text-foreground">Payments & KYC</h2>
+                    <h2 className="text-2xl font-heading font-semibold text-foreground">Payments & KYC</h2>
                     <p className="text-muted-foreground">Library created successfully! Setup your account to receive payouts securely.</p>
                   </div>
                 </div>
 
                 <div className="bg-primary/5 border border-primary/20 rounded-xl p-6 text-center space-y-4">
-                  <h3 className="font-bold text-foreground text-lg">Upload Passbook / KYC Document</h3>
+                  <h3 className="font-semibold text-foreground text-lg">Upload Passbook / KYC Document</h3>
                   <p className="text-muted-foreground text-sm max-w-md mx-auto">
                     Please upload a photo of your bank passbook or cancelled cheque to verify your library.
                   </p>
@@ -257,13 +257,13 @@ export default function LibrarianOnboarding() {
                     <div className="max-w-xs mx-auto border border-success/30 bg-success/10 p-4 rounded-xl flex items-center gap-3">
                       <Check className="w-6 h-6 text-success shrink-0" />
                       <div className="text-left">
-                        <p className="font-bold text-success text-sm">Passbook Uploaded</p>
+                        <p className="font-semibold text-success text-sm">Passbook Uploaded</p>
                         <p className="text-xs text-success/80 truncate">{passbookUrl.split('/').pop()}</p>
                       </div>
                     </div>
                   )}
 
-                  <button onClick={handleVerifyKYC} disabled={loading || uploadingImage || !passbookUrl} className="bg-[#02042B] hover:bg-[#02042B]/90 text-white font-bold px-6 py-3 rounded-xl transition-colors mt-4 flex items-center justify-center gap-2 w-full max-w-xs mx-auto disabled:opacity-50">
+                  <button onClick={handleVerifyKYC} disabled={loading || uploadingImage || !passbookUrl} className="bg-[#02042B] hover:bg-[#02042B]/90 text-white font-semibold px-6 py-3 rounded-xl transition-colors mt-4 flex items-center justify-center gap-2 w-full max-w-xs mx-auto disabled:opacity-50">
                     {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : null}
                     Submit KYC Verification
                   </button>

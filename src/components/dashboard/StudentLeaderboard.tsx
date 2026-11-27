@@ -54,7 +54,7 @@ export function StudentLeaderboard({ libraryName, leaderboards }: StudentLeaderb
             <button
               key={t}
               onClick={() => setLeaderboardTimeline(t)}
-              className={`flex-1 text-[11px] font-bold py-1.5 rounded-lg capitalize transition-colors ${
+              className={`flex-1 text-xs font-semibold py-1.5 rounded-lg capitalize transition-colors ${
                 leaderboardTimeline === t 
                   ? 'bg-white text-slate-900 shadow-sm border border-slate-100' 
                   : 'text-slate-500 hover:text-slate-700'
@@ -68,7 +68,7 @@ export function StudentLeaderboard({ libraryName, leaderboards }: StudentLeaderb
         {/* Date Range Banner */}
         <div className="flex items-center gap-1.5 text-xs text-slate-500 font-medium px-3 py-1.5 bg-slate-50/80 rounded-xl border border-slate-100 w-fit">
           <Calendar className="w-3.5 h-3.5 text-blue-500 shrink-0" />
-          <span className="font-semibold text-slate-700 text-[11px]">
+          <span className="font-semibold text-slate-700 text-xs">
             {leaderboardTimeline === 'today' && format(now, 'EEE, d MMM')}
             {leaderboardTimeline === 'week' && `${format(weekStart, 'd MMM')} – ${format(weekEnd, 'd MMM')}`}
             {leaderboardTimeline === 'month' && `${format(monthStart, 'd MMM')} – ${format(monthEnd, 'd MMM')}`}
@@ -106,7 +106,7 @@ export function StudentLeaderboard({ libraryName, leaderboards }: StudentLeaderb
                 {isExtraRow && <div className="h-px bg-slate-100 my-4" />}
                 
                 <div className={`flex items-center gap-3 ${isExtraRow ? 'opacity-90' : ''}`}>
-                  <div className={`w-6 text-center font-bold text-sm ${student.rank === 1 ? 'text-amber-500' : student.rank === 2 ? 'text-slate-400' : student.rank === 3 ? 'text-amber-700' : 'text-slate-300'}`}>
+                  <div className={`w-6 text-center font-semibold text-sm ${student.rank === 1 ? 'text-amber-500' : student.rank === 2 ? 'text-slate-400' : student.rank === 3 ? 'text-amber-700' : 'text-slate-300'}`}>
                     {student.rank}
                   </div>
                   
@@ -116,16 +116,16 @@ export function StudentLeaderboard({ libraryName, leaderboards }: StudentLeaderb
                     ) : (
                       student.isCurrentUser 
                         ? <UserIcon className="w-5 h-5 text-blue-500" />
-                        : <span className="text-slate-400 font-bold text-sm">{student.name.charAt(0)}</span>
+                        : <span className="text-slate-400 font-semibold text-sm">{student.name.charAt(0)}</span>
                     )}
                   </div>
                   
                   <div className="flex-1 min-w-0">
-                    <h3 className={`font-bold text-sm truncate ${student.isCurrentUser ? 'text-blue-600' : 'text-slate-900'}`}>
+                    <h3 className={`font-semibold text-sm truncate ${student.isCurrentUser ? 'text-blue-600' : 'text-slate-900'}`}>
                       {displayName}
                     </h3>
                     {student.username && (
-                      <p className="text-[11px] font-mono text-slate-400 font-medium">@{student.username}</p>
+                      <p className="text-xs font-mono text-slate-400 font-medium">@{student.username}</p>
                     )}
                     <div className="flex items-center gap-1 mt-0.5">
                       <div className="h-1.5 bg-slate-100 rounded-full w-full max-w-[100px] overflow-hidden">
@@ -138,7 +138,7 @@ export function StudentLeaderboard({ libraryName, leaderboards }: StudentLeaderb
                   </div>
                   
                   <div className="text-right">
-                    <span className={`font-bold text-sm ${student.isCurrentUser ? 'text-blue-600' : 'text-slate-900'}`}>
+                    <span className={`font-semibold text-sm ${student.isCurrentUser ? 'text-blue-600' : 'text-slate-900'}`}>
                       {hrs > 0 ? `${hrs}h ` : ''}{mins}m
                     </span>
                   </div>

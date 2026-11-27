@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <main className="container mx-auto min-h-[70vh] max-w-4xl px-6 py-16">
-      <h1 className="font-heading text-4xl font-black text-foreground">
+      <h1 className="font-heading text-4xl font-semibold text-foreground">
         Contact FocusX
       </h1>
       <p className="mt-3 max-w-2xl text-muted-foreground">
@@ -24,7 +24,7 @@ export default function ContactPage() {
           className="rounded-2xl border border-border bg-card p-6 transition-colors hover:border-primary/40"
         >
           <Mail className="h-6 w-6 text-primary" />
-          <h2 className="mt-4 text-lg font-bold text-foreground">Email support</h2>
+          <h2 className="mt-4 text-lg font-semibold text-foreground">Email support</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             focusdesk.in@gmail.com
           </p>
@@ -32,7 +32,7 @@ export default function ContactPage() {
 
         <div className="rounded-2xl border border-border bg-card p-6">
           <MessageSquareText className="h-6 w-6 text-primary" />
-          <h2 className="mt-4 text-lg font-bold text-foreground">Send feedback</h2>
+          <h2 className="mt-4 text-lg font-semibold text-foreground">Send feedback</h2>
           <div className="mt-2">
             <GlobalFeedbackModal />
           </div>

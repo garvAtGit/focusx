@@ -240,16 +240,16 @@ export function StaffManagementList({
                 {/* Left: Info */}
                 <div className="space-y-1.5">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="font-bold text-base text-foreground">{staff.name}</h3>
+                    <h3 className="font-semibold text-base text-foreground">{staff.name}</h3>
                     {isCurrentUser && (
-                      <span className="text-[10px] font-bold px-1.5 py-0.5 bg-muted text-muted-foreground rounded">
+                      <span className="text-xs font-semibold px-1.5 py-0.5 bg-muted text-muted-foreground rounded">
                         You
                       </span>
                     )}
 
                     {/* Role Badge */}
                     <span
-                      className={`text-[10px] uppercase tracking-wider font-bold px-2.5 py-0.5 rounded-full ${
+                      className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${
                         staff.role === "MANAGER"
                           ? "bg-purple-500/10 text-purple-700 dark:text-purple-300 border border-purple-500/20"
                           : staff.role === "CUSTOM"
@@ -262,11 +262,11 @@ export function StaffManagementList({
 
                     {/* Status Badge */}
                     <span
-                      className={`text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full ${
+                      className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
                         staff.status === "ACTIVE"
                           ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
                           : staff.status === "SUSPENDED"
-                          ? "bg-amber-500/15 text-amber-700 dark:text-amber-400 font-black"
+                          ? "bg-amber-500/15 text-amber-700 dark:text-amber-400 font-semibold"
                           : staff.status === "INVITED"
                           ? "bg-sky-500/10 text-sky-600"
                           : "bg-destructive/10 text-destructive"
@@ -381,8 +381,8 @@ export function StaffManagementList({
               return (
                 <div key={group.key} className="border border-border rounded-xl p-3 bg-muted/20">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="font-bold text-xs text-foreground">{group.label}</span>
-                    <span className="text-[10px] px-2 py-0.5 bg-background border rounded font-semibold text-muted-foreground">
+                    <span className="font-semibold text-xs text-foreground">{group.label}</span>
+                    <span className="text-xs px-2 py-0.5 bg-background border rounded font-semibold text-muted-foreground">
                       {grantedInGroup.length}/{group.permissions.length}
                     </span>
                   </div>
@@ -426,14 +426,14 @@ export function StaffManagementList({
           <div className="flex-1 overflow-y-auto space-y-4 py-2 pr-1">
             {/* Role Preset Tabs */}
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold uppercase text-muted-foreground">Role Preset</Label>
+              <Label className="text-xs font-semibold uppercase text-muted-foreground">Role Preset</Label>
               <div className="grid grid-cols-3 gap-2">
                 {(["RECEPTIONIST", "MANAGER", "CUSTOM"] as StaffRole[]).map((r) => (
                   <button
                     key={r}
                     type="button"
                     onClick={() => handleEditRoleChange(r)}
-                    className={`py-1.5 px-2 text-xs font-bold rounded-lg border text-center transition-all ${
+                    className={`py-1.5 px-2 text-xs font-semibold rounded-lg border text-center transition-all ${
                       editRole === r
                         ? "bg-primary text-primary-foreground border-primary"
                         : "bg-background text-muted-foreground border-border hover:bg-muted/50"
@@ -462,20 +462,20 @@ export function StaffManagementList({
 
             {/* Permissions Matrix */}
             <div className="space-y-2 border-t pt-2">
-              <div className="flex items-center justify-between text-xs font-bold">
+              <div className="flex items-center justify-between text-xs font-semibold">
                 <span>Effective Permissions ({editPermissions.length})</span>
                 <div className="flex gap-2">
                   <button
                     type="button"
                     onClick={() => setEditPermissions(ALL_PERMISSIONS)}
-                    className="text-primary hover:underline text-[11px]"
+                    className="text-primary hover:underline text-xs"
                   >
                     All
                   </button>
                   <button
                     type="button"
                     onClick={() => setEditPermissions([])}
-                    className="text-muted-foreground hover:underline text-[11px]"
+                    className="text-muted-foreground hover:underline text-xs"
                   >
                     Clear
                   </button>
@@ -491,9 +491,9 @@ export function StaffManagementList({
 
                   return (
                     <div key={group.key} className="border rounded-lg p-2.5 bg-muted/20 text-xs">
-                      <div className="flex items-center justify-between mb-1.5 font-bold">
+                      <div className="flex items-center justify-between mb-1.5 font-semibold">
                         <span>{group.label}</span>
-                        <span className="text-[10px] text-muted-foreground font-mono">
+                        <span className="text-xs text-muted-foreground font-mono">
                           {selectedCount}/{groupPermIds.length}
                         </span>
                       </div>
@@ -503,7 +503,7 @@ export function StaffManagementList({
                           return (
                             <label
                               key={perm.id}
-                              className={`flex items-center gap-2 p-1.5 rounded border text-[11px] cursor-pointer transition-colors ${
+                              className={`flex items-center gap-2 p-1.5 rounded border text-xs cursor-pointer transition-colors ${
                                 isChecked
                                   ? "bg-primary/5 border-primary/30 text-foreground font-semibold"
                                   : "bg-background border-border/50 text-muted-foreground"
@@ -633,17 +633,17 @@ export function StaffManagementList({
               auditLogs.map((log) => (
                 <div key={log.id} className="p-3 border rounded-xl bg-muted/20 space-y-1 text-xs">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-foreground">{log.action}</span>
-                    <span className="text-[10px] text-muted-foreground">
+                    <span className="font-semibold text-foreground">{log.action}</span>
+                    <span className="text-xs text-muted-foreground">
                       {new Date(log.createdAt).toLocaleDateString()} {new Date(log.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </span>
                   </div>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     By: <span className="font-semibold text-foreground">{log.actorName}</span>
                   </p>
-                  {log.reason && <p className="text-[11px] italic text-muted-foreground">{log.reason}</p>}
+                  {log.reason && <p className="text-xs italic text-muted-foreground">{log.reason}</p>}
                   {log.newPerms && (
-                    <p className="text-[10px] text-muted-foreground font-mono">
+                    <p className="text-xs text-muted-foreground font-mono">
                       Perms Count: {log.newPerms.length}
                     </p>
                   )}

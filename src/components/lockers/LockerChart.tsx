@@ -56,10 +56,10 @@ export default function LockerChart({
         </div>
         <div className="space-y-1 flex-1">
           <div className="flex items-center justify-between gap-2">
-            <h4 className="font-bold text-sm text-foreground flex items-center gap-2">
+            <h4 className="font-semibold text-sm text-foreground flex items-center gap-2">
               Attached Locker Included
             </h4>
-            <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary/15 text-primary">
+            <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary/15 text-primary">
               Included with Seat
             </span>
           </div>
@@ -85,7 +85,7 @@ export default function LockerChart({
             <Lock className="w-4 h-4" />
           </div>
           <div>
-            <h4 className="font-bold text-sm text-foreground leading-tight">
+            <h4 className="font-semibold text-sm text-foreground leading-tight">
               Locker Chart
             </h4>
             <p className="text-[11px] text-muted-foreground">
@@ -98,7 +98,7 @@ export default function LockerChart({
 
         {selectedLocker ? (
           <div className="flex items-center gap-2">
-            <span className="text-xs font-black text-primary bg-primary/10 px-2.5 py-1 rounded-lg border border-primary/20">
+            <span className="text-xs font-semibold text-primary bg-primary/10 px-2.5 py-1 rounded-lg border border-primary/20">
               Locker {selectedLocker.name} (+₹{(lockerChargePaise(selectedLocker.price, validityDays) / 100)})
             </span>
             <button
@@ -107,7 +107,7 @@ export default function LockerChart({
                 onSelectLocker(null);
                 toast("Locker deselected");
               }}
-              className="text-xs font-bold text-rose-600 dark:text-rose-400 hover:text-rose-700 bg-rose-50 dark:bg-rose-950/40 px-2.5 py-1 rounded-lg border border-rose-200 dark:border-rose-900/50 flex items-center gap-1 transition-colors"
+              className="text-xs font-semibold text-rose-600 dark:text-rose-400 hover:text-rose-700 bg-rose-50 dark:bg-rose-950/40 px-2.5 py-1 rounded-lg border border-rose-200 dark:border-rose-900/50 flex items-center gap-1 transition-colors"
             >
               <X className="w-3.5 h-3.5" /> Remove
             </button>
@@ -129,13 +129,13 @@ export default function LockerChart({
               <span className="text-[11px] text-foreground">Available</span>
             </div>
             <div className="flex items-center gap-1.5" title="Occupied or reserved">
-              <div className="w-3.5 h-3.5 rounded border-2 border-rose-300 bg-rose-50 dark:border-rose-900/60 dark:bg-rose-950/40 flex items-center justify-center text-[7px] font-black text-rose-600 dark:text-rose-400">
+              <div className="w-3.5 h-3.5 rounded border-2 border-rose-300 bg-rose-50 dark:border-rose-900/60 dark:bg-rose-950/40 flex items-center justify-center text-[7px] font-semibold text-rose-600 dark:text-rose-400">
                 ✕
               </div>
-              <span className="text-[11px] text-rose-700 dark:text-rose-300 font-bold">Filled / Reserved</span>
+              <span className="text-[11px] text-rose-700 dark:text-rose-300 font-semibold">Filled / Reserved</span>
             </div>
             <div className="flex items-center gap-1.5" title="Your selected locker">
-              <div className="w-3.5 h-3.5 rounded bg-primary border border-primary flex items-center justify-center text-[8px] text-primary-foreground font-black">
+              <div className="w-3.5 h-3.5 rounded bg-primary border border-primary flex items-center justify-center text-[8px] text-primary-foreground font-semibold">
                 ✓
               </div>
               <span className="text-[11px] text-foreground font-semibold">Selected</span>
@@ -146,17 +146,17 @@ export default function LockerChart({
             <div className="flex items-center gap-1">
               <span className="w-2 h-2 rounded-full bg-primary"></span>
               <span className="text-muted-foreground">Total:</span>
-              <span className="font-black text-foreground">{totalLockers}</span>
+              <span className="font-semibold text-foreground">{totalLockers}</span>
             </div>
             <div className="flex items-center gap-1">
               <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.5)]"></span>
               <span className="text-muted-foreground">Available:</span>
-              <span className="font-black text-emerald-600 dark:text-emerald-400">{availableCount}</span>
+              <span className="font-semibold text-emerald-600 dark:text-emerald-400">{availableCount}</span>
             </div>
             <div className="flex items-center gap-1">
               <span className="w-2 h-2 rounded-full bg-rose-500 shadow-[0_0_6px_rgba(244,63,94,0.5)]"></span>
               <span className="text-muted-foreground">Filled:</span>
-              <span className="font-black text-rose-600 dark:text-rose-400">{occupiedCount}</span>
+              <span className="font-semibold text-rose-600 dark:text-rose-400">{occupiedCount}</span>
             </div>
           </div>
         </div>
@@ -181,8 +181,8 @@ export default function LockerChart({
                   title={`Locker ${locker.name} (Filled / Reserved)`}
                 >
                   <Lock className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400 shrink-0" />
-                  <span className="text-xs font-black tracking-tight">{locker.name}</span>
-                  <span className="text-[8px] font-black uppercase tracking-wider text-rose-600 dark:text-rose-400 bg-rose-100/90 dark:bg-rose-900/50 px-1 py-0.5 rounded leading-none">
+                  <span className="text-xs font-semibold tracking-tight">{locker.name}</span>
+                  <span className="text-[8px] font-semibold uppercase tracking-wider text-rose-600 dark:text-rose-400 bg-rose-100/90 dark:bg-rose-900/50 px-1 py-0.5 rounded leading-none">
                     Filled
                   </span>
                 </div>
@@ -201,8 +201,8 @@ export default function LockerChart({
                   title={`Locker ${locker.name} (Click to deselect)`}
                 >
                   <Check className="w-3.5 h-3.5 text-primary-foreground shrink-0" />
-                  <span className="text-xs font-black tracking-tight">{locker.name}</span>
-                  <span className="text-[9px] font-bold text-primary-foreground/95 bg-white/20 px-1.5 py-0.5 rounded leading-none">
+                  <span className="text-xs font-semibold tracking-tight">{locker.name}</span>
+                  <span className="text-[9px] font-semibold text-primary-foreground/95 bg-white/20 px-1.5 py-0.5 rounded leading-none">
                     +₹{proratedCost}
                   </span>
                 </div>
@@ -222,8 +222,8 @@ export default function LockerChart({
                 title={`Locker ${locker.name} - ₹${proratedCost} for ${validityDays} days`}
               >
                 <Lock className="w-3.5 h-3.5 text-muted-foreground/60 shrink-0" />
-                <span className="text-xs font-bold">{locker.name}</span>
-                <span className="text-[9px] font-extrabold text-primary bg-primary/10 px-1.5 py-0.5 rounded leading-none">
+                <span className="text-xs font-semibold">{locker.name}</span>
+                <span className="text-[9px] font-semibold text-primary bg-primary/10 px-1.5 py-0.5 rounded leading-none">
                   +₹{proratedCost}
                 </span>
               </div>
@@ -235,7 +235,7 @@ export default function LockerChart({
         <div className="pt-2 border-t border-border/60 flex items-center justify-between text-[11px] text-muted-foreground">
           <span>Click any available locker to add it to your plan.</span>
           {selectedLocker && (
-            <span className="font-bold text-foreground">
+            <span className="font-semibold text-foreground">
               +₹{(lockerChargePaise(selectedLocker.price, validityDays) / 100)} added to total
             </span>
           )}

@@ -76,7 +76,7 @@ export default function DateRangeFilter() {
             type="button"
             onClick={() => applyPreset(id)}
             aria-pressed={active === id}
-            className={`min-h-9 text-[13px] font-semibold px-3.5 rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-[#2D64F5] ${active === id ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:text-slate-900'}`}
+            className={`min-h-9 text-[13px] font-semibold px-3.5 rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-primary ${active === id ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:text-slate-900'}`}
           >
             {label}
           </button>
@@ -92,7 +92,7 @@ export default function DateRangeFilter() {
         <label className="sr-only" htmlFor="report-to">To</label>
         <input id="report-to" type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)}
           className="min-h-9 text-[13px] px-3 rounded-lg border border-slate-200 bg-white text-slate-800" />
-        <button type="submit" className="min-h-9 bg-[#2D64F5] text-white text-[13px] font-semibold px-4 rounded-lg hover:bg-[#2456d8] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2D64F5]">
+        <button type="submit" className="min-h-9 bg-primary text-white text-[13px] font-semibold px-4 rounded-lg hover:bg-[#2456d8] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
           Apply
         </button>
       </form>

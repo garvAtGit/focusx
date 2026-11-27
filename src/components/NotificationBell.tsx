@@ -122,7 +122,7 @@ export function NotificationBell({
         {unreadCount > 0 && (
           <span
             data-testid="unread-badge"
-            className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 px-1 items-center justify-center rounded-full bg-destructive text-[10px] font-bold text-white border-2 border-background animate-pulse"
+            className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 px-1 items-center justify-center rounded-full bg-destructive text-xs font-semibold text-white border-2 border-background animate-pulse"
           >
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
@@ -136,11 +136,11 @@ export function NotificationBell({
         {/* Sheet Header */}
         <SheetHeader className="p-4 sm:px-6 border-b border-border bg-card/60 backdrop-blur-md sticky top-0 z-10 flex flex-row items-center justify-between space-y-0">
           <div className="flex items-center gap-2.5">
-            <SheetTitle className="text-xl font-heading font-bold text-foreground">
+            <SheetTitle className="text-xl font-heading font-semibold text-foreground">
               Notifications
             </SheetTitle>
             {isReconnecting && (
-              <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 font-semibold border border-amber-500/20">
+              <span className="text-xs px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 font-semibold border border-amber-500/20">
                 Reconnecting...
               </span>
             )}
@@ -194,7 +194,7 @@ export function NotificationBell({
             Unread
             {unreadCount > 0 && (
               <span
-                className={`flex h-4 min-w-4 items-center justify-center rounded-full text-[10px] px-1 font-bold ${
+                className={`flex h-4 min-w-4 items-center justify-center rounded-full text-xs px-1 font-semibold ${
                   activeTab === 'unread'
                     ? 'bg-primary-foreground text-primary'
                     : 'bg-destructive text-destructive-foreground'
@@ -258,7 +258,7 @@ export function NotificationBell({
                         <p
                           className={`text-sm leading-snug ${
                             !notif.isRead
-                              ? 'font-bold text-foreground'
+                              ? 'font-semibold text-foreground'
                               : 'font-medium text-foreground/80'
                           }`}
                         >
@@ -266,7 +266,7 @@ export function NotificationBell({
                         </p>
 
                         <div className="flex items-center gap-1.5 shrink-0">
-                          <span className="text-[11px] text-muted-foreground font-medium whitespace-nowrap">
+                          <span className="text-xs text-muted-foreground font-medium whitespace-nowrap">
                             {relativeTime}
                           </span>
                           {!notif.isRead && (

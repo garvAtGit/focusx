@@ -130,7 +130,7 @@ export function BroadcastDeliveryModal({
         <div className="p-5 border-b border-border flex items-start justify-between bg-muted/30">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
+              <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
                 {broadcast.type}
               </span>
               <span className="text-xs text-muted-foreground flex items-center gap-1">
@@ -142,7 +142,7 @@ export function BroadcastDeliveryModal({
                 })}
               </span>
             </div>
-            <h3 className="text-lg font-bold text-foreground mt-1 line-clamp-1">
+            <h3 className="text-lg font-semibold text-foreground mt-1 line-clamp-1">
               {broadcast.title}
             </h3>
             <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5 max-w-xl">
@@ -160,35 +160,35 @@ export function BroadcastDeliveryModal({
         {/* Analytics Top Cards */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-5 bg-card border-b border-border">
           <div className="p-3 rounded-xl bg-muted/40 border border-border/50">
-            <div className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">
+            <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
               Total Targets
             </div>
-            <div className="text-xl font-black text-foreground mt-0.5">
+            <div className="text-xl font-semibold text-foreground mt-0.5">
               {broadcast.totalTargets}
             </div>
-            <div className="text-[10px] text-muted-foreground mt-1">
+            <div className="text-xs text-muted-foreground mt-1">
               {broadcast.sentCount} delivered successfully
             </div>
           </div>
 
           <div className="p-3 rounded-xl bg-muted/40 border border-border/50">
-            <div className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">
+            <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
               Read by Students
             </div>
-            <div className="text-xl font-black text-emerald-600 dark:text-emerald-400 mt-0.5 flex items-center gap-1.5">
+            <div className="text-xl font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5 flex items-center gap-1.5">
               <CheckCircle2 className="w-5 h-5" />
               {readCount}
             </div>
-            <div className="text-[10px] text-muted-foreground mt-1">
+            <div className="text-xs text-muted-foreground mt-1">
               Confirmed opened in app
             </div>
           </div>
 
           <div className="p-3 rounded-xl bg-muted/40 border border-border/50">
-            <div className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">
+            <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
               Read Rate
             </div>
-            <div className="text-xl font-black text-primary mt-0.5 flex items-center gap-1.5">
+            <div className="text-xl font-semibold text-primary mt-0.5 flex items-center gap-1.5">
               <TrendingUp className="w-5 h-5" />
               {computedRate}%
             </div>
@@ -201,13 +201,13 @@ export function BroadcastDeliveryModal({
           </div>
 
           <div className="p-3 rounded-xl bg-muted/40 border border-border/50">
-            <div className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">
+            <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
               Unread / Pending
             </div>
-            <div className="text-xl font-black text-amber-500 mt-0.5">
+            <div className="text-xl font-semibold text-amber-500 mt-0.5">
               {unreadCount}
             </div>
-            <div className="text-[10px] text-muted-foreground mt-1">
+            <div className="text-xs text-muted-foreground mt-1">
               Awaiting student open
             </div>
           </div>
@@ -284,12 +284,12 @@ export function BroadcastDeliveryModal({
                   className="flex items-center justify-between p-3 rounded-xl border border-border bg-card/60 hover:bg-muted/30 transition-colors"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-xs">
+                    <div className="w-9 h-9 rounded-full bg-primary/10 text-primary flex items-center justify-center font-semibold text-xs">
                       {r.name ? r.name.charAt(0).toUpperCase() : 'S'}
                     </div>
                     <div>
                       <div className="font-semibold text-foreground text-xs">{r.name}</div>
-                      <div className="text-[11px] text-muted-foreground flex items-center gap-2 mt-0.5">
+                      <div className="text-xs text-muted-foreground flex items-center gap-2 mt-0.5">
                         {r.phone && (
                           <span className="flex items-center gap-1">
                             <Phone className="w-3 h-3" />
@@ -309,12 +309,12 @@ export function BroadcastDeliveryModal({
                   <div className="text-right">
                     {r.isRead ? (
                       <div>
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                           <CheckCircle2 className="w-3 h-3" />
                           Read
                         </span>
                         {r.readAt && (
-                          <div className="text-[10px] text-muted-foreground mt-0.5">
+                          <div className="text-xs text-muted-foreground mt-0.5">
                             {new Date(r.readAt).toLocaleString('en-IN', {
                               timeZone: 'Asia/Kolkata',
                               hour: '2-digit',
@@ -327,11 +327,11 @@ export function BroadcastDeliveryModal({
                       </div>
                     ) : (
                       <div>
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-muted text-muted-foreground border border-border">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-muted text-muted-foreground border border-border">
                           <Clock className="w-3 h-3" />
                           Delivered (Unread)
                         </span>
-                        <div className="text-[10px] text-muted-foreground mt-0.5">
+                        <div className="text-xs text-muted-foreground mt-0.5">
                           Sent{' '}
                           {new Date(r.deliveredAt).toLocaleTimeString('en-IN', {
                             timeZone: 'Asia/Kolkata',

@@ -89,7 +89,7 @@ export function LiveEntryLogs({ libraryId }: { libraryId: string }) {
       <div className="bg-card rounded-2xl border border-border p-6 shadow-sm h-full flex flex-col">
         <div className="flex items-center gap-2 mb-4 shrink-0">
           <Clock className="w-5 h-5 text-primary animate-pulse" />
-          <h2 className="font-bold text-foreground">Live Access Logs</h2>
+          <h2 className="font-semibold text-foreground">Live Access Logs</h2>
         </div>
 
         {(!supabaseUrl || !supabaseKey) && (
@@ -115,7 +115,7 @@ export function LiveEntryLogs({ libraryId }: { libraryId: string }) {
                 <li key={log.id} className={`flex items-center justify-between p-3 rounded-lg border transition-all duration-300 animate-in fade-in slide-in-from-top-2 ${isDenied ? 'bg-destructive/10 border-destructive/20' : 'bg-success/10 border-success/20'}`}>
                   <div className="flex flex-col">
                     <div className="flex items-center gap-2">
-                      <span className="font-bold text-sm text-foreground">
+                      <span className="font-semibold text-sm text-foreground">
                         User: <span 
                           className="font-medium hover:underline cursor-pointer"
                           onClick={() => {
@@ -132,12 +132,12 @@ export function LiveEntryLogs({ libraryId }: { libraryId: string }) {
                         </span>
                       </span>
                       {isDenied && (
-                        <span className="text-[10px] uppercase font-black tracking-widest bg-destructive text-destructive-foreground px-1.5 py-0.5 rounded">
+                        <span className="text-xs font-semibold bg-destructive text-destructive-foreground px-1.5 py-0.5 rounded">
                           Denied
                         </span>
                       )}
                       {showWarning && isDenied && (
-                        <span className="text-[10px] uppercase font-black tracking-widest bg-warning text-warning-foreground px-1.5 py-0.5 rounded animate-pulse">
+                        <span className="text-xs font-semibold bg-warning text-warning-foreground px-1.5 py-0.5 rounded animate-pulse">
                           Continuous Failures ({consecutiveFailures})
                         </span>
                       )}
@@ -151,14 +151,14 @@ export function LiveEntryLogs({ libraryId }: { libraryId: string }) {
                       <div className="mt-2">
                         <button 
                           onClick={() => setAssignRfidTag(extractedTag)}
-                          className="text-xs bg-primary text-primary-foreground font-bold px-3 py-1.5 rounded-md hover:opacity-90 transition-opacity"
+                          className="text-xs bg-primary text-primary-foreground font-semibold px-3 py-1.5 rounded-md hover:opacity-90 transition-opacity"
                         >
                           Assign RFID: {extractedTag}
                         </button>
                       </div>
                     )}
                   </div>
-                  <span className={`text-xs font-bold px-2 py-1 rounded-md ${isDenied ? 'text-destructive' : 'text-success'}`}>
+                  <span className={`text-xs font-semibold px-2 py-1 rounded-md ${isDenied ? 'text-destructive' : 'text-success'}`}>
                     {new Date(log.timestamp).toLocaleTimeString()}
                   </span>
                 </li>

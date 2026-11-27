@@ -139,14 +139,14 @@ async function DashboardAuthWrapper({ children }: { children: ReactNode }) {
           <div className="px-4 pt-3.5 pb-2 shrink-0">
             <Link href="/dashboard" className="flex items-center gap-2 group">
               <Image src="/final-logo.svg" alt="FocusX Logo" width={34} height={34} className="object-contain shrink-0" />
-              <span className="text-lg font-heading font-bold text-sidebar-primary tracking-tight">FocusX</span>
+              <span className="text-lg font-heading font-semibold text-sidebar-primary tracking-tight">FocusX</span>
             </Link>
             <div className="mt-2.5 flex items-center justify-between px-2.5 py-1.5 bg-background/60 hover:bg-background/90 border border-border/80 rounded-md text-xs text-muted-foreground shadow-2xs transition-colors cursor-pointer">
               <div className="flex items-center gap-2">
                 <Search className="w-3.5 h-3.5 opacity-70" />
                 <span className="text-[12px]">Search...</span>
               </div>
-              <kbd className="font-sans text-[9px] bg-muted px-1.5 py-0.5 rounded border border-border/60 tracking-wider opacity-70 font-mono">⌘K</kbd>
+              <kbd className="font-sans text-xs bg-muted px-1.5 py-0.5 rounded border border-border/60 tracking-wider opacity-70 font-mono">⌘K</kbd>
             </div>
             {session.role === 'ADMIN' && (
               <div className="space-y-1.5 mt-2">
@@ -166,7 +166,7 @@ async function DashboardAuthWrapper({ children }: { children: ReactNode }) {
           </div>
           
           <nav className="flex-1 px-3 py-1 space-y-0.5 overflow-y-auto overflow-x-hidden min-h-0 focusx-sidebar-scroll">
-            <div className="px-2 pt-1 pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">
+            <div className="px-2 pt-1 pb-1 text-xs font-semibold text-muted-foreground/60">
               Menu
             </div>
             {isVisible('/dashboard') && (
@@ -242,7 +242,7 @@ async function DashboardAuthWrapper({ children }: { children: ReactNode }) {
 
             {(isVisible('/dashboard/staff') || isVisible('/dashboard/widgets') || isVisible('/dashboard/settings')) && (
               <div className="pt-2">
-                <div className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60 border-t border-sidebar-border/40 pt-2">
+                <div className="px-2 pb-1 text-xs font-semibold text-muted-foreground/60 border-t border-sidebar-border/40 pt-2">
                   System
                 </div>
                 {isVisible('/dashboard/staff') && (
@@ -276,14 +276,14 @@ async function DashboardAuthWrapper({ children }: { children: ReactNode }) {
                   </span>
                   <span>Logout</span>
                 </div>
-                <span className="text-[10px] text-muted-foreground group-hover:text-destructive opacity-70">Sign out</span>
+                <span className="text-xs text-muted-foreground group-hover:text-destructive opacity-70">Sign out</span>
               </button>
             </form>
           </div>
         </aside>
 
         {/* Main Content Area */}
-        <main className="flex-1 flex flex-col overflow-hidden max-h-screen">
+        <main id="main-content" tabIndex={-1} className="flex-1 flex flex-col overflow-hidden max-h-screen outline-none">
           {/* Desktop Top Header Bar with Live Bell */}
           <header className="hidden md:flex h-14 border-b border-sidebar-border bg-card/60 backdrop-blur-md items-center justify-between px-8 sticky top-0 z-30 shrink-0">
             <div className="flex items-center gap-2">
@@ -303,7 +303,7 @@ async function DashboardAuthWrapper({ children }: { children: ReactNode }) {
           <header className="md:hidden flex items-center justify-between p-4 bg-sidebar text-sidebar-foreground border-b border-sidebar-border">
             <Link href="/dashboard" className="flex items-center gap-2 group">
               <Image src="/final-logo.svg" alt="FocusX Logo" width={48} height={48} className="object-contain" />
-              <span className="text-xl font-heading font-bold text-sidebar-primary hidden sm:block">FocusX</span>
+              <span className="text-xl font-heading font-semibold text-sidebar-primary hidden sm:block">FocusX</span>
             </Link>
             <div className="flex items-center gap-2">
               <NotificationBell />
@@ -322,7 +322,7 @@ async function DashboardAuthWrapper({ children }: { children: ReactNode }) {
                 <div className="w-12 h-12 bg-muted text-muted-foreground rounded-full flex items-center justify-center mx-auto mb-4">
                   <Lock className="w-6 h-6" />
                 </div>
-                <h2 className="text-xl font-bold font-heading text-foreground mb-2">Restricted Access</h2>
+                <h2 className="text-xl font-semibold font-heading text-foreground mb-2">Restricted Access</h2>
                 <p className="text-sm text-muted-foreground mb-4">
                   Your staff account does not currently have permissions to view any dashboard modules. Please contact your library owner to request access.
                 </p>

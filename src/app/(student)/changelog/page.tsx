@@ -18,7 +18,7 @@ export default async function ChangelogPage() {
   // Reuses the existing blog reading column; dated sections follow the Linear
   // changelog pattern. No new motion, fonts, icons, or decorative components.
   return <section className="container mx-auto px-6 py-10 md:px-10 md:py-16 max-w-[680px] text-slate-900">
-    <h1 className="text-4xl font-bold tracking-tight mb-4">Changelog</h1>
+    <h1 className="text-4xl font-semibold tracking-tight mb-4">Changelog</h1>
     <p className="text-base text-slate-700 mb-12">FocusX releases and fixes.</p>
     {!available && <p role="status">Release notes are temporarily unavailable.</p>}
     {available && notes.length === 0 && <p>No published release notes yet.</p>}

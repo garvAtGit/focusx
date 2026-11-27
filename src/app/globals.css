@@ -51,6 +51,13 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+
+  /* Motion: one timing system for the whole product */
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-enter: cubic-bezier(0.2, 0, 0, 1);
+  --ease-reveal: cubic-bezier(0.16, 1, 0.3, 1);
+  --default-transition-duration: 200ms;
+  --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 :root {
@@ -81,11 +88,11 @@
   --chart-2: #2781CA;
   --chart-3: #22c55e;
   --chart-4: #f59e0b;
-  --chart-5: #3b82f6;
-  --radius: 0.75rem;
+  --chart-5: #93C5E8;
+  --radius: 0.5rem; /* scale: sm 5px, md 6px, lg 8px, xl 11px, 2xl 14px, 3xl 18px */
   --sidebar: #0F172A;
   --sidebar-foreground: #FCFBF9;
-  --sidebar-primary: #3b82f6;
+  --sidebar-primary: #5AA6E0;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #1e293b;
   --sidebar-accent-foreground: #FCFBF9;
@@ -143,7 +150,47 @@
   }
   h1, h2, h3, h4, h5, h6 {
     @apply font-heading;
+    letter-spacing: -0.02em;
   }
+  /* Money, times and counts line up in columns */
+  .tabular, table, [data-figure] {
+    font-variant-numeric: tabular-nums;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Reduced motion: keep fades short, drop movement and looping animation */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Skip link: hidden until focused with the keyboard */
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -48px;
+  z-index: 100;
+  padding: 8px 14px;
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  font-size: 14px;
+  font-weight: 500;
+  transition: top 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.skip-link:focus {
+  top: 12px;
 }
 
 /* Custom Scrollbar */

@@ -34,7 +34,7 @@ export default function SavedLibrariesPage() {
     <div className="flex flex-col min-h-[calc(100vh-64px)]">
       <section className="container mx-auto px-6 md:px-10 py-10 pb-20">
         <div className="mb-8 border-b border-border/40 pb-6">
-          <h1 className="text-3xl font-heading font-bold text-black">Saved Libraries</h1>
+          <h1 className="text-3xl font-heading font-semibold text-black">Saved Libraries</h1>
           <p className="text-muted-foreground mt-2 text-sm">Libraries you&apos;ve liked, saved directly to your phone.</p>
         </div>
 
@@ -43,7 +43,7 @@ export default function SavedLibrariesPage() {
             <div className="h-24 w-24 rounded-full bg-muted flex items-center justify-center mb-6">
               <Heart className="h-10 w-10 text-muted-foreground/30" />
             </div>
-            <h2 className="text-2xl font-bold text-black mb-2">No libraries saved yet</h2>
+            <h2 className="text-2xl font-semibold text-black mb-2">No libraries saved yet</h2>
             <p className="text-muted-foreground max-w-sm mb-8">
               Keep track of the libraries you love by clicking the heart icon on any library card.
             </p>
@@ -84,7 +84,7 @@ export default function SavedLibrariesPage() {
                     
                     <SaveButton library={library} />
 
-                    <div className="absolute top-3 left-3 bg-white/95 px-2 py-0.5 rounded-md text-xs font-bold border border-black/5 shadow-sm z-10 text-black">
+                    <div className="absolute top-3 left-3 bg-white/95 px-2 py-0.5 rounded-md text-xs font-semibold border border-black/5 shadow-sm z-10 text-black">
                       Verified
                     </div>
                   </div>

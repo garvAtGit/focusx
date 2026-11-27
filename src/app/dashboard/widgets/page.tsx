@@ -23,7 +23,7 @@ export default async function WidgetsPage() {
   return (
     <div className="max-w-4xl mx-auto space-y-8">
       <div>
-        <h1 className="text-3xl font-heading font-bold text-foreground">Marketing Widgets</h1>
+        <h1 className="text-3xl font-heading font-semibold text-foreground">Marketing Widgets</h1>
         <p className="text-muted-foreground mt-1">Embed FocusX into your own website or share direct booking links.</p>
       </div>
 
@@ -35,7 +35,7 @@ export default async function WidgetsPage() {
             <div className="p-2.5 bg-primary/10 text-primary rounded-xl">
               <ExternalLink className="w-5 h-5" />
             </div>
-            <h2 className="text-xl font-bold font-heading">Social Media Link</h2>
+            <h2 className="text-xl font-semibold font-heading">Social Media Link</h2>
           </div>
           <p className="text-sm text-muted-foreground mb-6">
             Put this link in your Instagram bio or WhatsApp status to let students book directly.
@@ -54,7 +54,7 @@ export default async function WidgetsPage() {
             <div className="p-2.5 bg-[#0a1128]/10 text-[#0a1128] rounded-xl">
               <Code className="w-5 h-5" />
             </div>
-            <h2 className="text-xl font-bold font-heading">Website Embed Code</h2>
+            <h2 className="text-xl font-semibold font-heading">Website Embed Code</h2>
           </div>
           <p className="text-sm text-muted-foreground mb-6">
             Copy and paste this HTML code into your own library&apos;s website to enable native bookings.

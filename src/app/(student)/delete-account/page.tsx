@@ -18,14 +18,14 @@ export default function DeleteAccountPage() {
 
   return (
     <main className="container mx-auto min-h-[70vh] max-w-3xl px-6 py-16">
-      <h1 className="font-heading text-4xl font-black text-foreground">Delete your FocusX account</h1>
+      <h1 className="font-heading text-4xl font-semibold text-foreground">Delete your FocusX account</h1>
       <p className="mt-3 text-sm text-muted-foreground">
         For the FocusX app (com.focusx.app) and focusx.in
       </p>
 
       <div className="mt-10 space-y-8 leading-7 text-foreground/80">
         <section>
-          <h2 className="text-xl font-bold text-foreground">How to request deletion</h2>
+          <h2 className="text-xl font-semibold text-foreground">How to request deletion</h2>
           <ol className="mt-2 list-decimal space-y-2 pl-6">
             <li>
               Email{" "}
@@ -47,7 +47,7 @@ export default function DeleteAccountPage() {
         </section>
 
         <section>
-          <h2 className="text-xl font-bold text-foreground">What is deleted</h2>
+          <h2 className="text-xl font-semibold text-foreground">What is deleted</h2>
           <ul className="mt-2 list-disc space-y-1.5 pl-6">
             <li>Your profile: name, mobile number sign-in, photo and optional profile answers.</li>
             <li>Your attendance history, activity calendar, streak and saved libraries.</li>
@@ -56,7 +56,7 @@ export default function DeleteAccountPage() {
         </section>
 
         <section>
-          <h2 className="text-xl font-bold text-foreground">What we may keep</h2>
+          <h2 className="text-xl font-semibold text-foreground">What we may keep</h2>
           <p className="mt-2">
             We keep records we are legally required to keep, such as payment and tax records (up to 8
             years), and limited records needed to resolve disputes or prevent fraud. These are kept
@@ -65,7 +65,7 @@ export default function DeleteAccountPage() {
         </section>
 
         <section>
-          <h2 className="text-xl font-bold text-foreground">Only want to stop analytics?</h2>
+          <h2 className="text-xl font-semibold text-foreground">Only want to stop analytics?</h2>
           <p className="mt-2">
             You do not need to delete your account for that. In the app, open Profile, then Privacy &amp;
             data, and turn off &ldquo;Usage analytics&rdquo;. See our{" "}

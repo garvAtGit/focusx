@@ -1,4 +1,5 @@
 "use client"
+import toast from "react-hot-toast";
 
 import { useState } from "react"
 import { MessageSquarePlus } from "lucide-react"
@@ -49,7 +50,7 @@ export function GlobalFeedbackModal() {
         const data = await res.json();
         throw new Error(data.error || "Failed to submit");
       }
-      alert("Feedback submitted successfully!");
+      toast.success("Thanks, your feedback was sent");
       setIsOpen(false);
       setContent("");
       setStudentName("");
@@ -57,7 +58,7 @@ export function GlobalFeedbackModal() {
       setLibrarySearch("");
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : "Failed to submit";
-      alert(message);
+      toast.error(message);
       if (message.includes('login')) {
         window.location.href = '/login?returnUrl=/';
       }
@@ -78,20 +79,20 @@ export function GlobalFeedbackModal() {
       {isOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="bg-background w-full max-w-md rounded-2xl p-6 shadow-2xl relative">
-            <h3 className="text-xl font-bold mb-2 text-foreground">Submit Feedback</h3>
+            <h3 className="text-xl font-semibold mb-2 text-foreground">Submit Feedback</h3>
             <p className="text-xs text-muted-foreground mb-4 font-medium px-2 py-1 bg-muted rounded inline-block">
               👤 You are submitting this as a registered user.
             </p>
 
             <div className="space-y-4 text-left">
               <div>
-                <label className="text-sm font-bold text-foreground block mb-1">What is this regarding?</label>
+                <label className="text-sm font-semibold text-foreground block mb-1">What is this regarding?</label>
                 <div className="flex gap-2">
                   {(["WEBSITE", "LIBRARY", "STUDENT"] as const).map(type => (
                     <button
                       key={type}
                       onClick={() => handleTypeChange(type)}
-                      className={`flex-1 py-2 text-xs font-bold rounded-lg border transition-colors ${targetType === type ? 'bg-primary text-primary-foreground border-primary' : 'bg-background text-foreground border-border hover:bg-muted'}`}
+                      className={`flex-1 py-2 text-xs font-semibold rounded-lg border transition-colors ${targetType === type ? 'bg-primary text-primary-foreground border-primary' : 'bg-background text-foreground border-border hover:bg-muted'}`}
                     >
                       {type.charAt(0) + type.slice(1).toLowerCase()}
                     </button>
@@ -101,7 +102,7 @@ export function GlobalFeedbackModal() {
 
               {targetType === "LIBRARY" && (
                 <div>
-                  <label className="text-sm font-bold text-foreground block mb-1">Which Library?</label>
+                  <label className="text-sm font-semibold text-foreground block mb-1">Which Library?</label>
                   <input 
                     type="text" 
                     value={librarySearch}
@@ -115,7 +116,7 @@ export function GlobalFeedbackModal() {
               {targetType === "STUDENT" && (
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="text-sm font-bold text-foreground block mb-1">Student Name <span className="text-muted-foreground font-normal">(Optional)</span></label>
+                    <label className="text-sm font-semibold text-foreground block mb-1">Student Name <span className="text-muted-foreground font-normal">(Optional)</span></label>
                     <input 
                       type="text" 
                       value={studentName}
@@ -125,7 +126,7 @@ export function GlobalFeedbackModal() {
                     />
                   </div>
                   <div>
-                    <label className="text-sm font-bold text-foreground block mb-1">Phone <span className="text-muted-foreground font-normal">(Optional)</span></label>
+                    <label className="text-sm font-semibold text-foreground block mb-1">Phone <span className="text-muted-foreground font-normal">(Optional)</span></label>
                     <input 
                       type="text" 
                       value={studentPhone}
@@ -138,7 +139,7 @@ export function GlobalFeedbackModal() {
               )}
 
               <div>
-                <label className="text-sm font-bold text-foreground block mb-1">Your Feedback</label>
+                <label className="text-sm font-semibold text-foreground block mb-1">Your Feedback</label>
                 <textarea 
                   value={content}
                   onChange={(e) => setContent(e.target.value)}
@@ -150,14 +151,14 @@ export function GlobalFeedbackModal() {
               <div className="flex justify-end gap-3 pt-2">
                 <button 
                   onClick={() => setIsOpen(false)}
-                  className="px-4 py-2 text-sm font-bold text-muted-foreground hover:bg-muted rounded-lg transition-colors"
+                  className="px-4 py-2 text-sm font-semibold text-muted-foreground hover:bg-muted rounded-lg transition-colors"
                 >
                   Cancel
                 </button>
                 <button 
                   onClick={handleSubmit}
                   disabled={isSubmitting || !content.trim()}
-                  className="px-6 py-2 text-sm font-bold bg-primary text-primary-foreground rounded-lg hover:opacity-90 transition-opacity disabled:opacity-50"
+                  className="px-6 py-2 text-sm font-semibold bg-primary text-primary-foreground rounded-lg hover:opacity-90 transition-opacity disabled:opacity-50"
                 >
                   {isSubmitting ? "Submitting..." : "Submit Feedback"}
                 </button>

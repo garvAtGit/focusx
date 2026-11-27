@@ -1,4 +1,5 @@
 'use client'
+import toast from "react-hot-toast";
 
 import { useState, useRef, useEffect } from "react"
 import { updateLibraryNote } from "@/app/actions/library-actions"
@@ -45,7 +46,7 @@ export function AdminNoteEditor({ libraryId, initialNote, phone }: { libraryId: 
         const encoded = encodeURIComponent(note)
         window.open(`https://wa.me/${targetPhone.replace(/\D/g, '')}?text=${encoded}`, '_blank')
       } else {
-        alert("No manager phone number available for this library to send WhatsApp.")
+        toast.error("No manager phone number available for this library to send WhatsApp.")
       }
     }
   }

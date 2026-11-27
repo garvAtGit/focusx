@@ -140,7 +140,7 @@ export default function LiveSeatMap({
       } else {
         // Student interactive booking flow
         if (isSelected) {
-          seatClass = "bg-primary border-primary text-primary-foreground shadow-[2px_8px_0px_0px_rgba(var(--primary),0.3)] ring-4 ring-primary/20 -translate-y-1 font-black";
+          seatClass = "bg-primary border-primary text-primary-foreground shadow-[2px_8px_0px_0px_rgba(var(--primary),0.3)] ring-4 ring-primary/20 -translate-y-1 font-semibold";
         } else if (isOccupied) {
           // RED BOOKMYSHOW STYLE FOR RESERVED/FILLED SEATS
           seatClass = "bg-rose-50 border-rose-300 text-rose-700 dark:bg-rose-950/40 dark:border-rose-900/60 dark:text-rose-300 cursor-not-allowed shadow-none";
@@ -182,7 +182,7 @@ export default function LiveSeatMap({
             }
           }
         }}
-        className={`relative w-12 h-12 rounded-xl border-2 flex items-center justify-center font-bold text-xs transition-all duration-300 shrink-0 select-none ${seatClass}`}
+        className={`relative w-12 h-12 rounded-xl border-2 flex items-center justify-center font-semibold text-xs transition-all duration-300 shrink-0 select-none ${seatClass}`}
         title={
           adminMode && occupant
             ? `${occupant.name} (${occupant.isLiveInside ? 'Live inside' : 'Away'})`
@@ -207,7 +207,7 @@ export default function LiveSeatMap({
                 }`}
               />
             ) : (
-              <div className={`w-full h-full flex items-center justify-center font-bold text-base select-none transition-all duration-300 ${
+              <div className={`w-full h-full flex items-center justify-center font-semibold text-base select-none transition-all duration-300 ${
                 occupant.isLiveInside 
                   ? 'bg-primary/20 text-primary' 
                   : 'bg-muted text-muted-foreground opacity-40'
@@ -231,7 +231,7 @@ export default function LiveSeatMap({
 
             {/* Seat Number Rule: Show seat no. ONLY for reserved seats; HIDE for dynamically assigned unreserved seats */}
             {!isDynamicUnreserved && (
-              <div className="absolute bottom-0.5 inset-x-0.5 py-0.5 bg-black/75 backdrop-blur-xs text-[8px] leading-tight font-black text-white rounded text-center tracking-tight truncate z-20 shadow-xs pointer-events-none">
+              <div className="absolute bottom-0.5 inset-x-0.5 py-0.5 bg-black/75 backdrop-blur-xs text-[8px] leading-tight font-semibold text-white rounded text-center tracking-tight truncate z-20 shadow-xs pointer-events-none">
                 {seat.name}
               </div>
             )}
@@ -239,37 +239,37 @@ export default function LiveSeatMap({
         ) : isTarget ? (
           /* Student's own reserved seat in "Locate My Seat" */
           <div className="flex flex-col items-center justify-center leading-none select-none text-center px-0.5">
-            <span className="text-[11px] font-black text-primary-foreground">{seat.name}</span>
-            <span className="text-[8px] font-extrabold uppercase tracking-tight text-primary-foreground/90 mt-0.5">Your Seat</span>
+            <span className="text-[11px] font-semibold text-primary-foreground">{seat.name}</span>
+            <span className="text-[8px] font-semibold uppercase tracking-tight text-primary-foreground/90 mt-0.5">Your Seat</span>
           </div>
         ) : isSelected ? (
           /* Currently selected seat in student booking flow */
           <div className="flex flex-col items-center justify-center leading-none select-none text-center px-0.5">
-            <span className="text-xs font-black text-primary-foreground">{seat.name}</span>
-            <span className="text-[8px] font-extrabold uppercase tracking-tight text-primary-foreground/90 mt-0.5">Selected</span>
+            <span className="text-xs font-semibold text-primary-foreground">{seat.name}</span>
+            <span className="text-[8px] font-semibold uppercase tracking-tight text-primary-foreground/90 mt-0.5">Selected</span>
           </div>
         ) : isOccupied ? (
           /* RED BOOKMYSHOW FILLED SEAT DISPLAY */
           <div className="flex flex-col items-center justify-center leading-none select-none text-center px-0.5">
-            <span className="text-[11px] font-black text-rose-700 dark:text-rose-300">{seat.name}</span>
-            <span className="text-[8px] font-black uppercase tracking-tight text-rose-600 dark:text-rose-400 mt-0.5">Filled</span>
+            <span className="text-[11px] font-semibold text-rose-700 dark:text-rose-300">{seat.name}</span>
+            <span className="text-[8px] font-semibold uppercase tracking-tight text-rose-600 dark:text-rose-400 mt-0.5">Filled</span>
           </div>
         ) : seat.type === 'NON_RESERVABLE' ? (
           /* Non reservable seat */
           <div className="flex flex-col items-center justify-center leading-none select-none text-center px-0.5">
-            <span className="text-[10px] font-bold text-muted-foreground">{seat.name}</span>
-            <span className="text-[7px] font-bold uppercase text-muted-foreground/60">N/A</span>
+            <span className="text-[10px] font-semibold text-muted-foreground">{seat.name}</span>
+            <span className="text-[7px] font-semibold uppercase text-muted-foreground/60">N/A</span>
           </div>
         ) : seat.type === 'PREMIUM' ? (
           /* Premium seat */
           <div className="flex flex-col items-center justify-center leading-none select-none text-center px-0.5">
-            <span className="text-xs font-bold text-amber-700 dark:text-amber-300">{seat.name}</span>
-            <span className="text-[8px] font-extrabold uppercase text-amber-600 dark:text-amber-400 mt-0.5">★ Star</span>
+            <span className="text-xs font-semibold text-amber-700 dark:text-amber-300">{seat.name}</span>
+            <span className="text-[8px] font-semibold uppercase text-amber-600 dark:text-amber-400 mt-0.5">★ Star</span>
           </div>
         ) : (
           /* Available regular seat */
           <div className="flex flex-col items-center justify-center leading-none select-none text-center px-0.5">
-            <span className="text-xs font-bold">{seat.name}</span>
+            <span className="text-xs font-semibold">{seat.name}</span>
           </div>
         )}
         
@@ -306,19 +306,19 @@ export default function LiveSeatMap({
             <span className="text-[11px] text-foreground">Available</span>
           </div>
           <div className="flex items-center gap-1.5" title="Occupied or reserved by another student">
-            <div className="w-3.5 h-3.5 rounded border-2 border-rose-300 bg-rose-50 dark:border-rose-900/60 dark:bg-rose-950/40 flex items-center justify-center text-[7px] font-black text-rose-600 dark:text-rose-400">
+            <div className="w-3.5 h-3.5 rounded border-2 border-rose-300 bg-rose-50 dark:border-rose-900/60 dark:bg-rose-950/40 flex items-center justify-center text-[7px] font-semibold text-rose-600 dark:text-rose-400">
               ✕
             </div>
-            <span className="text-[11px] text-rose-700 dark:text-rose-300 font-bold">Filled / Reserved</span>
+            <span className="text-[11px] text-rose-700 dark:text-rose-300 font-semibold">Filled / Reserved</span>
           </div>
           <div className="flex items-center gap-1.5" title="Currently selected seat">
-            <div className="w-3.5 h-3.5 rounded bg-primary border border-primary flex items-center justify-center text-[8px] text-primary-foreground font-black">
+            <div className="w-3.5 h-3.5 rounded bg-primary border border-primary flex items-center justify-center text-[8px] text-primary-foreground font-semibold">
               ✓
             </div>
             <span className="text-[11px] text-foreground font-semibold">Selected</span>
           </div>
           <div className="flex items-center gap-1.5" title="Premium seat with enhanced amenities">
-            <div className="w-3.5 h-3.5 rounded border-2 border-amber-400 bg-amber-50 dark:bg-amber-950/40 text-[8px] flex items-center justify-center text-amber-600 font-bold">
+            <div className="w-3.5 h-3.5 rounded border-2 border-amber-400 bg-amber-50 dark:bg-amber-950/40 text-[8px] flex items-center justify-center text-amber-600 font-semibold">
               ★
             </div>
             <span className="text-[11px] text-amber-800 dark:text-amber-300">Premium</span>
@@ -331,7 +331,7 @@ export default function LiveSeatMap({
           </div>
         </div>
 
-        <div className="hidden sm:flex items-center gap-1 text-[10px] text-muted-foreground font-bold bg-muted/50 px-2 py-0.5 rounded-full border border-border">
+        <div className="hidden sm:flex items-center gap-1 text-[10px] text-muted-foreground font-semibold bg-muted/50 px-2 py-0.5 rounded-full border border-border">
           <Grid className="w-3 h-3" /> Pinch to Zoom
         </div>
       </div>
@@ -341,19 +341,19 @@ export default function LiveSeatMap({
         <div className="flex items-center gap-1.5 pr-2.5 border-r border-border/60">
           <span className="w-2 h-2 rounded-full bg-primary"></span>
           <span className="text-muted-foreground text-[11px] font-medium">Total:</span>
-          <span className="font-black text-foreground text-xs">{totalSeatsCount}</span>
+          <span className="font-semibold text-foreground text-xs">{totalSeatsCount}</span>
         </div>
         <div className="flex items-center gap-1.5 pr-2.5 border-r border-border/60">
           <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.5)]"></span>
           <span className="text-muted-foreground text-[11px] font-medium">Available:</span>
-          <span className="font-black text-emerald-600 dark:text-emerald-400 text-xs">
+          <span className="font-semibold text-emerald-600 dark:text-emerald-400 text-xs">
             {Math.max(0, totalSeatsCount - reservedSeatsCount)}
           </span>
         </div>
         <div className="flex items-center gap-1.5">
           <span className="w-2 h-2 rounded-full bg-rose-500 shadow-[0_0_6px_rgba(244,63,94,0.5)]"></span>
           <span className="text-muted-foreground text-[11px] font-medium">Filled:</span>
-          <span className="font-black text-rose-600 dark:text-rose-400 text-xs">{reservedSeatsCount}</span>
+          <span className="font-semibold text-rose-600 dark:text-rose-400 text-xs">{reservedSeatsCount}</span>
         </div>
       </div>
 
@@ -375,7 +375,7 @@ export default function LiveSeatMap({
                     })}
                   </div>
                 ))}
-              <div className="mt-4 mx-auto w-full text-center py-1.5 bg-border/50 rounded-md text-muted-foreground text-[10px] tracking-widest uppercase font-bold border border-border">
+              <div className="mt-4 mx-auto w-full text-center py-1.5 bg-border/50 rounded-md text-muted-foreground text-[10px] tracking-widest uppercase font-semibold border border-border">
                 Front Desk
               </div>
             </div>

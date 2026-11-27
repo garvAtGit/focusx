@@ -56,7 +56,7 @@ export function LockerOccupancyChart({
       <div
         key={locker.id}
         onClick={() => setPopupLocker(locker)}
-        className={`relative w-12 h-12 rounded-xl border-2 flex items-center justify-center font-bold text-xs transition-all duration-300 shrink-0 select-none ${lockerClass}`}
+        className={`relative w-12 h-12 rounded-xl border-2 flex items-center justify-center font-semibold text-xs transition-all duration-300 shrink-0 select-none ${lockerClass}`}
         title={occupant ? `${locker.name}: ${occupant.studentName}` : `${locker.name} (Available)`}
       >
         {isOccupied && occupant ? (
@@ -69,7 +69,7 @@ export function LockerOccupancyChart({
                 className="w-full h-full object-cover select-none transition-all duration-300 opacity-95"
               />
             ) : (
-              <div className="w-full h-full flex items-center justify-center font-bold text-base select-none bg-rose-500/20 text-rose-600 dark:text-rose-400">
+              <div className="w-full h-full flex items-center justify-center font-semibold text-base select-none bg-rose-500/20 text-rose-600 dark:text-rose-400">
                 {occupant.studentName.charAt(0).toUpperCase()}
               </div>
             )}
@@ -81,12 +81,12 @@ export function LockerOccupancyChart({
             />
 
             {/* Locker number badge */}
-            <div className="absolute bottom-0.5 inset-x-0.5 py-0.5 bg-black/75 backdrop-blur-xs text-[8px] leading-tight font-black text-white rounded text-center tracking-tight truncate z-20 shadow-xs pointer-events-none">
+            <div className="absolute bottom-0.5 inset-x-0.5 py-0.5 bg-black/75 backdrop-blur-xs text-[8px] leading-tight font-semibold text-white rounded text-center tracking-tight truncate z-20 shadow-xs pointer-events-none">
               {locker.name}
             </div>
           </div>
         ) : (
-          <div className="absolute inset-0 flex items-center justify-center font-bold text-xs select-none">
+          <div className="absolute inset-0 flex items-center justify-center font-semibold text-xs select-none">
             {locker.name}
           </div>
         )}
@@ -105,7 +105,7 @@ export function LockerOccupancyChart({
         <div className="w-16 h-16 rounded-2xl bg-muted flex items-center justify-center mx-auto mb-4 text-muted-foreground">
           <Lock className="w-8 h-8 opacity-50" />
         </div>
-        <h3 className="text-lg font-bold text-foreground">No Standalone Lockers Configured</h3>
+        <h3 className="text-lg font-semibold text-foreground">No Standalone Lockers Configured</h3>
         <p className="text-sm text-muted-foreground max-w-md mx-auto mt-1 mb-6">
           You have not configured any standalone lockers in this library yet.
         </p>
@@ -113,7 +113,7 @@ export function LockerOccupancyChart({
           <button
             type="button"
             onClick={onSwitchToEdit}
-            className="px-5 py-2.5 bg-primary text-primary-foreground rounded-xl font-bold text-sm hover:opacity-90 transition-opacity"
+            className="px-5 py-2.5 bg-primary text-primary-foreground rounded-xl font-semibold text-sm hover:opacity-90 transition-opacity"
           >
             Add Standalone Lockers in Edit Layout
           </button>
@@ -125,7 +125,7 @@ export function LockerOccupancyChart({
   return (
     <div className="bg-muted/30 border border-border rounded-2xl p-0 overflow-hidden relative">
       {/* Top Right Pinch to Zoom Badge */}
-      <div className="absolute top-2 right-2 z-10 bg-background/80 backdrop-blur-sm text-[10px] text-muted-foreground px-2 py-1 rounded-full border border-border font-bold flex items-center gap-1 shadow-xs">
+      <div className="absolute top-2 right-2 z-10 bg-background/80 backdrop-blur-sm text-[10px] text-muted-foreground px-2 py-1 rounded-full border border-border font-semibold flex items-center gap-1 shadow-xs">
         <Grid className="w-3 h-3" /> Pinch to Zoom
       </div>
 
@@ -134,12 +134,12 @@ export function LockerOccupancyChart({
         <div className="flex items-center gap-2 pr-3 border-r border-border/60">
           <span className="w-2.5 h-2.5 rounded-full bg-primary"></span>
           <span className="text-muted-foreground font-medium">Total Lockers:</span>
-          <span className="font-black text-foreground">{totalLockersCount}</span>
+          <span className="font-semibold text-foreground">{totalLockersCount}</span>
         </div>
         <div className="flex items-center gap-2">
           <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]"></span>
           <span className="text-muted-foreground font-medium">Reserved Lockers:</span>
-          <span className="font-black text-foreground">{occupiedLockersCount}</span>
+          <span className="font-semibold text-foreground">{occupiedLockersCount}</span>
         </div>
       </div>
 
@@ -158,7 +158,7 @@ export function LockerOccupancyChart({
                   {row.map((locker) => renderLocker(locker))}
                 </div>
               ))}
-              <div className="mt-4 mx-auto w-full text-center py-1.5 bg-border/50 rounded-md text-muted-foreground text-[10px] tracking-widest uppercase font-bold border border-border">
+              <div className="mt-4 mx-auto w-full text-center py-1.5 bg-border/50 rounded-md text-muted-foreground text-[10px] tracking-widest uppercase font-semibold border border-border">
                 Front Desk / Lockers
               </div>
             </div>
@@ -170,7 +170,7 @@ export function LockerOccupancyChart({
       {popupLocker && (
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 bg-card border border-border shadow-2xl rounded-2xl p-6 min-w-[300px] max-w-sm w-full animate-in zoom-in-95 duration-200">
           <div className="flex justify-between items-start mb-4">
-            <h3 className="font-bold text-lg text-foreground flex items-center gap-2">
+            <h3 className="font-semibold text-lg text-foreground flex items-center gap-2">
               <Lock className="w-4 h-4 text-primary" />
               Locker {popupLocker.name}
             </h3>
@@ -194,7 +194,7 @@ export function LockerOccupancyChart({
                     className="w-10 h-10 rounded-full object-cover border border-border"
                   />
                 ) : (
-                  <div className="w-10 h-10 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center font-bold">
+                  <div className="w-10 h-10 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center font-semibold">
                     {popupLocker.occupant.studentName.charAt(0)}
                   </div>
                 )}
@@ -223,7 +223,7 @@ export function LockerOccupancyChart({
                 </div>
                 <div className="flex justify-between items-center pt-2 mt-2 border-t border-border/50">
                   <span className="text-muted-foreground">Current Status</span>
-                  <span className="font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1.5 text-xs">
+                  <span className="font-semibold text-rose-600 dark:text-rose-400 flex items-center gap-1.5 text-xs">
                     <span className="w-2 h-2 rounded-full bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.8)]"></span>
                     Reserved / Occupied
                   </span>
@@ -246,7 +246,7 @@ export function LockerOccupancyChart({
           ) : (
             <div className="space-y-4">
               <div className="text-center pb-3 border-b border-border/50">
-                <p className="font-bold text-success flex items-center justify-center gap-2">
+                <p className="font-semibold text-success flex items-center justify-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-success shadow-[0_0_8px_rgba(0,200,0,0.8)]"></span>
                   Available for Booking
                 </p>

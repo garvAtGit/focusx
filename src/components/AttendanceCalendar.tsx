@@ -133,12 +133,12 @@ export function AttendanceCalendar({ logs, optedHrs }: AttendanceCalendarProps) 
   return (
     <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden flex flex-col">
       <div className="flex items-center justify-between p-4 border-b border-slate-100 bg-slate-50/50">
-        <h4 className="text-sm font-bold text-slate-800">Attendance Calendar</h4>
+        <h4 className="text-sm font-semibold text-slate-800">Attendance Calendar</h4>
         <div className="flex items-center gap-4">
           <button onClick={prevMonth} className="p-1 hover:bg-slate-200 rounded-full text-slate-500 transition-colors">
             <ChevronLeft className="w-4 h-4" />
           </button>
-          <span className="text-sm font-bold text-slate-700 min-w-[100px] text-center">
+          <span className="text-sm font-semibold text-slate-700 min-w-[100px] text-center">
             {currentMonth.toLocaleString('default', { month: 'long', year: 'numeric' })}
           </span>
           <button onClick={nextMonth} className="p-1 hover:bg-slate-200 rounded-full text-slate-500 transition-colors">
@@ -150,7 +150,7 @@ export function AttendanceCalendar({ logs, optedHrs }: AttendanceCalendarProps) 
       <div className="p-5">
         <div className="grid grid-cols-7 gap-2 mb-2">
           {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map(d => (
-            <div key={d} className="text-center text-[10px] font-bold text-slate-400 uppercase tracking-widest">{d}</div>
+            <div key={d} className="text-center text-xs font-semibold text-slate-400">{d}</div>
           ))}
         </div>
         
@@ -167,7 +167,7 @@ export function AttendanceCalendar({ logs, optedHrs }: AttendanceCalendarProps) 
                 key={dayKey}
                 onClick={() => setSelectedDateStr(isSelected ? null : dayKey)}
                 className={`
-                  w-full aspect-square rounded-lg flex items-center justify-center text-xs font-bold transition-all border
+                  w-full aspect-square rounded-lg flex items-center justify-center text-xs font-semibold transition-all border
                   ${getColorClass(data?.durationMs || 0)}
                   ${isSelected ? 'ring-2 ring-offset-2 ring-slate-800 scale-110 z-10' : ''}
                 `}
@@ -183,10 +183,10 @@ export function AttendanceCalendar({ logs, optedHrs }: AttendanceCalendarProps) 
       {selectedDateStr && (
         <div className="border-t border-slate-100 bg-slate-50/50 p-5 animate-in slide-in-from-top-2">
           <div className="flex justify-between items-center mb-4">
-            <h5 className="text-sm font-bold text-slate-800">
+            <h5 className="text-sm font-semibold text-slate-800">
               {new Date(selectedDateStr.split('-')[0] as any, selectedDateStr.split('-')[1] as any, selectedDateStr.split('-')[2] as any).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
             </h5>
-            <span className="text-xs font-black text-slate-500 bg-white px-2 py-1 rounded-md border border-slate-200 shadow-sm">
+            <span className="text-xs font-semibold text-slate-500 bg-white px-2 py-1 rounded-md border border-slate-200 shadow-sm">
               Total: {formatHrs(selectedDateEvents?.durationMs || 0)}
             </span>
           </div>
@@ -199,10 +199,10 @@ export function AttendanceCalendar({ logs, optedHrs }: AttendanceCalendarProps) 
                 <React.Fragment key={i}>
                   <div className="flex items-center justify-between bg-white p-3 rounded-xl border border-slate-100 shadow-sm relative z-10">
                     <div className="flex items-center gap-3">
-                      <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-[10px] ${ev.action === 'IN' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>
+                      <div className={`w-8 h-8 rounded-full flex items-center justify-center font-semibold text-xs ${ev.action === 'IN' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>
                         {ev.action}
                       </div>
-                      <span className="text-sm font-bold text-slate-700">
+                      <span className="text-sm font-semibold text-slate-700">
                         {ev.time.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
                       </span>
                     </div>

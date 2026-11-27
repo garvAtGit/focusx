@@ -7,14 +7,14 @@ export function Footer() {
   return (
     <footer className="w-full mt-auto pt-16 pb-8">
       <div className="container mx-auto px-4 md:px-10">
-        <div className="bg-white border border-border/60 rounded-[32px] p-8 md:p-12 shadow-sm">
+        <div className="bg-white border border-border/60 rounded-2xl p-8 md:p-12 shadow-sm">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-8 mb-12">
             
             {/* Left Column */}
             <div className="flex flex-col space-y-4">
               <Link href="/" className="flex items-center gap-2 group">
                 <Image src="/final-logo.svg" alt="FocusX Logo" width={48} height={48} className="object-contain" />
-                <span className="text-xl tracking-tight text-primary font-heading font-bold">
+                <span className="text-xl tracking-tight text-primary font-heading font-semibold">
                   FocusX
                 </span>
               </Link>

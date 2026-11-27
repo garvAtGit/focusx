@@ -70,7 +70,7 @@ export function QueriesClient({ queries }: { queries: DashboardQuery[] }) {
     <>
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
         <div>
-          <h1 className="text-3xl font-heading font-bold text-foreground">Queries & Feedback</h1>
+          <h1 className="text-3xl font-heading font-semibold text-foreground">Queries & Feedback</h1>
           <p className="text-muted-foreground mt-1">Manage student reviews, feedback, and complaints.</p>
         </div>
       </div>
@@ -93,7 +93,7 @@ export function QueriesClient({ queries }: { queries: DashboardQuery[] }) {
             <div className="flex-1 space-y-2 w-full">
               <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
                 <div className="flex items-center gap-2">
-                  <h3 className="font-bold text-foreground">#{index + 1}. {query.student.name}</h3>
+                  <h3 className="font-semibold text-foreground">#{index + 1}. {query.student.name}</h3>
                   <span className="text-muted-foreground text-sm">• {formatStandardDate(query.createdAt)}</span>
                 </div>
               </div>
@@ -157,7 +157,7 @@ export function QueriesClient({ queries }: { queries: DashboardQuery[] }) {
             {replyingTo?.student?.phone && (
               <Button
                 type="button"
-                className="bg-emerald-600 text-white hover:bg-emerald-700 flex items-center gap-1.5 font-bold"
+                className="bg-emerald-600 text-white hover:bg-emerald-700 flex items-center gap-1.5 font-semibold"
                 onClick={async () => {
                   const waText = `*Reply to your Query/Feedback:*\n\n${replyMessage}\n\n— Sent via FocusX`;
                   openWhatsAppChat(replyingTo.student.phone, waText);

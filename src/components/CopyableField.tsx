@@ -14,7 +14,7 @@ export function CopyableField({ label, value, isTextarea = false, hint }: { labe
 
   return (
     <div className="mt-auto space-y-3">
-      <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{label}</label>
+      <label className="text-xs font-semibold text-muted-foreground">{label}</label>
       <div className="flex gap-2 items-start">
         {isTextarea ? (
           <textarea 

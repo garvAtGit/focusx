@@ -272,7 +272,7 @@ export function BrowserPushSettings() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         {/* Support */}
         <div className="p-3 rounded-lg bg-muted/40 border border-border/40">
-          <span className="text-[11px] text-muted-foreground uppercase font-medium tracking-wider">Browser Support</span>
+          <span className="text-xs text-muted-foreground font-medium">Browser Support</span>
           <div className="mt-1 flex items-center gap-1.5 text-xs font-medium">
             {isSupported ? (
               <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
@@ -288,7 +288,7 @@ export function BrowserPushSettings() {
 
         {/* Permission */}
         <div className="p-3 rounded-lg bg-muted/40 border border-border/40">
-          <span className="text-[11px] text-muted-foreground uppercase font-medium tracking-wider">OS Permission</span>
+          <span className="text-xs text-muted-foreground font-medium">OS Permission</span>
           <div className="mt-1 flex items-center gap-1.5 text-xs font-medium">
             {permission === 'granted' && (
               <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
@@ -310,7 +310,7 @@ export function BrowserPushSettings() {
 
         {/* Active Devices */}
         <div className="p-3 rounded-lg bg-muted/40 border border-border/40">
-          <span className="text-[11px] text-muted-foreground uppercase font-medium tracking-wider">Active Devices</span>
+          <span className="text-xs text-muted-foreground font-medium">Active Devices</span>
           <div className="mt-1 flex items-center gap-1.5 text-xs font-medium text-foreground">
             <Smartphone className="w-3.5 h-3.5 text-primary" />
             <span>{activeDeviceCount} device{activeDeviceCount === 1 ? '' : 's'} registered</span>

@@ -22,7 +22,7 @@ export function FeaturedCarousel({ libraries }: { libraries: FeaturedLibrary[] }
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="text-4xl font-extrabold tracking-tight font-heading text-slate-900"
+              className="text-4xl font-semibold tracking-tight font-heading text-slate-900"
             >
               Explore study libraries
             </motion.h2>
@@ -44,7 +44,7 @@ export function FeaturedCarousel({ libraries }: { libraries: FeaturedLibrary[] }
           >
             <Link 
               href="/libraries" 
-              className="inline-flex items-center gap-2 text-primary font-bold hover:text-blue-700 transition-colors group"
+              className="inline-flex items-center gap-2 text-primary font-semibold hover:text-blue-700 transition-colors group"
             >
               View All Libraries
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
@@ -84,7 +84,7 @@ export function FeaturedCarousel({ libraries }: { libraries: FeaturedLibrary[] }
 
                 <div className="flex flex-col gap-1 px-2 pb-2">
                   <div className="flex justify-between items-start gap-4">
-                    <h3 className="font-bold text-xl text-slate-900 leading-tight">
+                    <h3 className="font-semibold text-xl text-slate-900 leading-tight">
                       {lib.name}
                     </h3>
                   </div>
@@ -98,13 +98,13 @@ export function FeaturedCarousel({ libraries }: { libraries: FeaturedLibrary[] }
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-xs text-slate-500 font-medium">Starting from</p>
-                      <p className="text-lg font-black text-slate-900">
+                      <p className="text-lg font-semibold text-slate-900">
                         {minPrice === null ? 'See plans' : `₹${minPrice}`}{minPrice !== null && <span className="text-sm font-medium text-slate-500 font-sans"> {monthlyPlans.length > 0 ? '/ month' : '/ plan'}</span>}
                       </p>
                     </div>
                     <Link 
                       href={`/library/${lib.id}`}
-                      className="bg-primary/10 text-primary font-bold px-4 py-2 rounded-xl hover:bg-primary hover:text-white transition-colors"
+                      className="bg-primary/10 text-primary font-semibold px-4 py-2 rounded-xl hover:bg-primary hover:text-white transition-colors"
                     >
                       Book Now
                     </Link>

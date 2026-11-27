@@ -77,20 +77,20 @@ export default async function HomePage({
             
             {/* Left Content */}
             <div className="w-full lg:w-[60%] flex flex-col items-start lg:items-start z-10 text-center lg:text-left">
-              <h1 className="w-full text-[36px] sm:text-[48px] md:text-[60px] leading-[1.1] md:leading-[100%] font-bold text-[#000000] tracking-tight uppercase" style={{ fontFamily: 'var(--font-inter), sans-serif' }}>
+              <h1 className="w-full text-[36px] sm:text-[48px] md:text-[60px] leading-[1.1] md:leading-[100%] font-semibold text-[#000000] tracking-tight uppercase" style={{ fontFamily: 'var(--font-sans), sans-serif' }}>
                 THE PERFECT SPACE<br className="hidden sm:block lg:block" />
                 <span className="sm:hidden"> </span>
                 TO <span className="font-[300]">STUDY</span>
               </h1>
               
-              <p className="mt-4 md:mt-6 text-[16px] md:text-[20px] text-[#000000] max-w-[512px] leading-[26px] md:leading-[30px] mx-auto lg:mx-0" style={{ fontFamily: 'var(--font-inter), sans-serif', fontWeight: 400 }}>
+              <p className="mt-4 md:mt-6 text-[16px] md:text-[20px] text-[#000000] max-w-[512px] leading-[26px] md:leading-[30px] mx-auto lg:mx-0" style={{ fontFamily: 'var(--font-sans), sans-serif', fontWeight: 400 }}>
                 Access premium, quiet study environments designed to help you do your best work.
               </p>
               
               <div className="mt-8 md:mt-10 w-full lg:w-auto flex justify-center lg:justify-start">
                 <Link 
                   href="/libraries" 
-                  className="inline-flex items-center gap-2 bg-[#3b82f6] text-white rounded-full px-6 py-3 md:px-8 md:py-3 font-medium text-[15px] md:text-[16px] hover:bg-blue-600 transition-colors shadow-sm"
+                  className="inline-flex items-center gap-2 bg-primary text-white rounded-full px-6 py-3 md:px-8 md:py-3 font-medium text-[15px] md:text-[16px] hover:bg-blue-600 transition-colors shadow-sm"
                 >
                   Book Your Space <ArrowRight className="w-5 h-5" />
                 </Link>
@@ -118,8 +118,8 @@ export default async function HomePage({
                 <Search className="w-5 h-5 text-[#374151]" />
               </div>
               <div className="flex flex-col">
-                <h3 className="text-[14px] md:text-[15px] font-[500] text-[#000000]" style={{ fontFamily: 'var(--font-inter), sans-serif' }}>Find Your Space</h3>
-                <p className="text-[12px] text-[#475569] mt-1.5 leading-[18px]" style={{ fontFamily: 'var(--font-inter), sans-serif', fontWeight: 400 }}>
+                <h3 className="text-[14px] md:text-[15px] font-[500] text-[#000000]" style={{ fontFamily: 'var(--font-sans), sans-serif' }}>Find Your Space</h3>
+                <p className="text-[12px] text-[#475569] mt-1.5 leading-[18px]" style={{ fontFamily: 'var(--font-sans), sans-serif', fontWeight: 400 }}>
                   Browse premium libraries in your area based on amenities, pricing, and ratings.
                 </p>
               </div>
@@ -131,8 +131,8 @@ export default async function HomePage({
                 <Target className="w-5 h-5 text-[#374151]" />
               </div>
               <div className="flex flex-col">
-                <h3 className="text-[14px] md:text-[15px] font-[500] text-[#000000]" style={{ fontFamily: 'var(--font-inter), sans-serif' }}>Choose Your Plan</h3>
-                <p className="text-[12px] text-[#475569] mt-1.5 leading-[18px]" style={{ fontFamily: 'var(--font-inter), sans-serif', fontWeight: 400 }}>
+                <h3 className="text-[14px] md:text-[15px] font-[500] text-[#000000]" style={{ fontFamily: 'var(--font-sans), sans-serif' }}>Choose Your Plan</h3>
+                <p className="text-[12px] text-[#475569] mt-1.5 leading-[18px]" style={{ fontFamily: 'var(--font-sans), sans-serif', fontWeight: 400 }}>
                   Choose a flexible plan or full-day shift, select your preferred seat, and book.
                 </p>
               </div>
@@ -144,8 +144,8 @@ export default async function HomePage({
                 <CalendarCheck className="w-5 h-5 text-[#374151]" />
               </div>
               <div className="flex flex-col">
-                <h3 className="text-[14px] md:text-[15px] font-[500] text-[#000000]" style={{ fontFamily: 'var(--font-inter), sans-serif' }}>Start Focusing</h3>
-                <p className="text-[12px] text-[#475569] mt-1.5 leading-[18px]" style={{ fontFamily: 'var(--font-inter), sans-serif', fontWeight: 400 }}>
+                <h3 className="text-[14px] md:text-[15px] font-[500] text-[#000000]" style={{ fontFamily: 'var(--font-sans), sans-serif' }}>Start Focusing</h3>
+                <p className="text-[12px] text-[#475569] mt-1.5 leading-[18px]" style={{ fontFamily: 'var(--font-sans), sans-serif', fontWeight: 400 }}>
                   Walk in, check in automatically with Bluetooth or use your QR code, and enjoy a distraction-free environment.
                 </p>
               </div>

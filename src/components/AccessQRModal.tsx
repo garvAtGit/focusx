@@ -361,7 +361,7 @@ export function AccessQRModal({ libraryId, studentId, iconOnly, isCheckedIn: ini
             <div className="py-8 flex flex-col items-center justify-center gap-4 bg-slate-50/50 rounded-2xl border border-slate-100 p-6">
                 <QrCode className="w-10 h-10 text-rose-500 opacity-50" />
                 <div className="text-center">
-                  <h3 className="font-bold text-slate-800 text-lg mb-1">{!studentId ? "Not Signed In" : "No Active Plan"}</h3>
+                  <h3 className="font-semibold text-slate-800 text-lg mb-1">{!studentId ? "Not Signed In" : "No Active Plan"}</h3>
                   <p className="text-sm text-slate-500 font-medium max-w-[250px] mx-auto">
                     {!studentId
                       ? "Please sign in to view your library access QR code."
@@ -372,18 +372,18 @@ export function AccessQRModal({ libraryId, studentId, iconOnly, isCheckedIn: ini
                 </div>
                 {!studentId ? (
                   <Link href="/login" onClick={() => setOpen(false)} className="w-full">
-                    <Button className="w-full h-12 rounded-xl text-[15px] font-bold mt-2 shadow-sm">
+                    <Button className="w-full h-12 rounded-xl text-[15px] font-semibold mt-2 shadow-sm">
                       Sign In
                     </Button>
                   </Link>
                 ) : libraryId ? (
                   <Link href={`/library/${libraryId}/book`} onClick={() => setOpen(false)} className="w-full">
-                    <Button className="w-full h-12 rounded-xl text-[15px] font-bold mt-2 shadow-sm">
+                    <Button className="w-full h-12 rounded-xl text-[15px] font-semibold mt-2 shadow-sm">
                       Renew Plan
                     </Button>
                   </Link>
                 ) : (
-                  <Button className="flex-1 font-bold" onClick={() => { window.location.href = "/libraries"; }}>
+                  <Button className="flex-1 font-semibold" onClick={() => { window.location.href = "/libraries"; }}>
                     Explore Libraries
                   </Button>
                 )}
@@ -404,7 +404,7 @@ export function AccessQRModal({ libraryId, studentId, iconOnly, isCheckedIn: ini
                 <CheckCircle2 className="w-12 h-12 text-success" />
               </motion.div>
               <div className="text-center space-y-2">
-                <h3 className="text-2xl font-black text-foreground">
+                <h3 className="text-2xl font-semibold text-foreground">
                   {successType ? "Checked In!" : "Checked Out!"}
                 </h3>
                 <p className="text-muted-foreground font-medium">
@@ -437,7 +437,7 @@ export function AccessQRModal({ libraryId, studentId, iconOnly, isCheckedIn: ini
               </div>
               
               <div className="flex flex-col items-center gap-1 mt-2">
-                <p className="text-sm font-bold text-white">Scan at the reception tablet</p>
+                <p className="text-sm font-semibold text-white">Scan at the reception tablet</p>
                 <p className="text-xs font-semibold text-white/50 bg-black/20 px-3 py-1 rounded-full border border-white/5">
                   Auto-refreshes every 20s
                 </p>
@@ -446,14 +446,14 @@ export function AccessQRModal({ libraryId, studentId, iconOnly, isCheckedIn: ini
               {/* Today's Times */}
               <div className="w-full pt-4 border-t border-white/10 flex flex-col gap-2">
                 <div className="flex justify-between items-center px-2">
-                  <span className="text-xs font-bold text-white/40 uppercase tracking-wider">Today's First In</span>
-                  <span className="text-sm font-bold text-white/90">{firstIn ? firstIn.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : '-'}</span>
+                  <span className="text-xs font-semibold text-white/40">Today's First In</span>
+                  <span className="text-sm font-semibold text-white/90">{firstIn ? firstIn.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : '-'}</span>
                 </div>
                 <div className="flex justify-between items-center px-2">
-                  <span className="text-xs font-bold text-white/40 uppercase tracking-wider">Today's Last Out</span>
-                  <span className="text-sm font-bold text-white/90">{lastOut ? lastOut.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : (isCheckedIn ? 'Still In' : '-')}</span>
+                  <span className="text-xs font-semibold text-white/40">Today's Last Out</span>
+                  <span className="text-sm font-semibold text-white/90">{lastOut ? lastOut.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : (isCheckedIn ? 'Still In' : '-')}</span>
                 </div>
-                <a href="/student/profile" className="text-center text-xs font-bold text-primary hover:text-primary-foreground transition-colors mt-2">View past check-ins</a>
+                <a href="/student/profile" className="text-center text-xs font-semibold text-primary hover:text-primary-foreground transition-colors mt-2">View past check-ins</a>
               </div>
             </motion.div>
           ) : null}

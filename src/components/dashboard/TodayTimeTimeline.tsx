@@ -88,7 +88,7 @@ export default function TodayTimeTimeline({
   return (
     <div className="mt-3 pt-3 border-t border-border/60 space-y-2">
       {/* ── Header ── */}
-      <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider">
+      <div className="flex items-center justify-between text-xs font-semibold">
         <span className="flex items-center gap-1.5 text-muted-foreground">
           <Clock className="w-3.5 h-3.5" />
           Today&apos;s Time Usage
@@ -97,16 +97,16 @@ export default function TodayTimeTimeline({
         {isPaused ? (
           <span className="text-amber-600 dark:text-amber-400">Plan Paused</span>
         ) : isFullDay ? (
-          <span className="text-emerald-600 dark:text-emerald-400 font-bold">
+          <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
             Full Day Access (Unlimited)
           </span>
         ) : isExceeded ? (
-          <span className="flex items-center gap-1 text-rose-600 dark:text-rose-400 font-bold">
+          <span className="flex items-center gap-1 text-rose-600 dark:text-rose-400 font-semibold">
             <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
             Limit Exceeded ⚠️
           </span>
         ) : (
-          <span className="text-emerald-600 dark:text-emerald-400 font-bold">
+          <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
             {remainingMinutes > 0 ? `${formatDuration(remainingMinutes)} remaining` : 'Limit reached'}
           </span>
         )}
@@ -115,19 +115,19 @@ export default function TodayTimeTimeline({
       {/* ── Subtitle stats: Used vs Limit ── */}
       <div className="flex items-center justify-between text-xs">
         <span className="text-foreground/90 font-medium">
-          Used: <strong className="font-bold text-foreground">{formatDuration(spentMinutes)}</strong>
+          Used: <strong className="font-semibold text-foreground">{formatDuration(spentMinutes)}</strong>
           {!isFullDay && (
             <span className="text-muted-foreground font-normal"> / {optedHours}h 00m</span>
           )}
         </span>
 
         {isCheckedIn ? (
-          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
+          <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping" />
             Active Inside
           </span>
         ) : (
-          <span className="text-[11px] text-muted-foreground">Checked Out</span>
+          <span className="text-xs text-muted-foreground">Checked Out</span>
         )}
       </div>
 
@@ -149,12 +149,12 @@ export default function TodayTimeTimeline({
           <div className="flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
             <span>
-              Daily Limit Exceeded by <strong className="font-black text-rose-700 dark:text-rose-100 underline">{formatDuration(overstayMinutes)}</strong> today ⚠️
+              Daily Limit Exceeded by <strong className="font-semibold text-rose-700 dark:text-rose-100 underline">{formatDuration(overstayMinutes)}</strong> today ⚠️
             </span>
           </div>
           <Link
             href={`/library/${libraryId}?upgrade=${bookingId}`}
-            className="inline-flex items-center gap-1 text-xs font-bold text-rose-800 dark:text-rose-100 hover:text-rose-950 dark:hover:text-white bg-rose-100 dark:bg-rose-900/60 hover:bg-rose-200 px-3 py-1.5 rounded-lg border border-rose-300 dark:border-rose-700 w-fit shrink-0 transition-all shadow-2xs"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-rose-800 dark:text-rose-100 hover:text-rose-950 dark:hover:text-white bg-rose-100 dark:bg-rose-900/60 hover:bg-rose-200 px-3 py-1.5 rounded-lg border border-rose-300 dark:border-rose-700 w-fit shrink-0 transition-all shadow-2xs"
           >
             <span>Upgrade Plan</span>
             <ArrowUpRight className="w-3.5 h-3.5" />

@@ -204,7 +204,7 @@ async function LibraryList({
   return (
     <>
       <div className="flex items-center justify-between mb-8">
-        <h1 className="text-2xl font-bold tracking-tight text-foreground font-heading">
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground font-heading">
           {query
             ? `Results for "${query}" in ${displayCity}`
             : `${libraries.length > 0 ? libraries.length : "0"} libraries in ${displayCity}`}
@@ -263,13 +263,13 @@ async function LibraryList({
                     }} 
                   />
 
-                  <div className="absolute top-3 left-3 bg-white/95 px-2 py-0.5 rounded-md text-xs font-bold border border-black/5 shadow-sm z-10 text-black">
+                  <div className="absolute top-3 left-3 bg-white/95 px-2 py-0.5 rounded-md text-xs font-semibold border border-black/5 shadow-sm z-10 text-black">
                     Verified
                   </div>
                 </div>
 
                 <div className="flex flex-col gap-0.5 mt-1">
-                  <h3 className="font-bold text-[15px] truncate text-foreground leading-snug tracking-tight">
+                  <h3 className="font-semibold text-[15px] truncate text-foreground leading-snug tracking-tight">
                     {library.name}
                   </h3>
                   <p className="text-[13px] text-muted-foreground truncate">{locality}</p>

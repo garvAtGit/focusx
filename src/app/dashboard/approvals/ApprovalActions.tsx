@@ -1,4 +1,5 @@
 "use client";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 
 import { useState } from "react";
 import { XCircle, CheckCircle, Loader2 } from "lucide-react";
@@ -54,8 +55,10 @@ export default function ApprovalActions({ bookingId, totalAmount }: { bookingId:
     }
   };
 
+  const confirmAction = useConfirm();
+
   const handleReject = async () => {
-    if (!confirm("Are you sure you want to reject and cancel this pending request?")) return;
+    if (!(await confirmAction({ title: "Reject this request?", description: "The booking request is cancelled and the student is told.", confirmLabel: "Reject request", destructive: true }))) return;
     setIsProcessing(true);
     try {
       const res = await fetch("/api/admin/booking/reject", {
@@ -103,7 +106,7 @@ export default function ApprovalActions({ bookingId, totalAmount }: { bookingId:
           <DialogHeader>
             <DialogTitle>Approve & Collect Payment</DialogTitle>
             <DialogDescription>
-              Total Amount: <span className="font-bold text-foreground">₹{totalAmount}</span>
+              Total Amount: <span className="font-semibold text-foreground">₹{totalAmount}</span>
             </DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-4 py-4">
@@ -133,14 +136,14 @@ export default function ApprovalActions({ bookingId, totalAmount }: { bookingId:
             </div>
             <div className="p-3 bg-muted rounded-md flex justify-between items-center mt-2">
               <span className="font-semibold">Pending Due:</span>
-              <span className="font-black text-lg text-primary">
+              <span className="font-semibold text-lg text-primary">
                 ₹{Math.max(0, totalAmount - (Number(cashInput || 0) + Number(onlineInput || 0)))}
               </span>
             </div>
             <button
               onClick={handleApprove}
               disabled={isProcessing}
-              className="w-full mt-2 py-3 bg-primary text-primary-foreground rounded-lg font-bold flex justify-center items-center hover:opacity-90 transition-opacity disabled:opacity-50"
+              className="w-full mt-2 py-3 bg-primary text-primary-foreground rounded-lg font-semibold flex justify-center items-center hover:opacity-90 transition-opacity disabled:opacity-50"
             >
               {isProcessing && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
               Confirm & Activate

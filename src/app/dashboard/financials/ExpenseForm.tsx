@@ -1,4 +1,5 @@
 "use client"
+import { useConfirm } from "@/components/ui/confirm-dialog";
 
 import { useState } from "react"
 import { addExpense, deleteExpense } from "@/app/actions/expense-actions"
@@ -6,7 +7,7 @@ import toast from "react-hot-toast"
 import { Trash2 } from "lucide-react"
 
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
-const field = "w-full min-h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#2D64F5]/25 focus:border-[#2D64F5]";
+const field = "w-full min-h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary";
 
 export function ExpenseForm({ libraryId }: { libraryId: string }) {
   const [loading, setLoading] = useState(false);
@@ -45,7 +46,7 @@ export function ExpenseForm({ libraryId }: { libraryId: string }) {
       <button
         type="submit"
         disabled={loading}
-        className="col-span-2 sm:col-span-1 min-h-10 bg-slate-900 text-white px-5 rounded-lg text-sm font-semibold hover:bg-slate-800 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2D64F5]"
+        className="col-span-2 sm:col-span-1 min-h-10 bg-slate-900 text-white px-5 rounded-lg text-sm font-semibold hover:bg-slate-800 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
         {loading ? "Adding…" : "Add expense"}
       </button>
@@ -56,8 +57,10 @@ export function ExpenseForm({ libraryId }: { libraryId: string }) {
 export function DeleteExpenseButton({ expenseId, libraryId, name }: { expenseId: string, libraryId: string, name: string }) {
   const [loading, setLoading] = useState(false);
 
+  const confirmAction = useConfirm();
+
   async function handleDelete() {
-    if (!confirm(`Delete the expense "${name}"?`)) return;
+    if (!(await confirmAction({ title: `Delete the expense "${name}"?`, description: "It will be removed from your financials.", confirmLabel: "Delete expense", destructive: true }))) return;
     setLoading(true);
     const res = await deleteExpense(expenseId, libraryId);
     if (res?.success) toast.success("Expense deleted");
