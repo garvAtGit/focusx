@@ -1431,7 +1431,7 @@ export function LibraryClient({
                   }
                   setFeedbackType("COMPLAINT");
                 }}
-                className="flex-1 bg-destructive/10 hover:bg-destructive/20 text-destructive py-4 rounded-xl font-semibold text-sm border border-destructive/20 transition-colors"
+                className="flex-1 bg-red-50 hover:bg-red-100 text-red-700 py-4 rounded-xl font-semibold text-sm border border-destructive/20 transition-colors"
               >
                 ⚠️ File Complaint
               </button>

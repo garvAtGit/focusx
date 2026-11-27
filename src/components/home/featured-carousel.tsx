@@ -45,9 +45,9 @@ export function FeaturedCarousel({ libraries }: { libraries: FeaturedLibrary[] }
           >
             <Link 
               href="/libraries" 
-              className="inline-flex items-center gap-2 text-primary font-semibold hover:text-blue-700 transition-colors group"
+              className="inline-flex items-center gap-2 text-foreground font-semibold hover:text-primary transition-colors group"
             >
-              View All Libraries
+              View all libraries
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </Link>
           </motion.div>
@@ -100,9 +100,9 @@ export function FeaturedCarousel({ libraries }: { libraries: FeaturedLibrary[] }
                     </div>
                     <Link 
                       href={`/library/${lib.id}`}
-                      className="bg-primary/10 text-primary font-semibold px-4 py-2 rounded-xl hover:bg-primary hover:text-white transition-colors"
+                      className="bg-primary text-primary-foreground font-semibold px-4 py-2 rounded-lg hover:bg-primary/90 transition-colors"
                     >
-                      Book Now
+                      Book now
                     </Link>
                   </div>
                 </div>

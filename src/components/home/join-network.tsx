@@ -38,7 +38,7 @@ export function JoinNetwork() {
               Better <span className="text-primary">Together</span>, Join<br className="hidden lg:block"/> the FocusX Network
             </h2>
 
-            <p className="mt-5 md:mt-6 text-[16px] md:text-[18px] text-[#777777] max-w-xl leading-relaxed" style={{ fontFamily: 'var(--font-sans), sans-serif', fontWeight: 400 }}>
+            <p className="mt-5 md:mt-6 text-[16px] md:text-[18px] text-muted-foreground max-w-xl leading-relaxed" style={{ fontFamily: 'var(--font-sans), sans-serif', fontWeight: 400 }}>
               Empower local students by listing your space. We provide the tools, you provide the environment
             </p>
 
