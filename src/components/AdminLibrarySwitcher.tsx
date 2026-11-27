@@ -42,10 +42,12 @@ export function AdminLibrarySwitcher({ libraries, activeLibraryId }: AdminLibrar
   return (
     <div className="w-full relative mt-1.5">
       <Select value={activeLibraryId} onValueChange={handleSelect} disabled={isPending}>
-        <SelectTrigger className="w-full h-8 bg-background/80 hover:bg-background border-border text-xs flex items-center gap-2 py-1 px-2.5">
+        <SelectTrigger aria-label="Library" className="w-full h-9 bg-background/80 hover:bg-background border-border text-[13px] flex items-center gap-2 py-1 px-2.5">
           {isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0 text-muted-foreground" /> : <Building2 className="w-3.5 h-3.5 shrink-0 text-muted-foreground" />}
           <div className="flex-1 text-left truncate">
-            <SelectValue placeholder="Select Library" />
+            <SelectValue placeholder="Choose a library">
+              {(value: string | null) => libraries.find((lib) => lib.id === value)?.name ?? "Choose a library"}
+            </SelectValue>
           </div>
         </SelectTrigger>
         <SelectContent>

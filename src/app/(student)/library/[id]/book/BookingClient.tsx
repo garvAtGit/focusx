@@ -1,4 +1,5 @@
 'use client'
+import { plural } from "@/lib/format";
 
 import { useRef, useState, useEffect } from "react";
 import { CreditCard, Wallet, Loader2 } from "lucide-react";
@@ -221,7 +222,7 @@ export function BookingClient({
                         />
                         <div>
                           <p className="font-bold text-sm">{plan.name}</p>
-                          <p className="text-xs text-muted-foreground">{plan.validityDays} Days</p>
+                          <p className="text-xs text-muted-foreground">{plural(plan.validityDays, "day")}</p>
                         </div>
                       </div>
                       <span className="font-bold text-sm">₹{plan.price}</span>

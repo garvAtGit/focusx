@@ -9,7 +9,6 @@ import {
   Loader2, 
   Lock, 
   X, 
-  Sparkles, 
   Globe2, 
   MessageSquareHeart 
 } from 'lucide-react';
@@ -179,7 +178,7 @@ export function ReviewsSection({
           className="inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground font-bold px-5 py-2.5 rounded-xl hover:opacity-90 shadow-sm transition-all shrink-0 active:scale-95"
         >
           <PenSquare className="w-4 h-4" />
-          Write a Review
+          Write a review
         </button>
       </div>
 
@@ -245,8 +244,8 @@ export function ReviewsSection({
                 onClick={handleOpenReviewModal}
                 className="w-full bg-muted/60 hover:bg-muted text-foreground font-bold py-3 rounded-xl text-sm border border-border transition-colors flex items-center justify-center gap-2"
               >
-                <Sparkles className="w-4 h-4 text-amber-500" />
-                Share Your Experience
+                <PenSquare className="w-4 h-4" />
+                Write a review
               </button>
             </div>
           </div>
@@ -269,7 +268,7 @@ export function ReviewsSection({
                   className="bg-primary text-primary-foreground font-bold px-6 py-2.5 rounded-xl hover:opacity-90 shadow-sm transition-all inline-flex items-center gap-2 text-sm"
                 >
                   <PenSquare className="w-4 h-4" />
-                  Write First Review
+                  Write a review
                 </button>
               </div>
             ) : (
@@ -461,7 +460,7 @@ export function ReviewsSection({
 
             <div className="space-y-2">
               <h3 className="text-2xl font-black font-heading text-foreground">
-                Sign in to Write a Review
+                Sign in to write a review
               </h3>
               <p className="text-sm text-muted-foreground">
                 To keep library ratings authentic and trustworthy, students must sign in before submitting a review.

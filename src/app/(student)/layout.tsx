@@ -18,11 +18,9 @@ export default async function StudentLayout({ children }: { children: ReactNode 
       {/* Top Navbar */}
       <header className="navbar-sticky sticky top-0 z-50 w-full border-b border-border bg-white transition-transform duration-300 ease-in-out">
         <div className="container mx-auto flex h-16 items-center justify-between px-4 md:h-20 md:px-10">
-          <Link href="/?explore=true" className="flex items-center gap-2 group">
-            <Image src="/final-logo.svg" alt="FocusX Logo" width={48} height={48} className="object-contain" />
-            <span className="text-2xl tracking-tight hidden sm:block">
-              <span className="text-primary font-heading font-bold text-[22px]">FocusX</span>
-            </span>
+          <Link href="/?explore=true" aria-label="FocusX home" className="flex items-center gap-2 group">
+            <Image src="/final-logo.svg" alt="" width={40} height={40} className="object-contain md:w-12 md:h-12" />
+            <span className="text-primary font-heading font-semibold tracking-tight text-[20px] md:text-[22px]">FocusX</span>
           </Link>
 
           <div className="flex items-center gap-2 md:gap-4">

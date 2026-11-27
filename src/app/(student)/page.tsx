@@ -100,10 +100,10 @@ export default async function HomePage({
             {/* Right Content - SVG Hand */}
             <div className="w-full lg:w-[40%] flex justify-center lg:justify-end items-center relative z-10 mt-4 lg:mt-0">
               <img 
-                src="/hero-section-hand.svg" 
+                src="/hero-section-hand.webp"
                 alt="FocusX App QR Check-in" 
                 width={450}
-                height={450}
+                height={347}
                 fetchPriority="high"
                 className="w-[85%] sm:w-[70%] lg:w-full max-w-[450px] h-auto object-contain lg:scale-110 lg:translate-x-10"
               />

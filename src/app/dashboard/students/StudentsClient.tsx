@@ -1,4 +1,5 @@
 'use client'
+import { plural } from "@/lib/format";
 import { formatStandardDate, startOfDayIST, getTodayISTDateString } from "@/lib/date-utils";
 import type { Plan, Prisma, Relay, Seat } from "@prisma/client"
 
@@ -902,7 +903,7 @@ export function StudentsClient({
                             </div>
                           )}
                         </div>
-                              <div className="text-xs text-muted-foreground mt-2">{p.validityDays} Days Validity</div>
+                              <div className="text-xs text-muted-foreground mt-2">{plural(p.validityDays, "day")} validity</div>
                             </div>
                           );
                         })}
@@ -1249,7 +1250,7 @@ export function StudentsClient({
                             className={`p-3 rounded-lg border cursor-pointer transition-all ${filterPlanId === p.id ? 'border-primary ring-1 ring-primary/20 bg-primary/5' : 'border-border hover:border-primary/50'}`}
                           >
                             <div className="font-bold text-foreground text-sm">{p.name}</div>
-                            <div className="text-xs text-muted-foreground mt-1">₹{p.price} • {p.validityDays} Days</div>
+                            <div className="text-xs text-muted-foreground mt-1">₹{p.price} • {plural(p.validityDays, "day")}</div>
                           </div>
                         ))}
                       </div>
@@ -2321,7 +2322,7 @@ export function StudentsClient({
                   </div>
                   <div className="flex justify-between items-center text-sm pb-2 border-b border-indigo-200/60 dark:border-indigo-800/60">
                     <span className="text-muted-foreground">Remaining Days in Cycle:</span>
-                    <span className="font-black text-indigo-600 dark:text-indigo-400">{changeRemainingDays} Days</span>
+                    <span className="font-black text-indigo-600 dark:text-indigo-400">{plural(changeRemainingDays, "day")}</span>
                   </div>
                   {renewTargetPlan && (
                     <div className="space-y-1.5 pt-1">
@@ -2362,7 +2363,7 @@ export function StudentsClient({
                   </div>
                   <div className="flex justify-between items-center text-sm pt-1">
                     <span className="font-bold text-primary">Selecting this extends by:</span>
-                    <span className="font-bold text-primary">+{renewAddedDays} Days</span>
+                    <span className="font-bold text-primary">+{plural(renewAddedDays, "day")}</span>
                   </div>
                   <div className="flex justify-between items-center text-sm">
                     <span className="font-bold text-foreground">New Expiry:</span>
@@ -2440,7 +2441,7 @@ export function StudentsClient({
                             </div>
                           )}
                         </div>
-                        <div className="text-xs text-muted-foreground mt-2">{p.validityDays} Days Validity</div>
+                        <div className="text-xs text-muted-foreground mt-2">{plural(p.validityDays, "day")} validity</div>
                       </div>
                     );
                   })}

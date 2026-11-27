@@ -444,9 +444,7 @@ export default function LoginPage() {
       {/* Center Main Content */}
       <main className="flex-1 flex flex-col items-center justify-center px-4 py-6 relative z-10 w-full">
         <motion.div 
-          initial={{ opacity: 0, y: 16, scale: 0.99 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+          initial={false}
           className="w-full max-w-[420px] bg-white border border-slate-200/90 rounded-2xl p-7 sm:p-9 shadow-xl shadow-slate-200/60 backdrop-blur-sm"
         >
           {/* Card Header */}
@@ -469,8 +467,8 @@ export default function LoginPage() {
               >
                 <form onSubmit={handleSendOtp} className="space-y-4">
                   <div className="space-y-1.5">
-                    <Label htmlFor="phone" className="text-xs font-semibold uppercase tracking-wider text-slate-600">
-                      Student Contact Number
+                    <Label htmlFor="phone" className="text-[13px] font-medium text-slate-700">
+                      Your phone number
                     </Label>
                     <div className="flex rounded-xl border border-slate-200 bg-white focus-within:ring-2 focus-within:ring-blue-500/20 focus-within:border-blue-500 transition-all overflow-hidden shadow-2xs">
                       <div className="flex items-center justify-center px-3.5 bg-slate-50 border-r border-slate-200 text-slate-700 text-sm font-semibold select-none">
@@ -486,7 +484,9 @@ export default function LoginPage() {
                           const val = e.target.value.replace(/\D/g, '');
                           if (val.length <= 10) setPhone(val);
                         }}
-                        placeholder="9999999999" 
+                        placeholder="10-digit mobile number" 
+                        inputMode="numeric"
+                        autoComplete="tel-national"
                         className="border-0 shadow-none rounded-none focus-visible:ring-0 text-base font-medium h-12 text-slate-900 placeholder:text-slate-400"
                         required 
                         autoFocus

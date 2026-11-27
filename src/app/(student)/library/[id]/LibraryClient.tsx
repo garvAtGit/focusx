@@ -1,4 +1,5 @@
 'use client';
+import { plural } from "@/lib/format";
 import { lockerChargePaise } from '@/lib/locker-pricing';
 
 import { useState, useEffect, useRef, useCallback } from "react"
@@ -1124,7 +1125,7 @@ export function LibraryClient({
                           <ul className="flex flex-col gap-y-1.5 mt-3 pr-2">
                             <li className="text-[12px] font-medium text-slate-500 flex items-start gap-1.5">
                               <div className="w-1.5 h-1.5 rounded-full bg-slate-400 flex-shrink-0 mt-1.5"></div>
-                              <span className="leading-tight">{plan.validityDays} Days Validity</span>
+                              <span className="leading-tight">{plural(plan.validityDays, "day")} validity</span>
                             </li>
                             {(plan.discount ?? 0) > 0 && (
                               <li className="text-[12px] font-medium text-slate-500 flex items-start gap-1.5">
@@ -1288,8 +1289,12 @@ export function LibraryClient({
                 className="w-full bg-primary text-primary-foreground font-bold text-lg py-4 rounded-xl hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed flex justify-center items-center gap-2 shadow-lg"
               >
                 {isLockerOnlyMode
-                  ? `Add Locker for ₹${totalAmount.toFixed(0)}`
-                  : `Book Now for ₹${totalAmount.toFixed(0)}`}
+                  ? (selectedStandaloneLockerId ? `Add locker for ₹${totalAmount.toFixed(0)}` : 'Choose a locker')
+                  : !selectedPlan
+                  ? 'Choose a plan'
+                  : (!isFlexible && !selectedSeat)
+                  ? 'Choose a seat'
+                  : `Book for ₹${totalAmount.toFixed(0)}`}
               </button>
             </div>
             
@@ -1479,7 +1484,7 @@ export function LibraryClient({
           </div>
           <div className="text-lg font-black text-foreground">
             ₹{selectedPlan ? totalAmount : (() => {
-              const monthlyPlans = library.plans.filter((plan) => plan.validityDays >= 30);
+              const monthlyPlans = library.plans.filter((plan) => plan.validityDays >= 28);
               const plansToUse = monthlyPlans.length > 0 ? monthlyPlans : library.plans;
               return plansToUse.length > 0
                 ? Math.min(...plansToUse.map((plan) => plan.price))

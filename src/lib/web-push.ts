@@ -125,7 +125,7 @@ export async function sendWebPushNotification(
 
   // Prepare sanitized payload
   const safePayload: PushNotificationPayload = {
-    title: payload.title || "FocusDesk",
+    title: payload.title || "FocusX",
     body: payload.body || "",
     url: sanitizeActionUrl(payload.url),
     tag: payload.tag || `notif_${Date.now()}`,

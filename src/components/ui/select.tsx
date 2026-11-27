@@ -6,7 +6,41 @@ import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { cn } from "@/lib/utils"
 import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react"
 
-const Select = SelectPrimitive.Root
+/**
+ * Collects `value -> label` pairs from the SelectItems rendered inside a
+ * Select, so the closed trigger shows "Full Day" instead of the raw value
+ * "FULL" (Base UI shows the raw value unless it is given `items`).
+ */
+function collectItemLabels(
+  node: React.ReactNode,
+  out: Record<string, React.ReactNode>
+) {
+  React.Children.forEach(node, (child) => {
+    if (!React.isValidElement(child)) return
+    const props = child.props as { value?: unknown; children?: React.ReactNode }
+    if (child.type === SelectItem) {
+      if (typeof props.value === "string" || typeof props.value === "number") {
+        out[String(props.value)] = props.children
+      }
+      return
+    }
+    if (props.children) collectItemLabels(props.children, out)
+  })
+}
+
+function Select<Value, Multiple extends boolean | undefined = false>(
+  props: SelectPrimitive.Root.Props<Value, Multiple>
+) {
+  const { items, children } = props
+  const derivedItems = React.useMemo(() => {
+    if (items) return undefined
+    const out: Record<string, React.ReactNode> = {}
+    collectItemLabels(children, out)
+    return Object.keys(out).length > 0 ? out : undefined
+  }, [items, children])
+
+  return <SelectPrimitive.Root {...props} items={items ?? derivedItems} />
+}
 
 function SelectGroup({ className, ...props }: SelectPrimitive.Group.Props) {
   return (

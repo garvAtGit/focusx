@@ -99,7 +99,7 @@ export function FeaturedCarousel({ libraries }: { libraries: FeaturedLibrary[] }
                     <div>
                       <p className="text-xs text-slate-500 font-medium">Starting from</p>
                       <p className="text-lg font-black text-slate-900">
-                        {minPrice === null ? 'See plans' : `₹${minPrice}`} <span className="text-sm font-medium text-slate-500 font-sans">/ plan</span>
+                        {minPrice === null ? 'See plans' : `₹${minPrice}`}{minPrice !== null && <span className="text-sm font-medium text-slate-500 font-sans"> {monthlyPlans.length > 0 ? '/ month' : '/ plan'}</span>}
                       </p>
                     </div>
                     <Link 

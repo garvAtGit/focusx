@@ -63,13 +63,15 @@ export async function NavbarAuth() {
 
   return (
     <div className="flex items-center gap-1 sm:gap-2">
-      <AccessQRModal libraryId="" studentId="" iconOnly />
-      <a href="https://play.google.com/store/apps/details?id=in.focusx.www.twa" aria-label="Get FocusX on Google Play" className="inline-flex min-h-11 items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2D64F5]">
+      <div className="hidden sm:block">
+        <AccessQRModal libraryId="" studentId="" iconOnly />
+      </div>
+      <a href="https://play.google.com/store/apps/details?id=in.focusx.www.twa" aria-label="Get FocusX on Google Play" className="hidden sm:inline-flex min-h-11 items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
         <img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play" width={129} height={50} />
       </a>
       <Link href="/login" className="ml-1 sm:ml-2">
-        <Button className="h-9 px-5 rounded-full font-bold text-sm shadow-sm transition-all hover:shadow-md hover:-translate-y-0.5">
-          Sign In
+        <Button className="h-10 px-5 rounded-full font-medium text-sm">
+          Sign in
         </Button>
       </Link>
     </div>

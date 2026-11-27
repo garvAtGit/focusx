@@ -156,10 +156,10 @@ async function DashboardAuthWrapper({ children }: { children: ReactNode }) {
                 />
                 <Link
                   href="/admin"
-                  className="flex items-center justify-between px-2.5 py-1 rounded-md bg-red-500/10 hover:bg-red-500/20 text-red-500 border border-red-500/30 text-[11px] font-semibold transition-colors"
+                  className="flex items-center justify-between px-2.5 py-1.5 rounded-md text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent border border-sidebar-border text-[13px] font-medium transition-colors"
                 >
-                  <span>Command Center HQ</span>
-                  <span className="text-[9px] font-bold uppercase tracking-wider bg-red-500/20 px-1 py-0.5 rounded">Superuser</span>
+                  <span>Admin console</span>
+                  <span aria-hidden="true">&rarr;</span>
                 </Link>
               </div>
             )}
@@ -287,14 +287,14 @@ async function DashboardAuthWrapper({ children }: { children: ReactNode }) {
           {/* Desktop Top Header Bar with Live Bell */}
           <header className="hidden md:flex h-14 border-b border-sidebar-border bg-card/60 backdrop-blur-md items-center justify-between px-8 sticky top-0 z-30 shrink-0">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                {session.role === 'ADMIN' ? 'Admin / Staff Portal' : activeLib?.name || 'Staff Dashboard'}
+              <span className="text-[14px] font-medium text-foreground truncate max-w-[40ch]">
+                {activeLib?.name || 'Dashboard'}
               </span>
             </div>
             <div className="flex items-center gap-3">
               <NotificationBell />
-              <span className="text-xs px-2.5 py-1 bg-primary/10 text-primary rounded-full font-semibold">
-                {displayRole}
+              <span className="text-[12px] px-2.5 py-1 bg-primary/10 text-primary rounded-full font-medium">
+                {String(displayRole ?? '').toLowerCase().replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase())}
               </span>
             </div>
           </header>

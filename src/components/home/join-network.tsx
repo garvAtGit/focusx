@@ -18,8 +18,11 @@ export function JoinNetwork() {
             className="w-full lg:w-[45%] flex justify-center lg:justify-start"
           >
             <img
-              src="/join-together.svg"
-              alt="Join FocusX Network"
+              src="/join-together.webp"
+              alt="Students studying at FocusX partner libraries"
+              width={500}
+              height={446}
+              loading="lazy"
               className="w-full max-w-[500px] object-contain"
             />
           </motion.div>

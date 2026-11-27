@@ -55,7 +55,7 @@ export function HardwareProvisioningCard({ libraryId }: { libraryId: string }) {
             <Input 
               value={ssid} 
               onChange={(e) => setSsid(e.target.value)} 
-              placeholder="e.g., FocusDesk_5G" 
+              placeholder="e.g., Library_WiFi" 
             />
           </div>
           <div className="space-y-2">

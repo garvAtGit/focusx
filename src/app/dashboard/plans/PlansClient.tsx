@@ -1,4 +1,5 @@
 'use client'
+import { plural } from "@/lib/format";
 
 import { useState } from "react"
 import { toast } from "react-hot-toast"
@@ -620,7 +621,7 @@ export function PlansClient({ initialPlans }: { initialPlans: Plan[] }) {
               <div className="space-y-3 mb-6 mt-auto">
                 <div className="flex items-center text-sm text-foreground">
                   <CalendarClock className="w-4 h-4 text-muted-foreground mr-2" />
-                  <span className="font-medium text-muted-foreground mr-1">Validity:</span> {plan.validityDays} Day(s)
+                  <span className="font-medium text-muted-foreground mr-1">Validity:</span> {plural(plan.validityDays, "day")}
                 </div>
                 <div className="flex items-center text-sm text-foreground">
                   <Clock className="w-4 h-4 text-muted-foreground mr-2" />

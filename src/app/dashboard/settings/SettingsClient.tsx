@@ -448,7 +448,7 @@ function FacilitiesTab({ library }: { library: LibraryRecord }) {
                 id="wifiSsid" 
                 name="wifiSsid" 
                 type="text" 
-                placeholder="e.g. FocusDesk_5G" 
+                placeholder="e.g. Library_WiFi" 
                 defaultValue={library.wifiSsid || ""} 
               />
             </div>

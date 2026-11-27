@@ -1,4 +1,5 @@
 'use client';
+import { plural } from "@/lib/format";
 
 import { useState, useRef } from "react";
 import { X, RefreshCw, ArrowRightLeft, Loader2, Check, AlertCircle, ShieldCheck, Sparkles } from "lucide-react";
@@ -290,7 +291,7 @@ export default function ExtendPlanModal({
                               </span>
                             </div>
                             <p className="text-xs text-muted-foreground mt-0.5">
-                              {p.durationHours ? `${p.durationHours} Hours/Day` : 'Full Day'} • {p.validityDays} Days Base Cycle
+                              {p.durationHours ? `${plural(p.durationHours, 'hour')} a day` : 'Full day'} • {plural(p.validityDays, 'day')}
                             </p>
                           </div>
 

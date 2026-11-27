@@ -1,3 +1,4 @@
+import { plural } from "@/lib/format";
 import React from 'react';
 
 interface PlanCardProps {
@@ -49,7 +50,7 @@ export function PlanCard({ plan, isSelected = false, onClick, className = '' }: 
           <ul className="flex flex-col gap-y-1.5 mt-3 pr-2">
             <li className="text-[12px] font-medium text-slate-500 flex items-start gap-1.5">
               <div className="w-1.5 h-1.5 rounded-full bg-slate-400 flex-shrink-0 mt-1.5"></div>
-              <span className="leading-tight">{plan.validityDays} Days Validity</span>
+              <span className="leading-tight">{plural(plan.validityDays, "day")} validity</span>
             </li>
             {discount > 0 && (
               <li className="text-[12px] font-medium text-slate-500 flex items-start gap-1.5">

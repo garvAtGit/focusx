@@ -1,3 +1,4 @@
+import { plural } from "@/lib/format";
 import { getSession } from "@/app/actions/auth-actions";
 import prisma from "@/lib/prisma";
 import { redirect } from "next/navigation";
@@ -77,7 +78,7 @@ export default async function PendingApprovalsPage() {
                     </td>
                     <td className="p-4">
                       <div className="font-medium text-foreground">{b.plan.name}</div>
-                      <div className="text-xs text-muted-foreground">{b.plan.validityDays} Days • {b.plan.type}</div>
+                      <div className="text-xs text-muted-foreground">{plural(b.plan.validityDays, "day")} • {b.plan.type}</div>
                       {b.startTime && b.endTime && (
                         <div className="text-xs text-muted-foreground mt-1">
                           {formatStandardDate(b.startTime)} - {formatStandardDate(b.endTime)}
