@@ -69,7 +69,7 @@ export function LibraryPhotoGallery({
           <button
             type="button"
             onClick={() => openAt(0)}
-            className="col-span-1 row-span-2 rounded-xl overflow-hidden border border-border/40 bg-muted relative text-left group"
+            className={`${images.length === 1 ? "col-span-2" : "col-span-1"} row-span-2 rounded-xl overflow-hidden border border-border/40 bg-muted relative text-left group`}
           >
             <Image
               src={images[0]}
@@ -77,7 +77,7 @@ export function LibraryPhotoGallery({
               fill
               className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
               priority
-              sizes="(max-width: 768px) 50vw, 33vw"
+              sizes={images.length === 1 ? "(max-width: 768px) 100vw, 66vw" : "(max-width: 768px) 50vw, 33vw"}
             />
           </button>
 
@@ -90,7 +90,7 @@ export function LibraryPhotoGallery({
                 key={image}
                 type="button"
                 onClick={() => openAt(index)}
-                className="relative rounded-xl overflow-hidden border border-border/40 bg-muted text-left group"
+                className={`relative rounded-xl overflow-hidden border border-border/40 bg-muted text-left group ${images.length === 2 ? "row-span-2" : ""}`}
               >
                 <Image
                   src={image}
@@ -108,22 +108,6 @@ export function LibraryPhotoGallery({
             );
           })}
 
-          {images.length === 1 ? (
-            <>
-              <div className="rounded-xl overflow-hidden border border-border/40 bg-muted flex items-center justify-center">
-                <MapPin className="h-8 w-8 text-muted-foreground/20" />
-              </div>
-              <div className="rounded-xl overflow-hidden border border-border/40 bg-muted flex items-center justify-center">
-                <MapPin className="h-8 w-8 text-muted-foreground/20" />
-              </div>
-            </>
-          ) : null}
-
-          {images.length === 2 ? (
-            <div className="rounded-xl overflow-hidden border border-border/40 bg-muted flex items-center justify-center">
-              <MapPin className="h-8 w-8 text-muted-foreground/20" />
-            </div>
-          ) : null}
         </div>
 
         <div className="flex justify-end">

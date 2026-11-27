@@ -1,7 +1,7 @@
 "use client"
 
 import { motion } from "framer-motion"
-import { ArrowRight, Heart, Star, MapPin } from "lucide-react"
+import { ArrowRight, Star, MapPin } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -19,16 +19,16 @@ export function FeaturedCarousel({ libraries }: { libraries: FeaturedLibrary[] }
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
           <div>
             <motion.h2 
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
+              initial={false}
+              animate={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               className="text-4xl font-semibold tracking-tight font-heading text-slate-900"
             >
               Explore study libraries
             </motion.h2>
             <motion.p 
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
+              initial={false}
+              animate={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: 0.1 }}
               className="mt-3 text-lg text-slate-600 max-w-xl"
@@ -37,8 +37,8 @@ export function FeaturedCarousel({ libraries }: { libraries: FeaturedLibrary[] }
             </motion.p>
           </div>
           <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            whileInView={{ opacity: 1, x: 0 }}
+            initial={false}
+            animate={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.2 }}
           >
@@ -62,8 +62,8 @@ export function FeaturedCarousel({ libraries }: { libraries: FeaturedLibrary[] }
             return (
               <motion.div
                 key={lib.id || idx}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
+                initial={false}
+                animate={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: idx * 0.15 }}
                 onClick={() => router.push(`/library/${lib.id}`)}
@@ -77,9 +77,6 @@ export function FeaturedCarousel({ libraries }: { libraries: FeaturedLibrary[] }
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                     className="object-cover group-hover:scale-105 transition-transform duration-500"
                   />
-                  <div className="absolute top-4 right-4 bg-black/40 backdrop-blur-sm p-2 rounded-full cursor-pointer hover:bg-black/60 transition-colors">
-                    <Heart className="w-4 h-4 text-white" />
-                  </div>
                 </div>
 
                 <div className="flex flex-col gap-1 px-2 pb-2">

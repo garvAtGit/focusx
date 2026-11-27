@@ -11,6 +11,7 @@ import { redis } from "@/lib/redis"
 
 
 import { Suspense } from "react";
+import { formatHours } from "@/lib/format";
 
 type LibraryWithPlans = PublicLibraryCard;
 
@@ -124,7 +125,7 @@ export default async function LibrariesPage({ searchParams }: LibrariesPageProps
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6 gap-y-10">
             {visibleLibraries.map((library, index) => {
-              const monthlyPlans = library.plans.filter((plan) => plan.validityDays >= 30);
+              const monthlyPlans = library.plans.filter((plan) => plan.validityDays >= 28);
               const plansToUse = monthlyPlans.length > 0 ? monthlyPlans : library.plans;
               const minPrice = plansToUse.length > 0 
                 ? Math.min(...plansToUse.map((plan) => plan.price))
@@ -182,6 +183,17 @@ export default async function LibrariesPage({ searchParams }: LibrariesPageProps
                     ) : (
                       <p className="text-[13px] text-muted-foreground truncate">
                         {library.city}
+                      </p>
+                    )}
+                    {formatHours(library.openingTime, library.closingTime) && (
+                      <p className="text-[13px] text-muted-foreground truncate">
+                        Open {formatHours(library.openingTime, library.closingTime)}
+                      </p>
+                    )}
+                    {library.plans.length > 0 && (
+                      <p className="mt-1 text-[14px] text-foreground tabular-nums">
+                        <span className="font-semibold">From ₹{minPrice.toLocaleString("en-IN")}</span>
+                        <span className="text-muted-foreground"> / {monthlyPlans.length > 0 ? "month" : "plan"}</span>
                       </p>
                     )}
                   </div>

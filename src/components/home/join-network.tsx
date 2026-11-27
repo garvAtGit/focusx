@@ -12,8 +12,8 @@ export function JoinNetwork() {
 
           {/* Left Content - Image */}
           <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
+            initial={false}
+            animate={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             className="w-full lg:w-[45%] flex justify-center lg:justify-start"
           >
@@ -29,8 +29,8 @@ export function JoinNetwork() {
 
           {/* Right Content - Text and Buttons */}
           <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
+            initial={false}
+            animate={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             className="w-full lg:w-[55%] flex flex-col items-center lg:items-start text-center lg:text-left"
           >

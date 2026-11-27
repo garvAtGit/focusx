@@ -1,5 +1,5 @@
 'use client';
-import { plural } from "@/lib/format";
+import { plural, formatHours } from "@/lib/format";
 import { lockerChargePaise } from '@/lib/locker-pricing';
 
 import { useState, useEffect, useRef, useCallback } from "react"
@@ -900,7 +900,7 @@ export function LibraryClient({
                 <span className="flex items-center gap-1 text-success bg-success/10 px-2 py-0.5 rounded text-xs border border-success/20"><Check className="w-3 h-3" /> Verified</span>
               )}
               <span className="flex items-center gap-1"><MapPin className="w-4 h-4" /> {library.locality || library.address.split(',')[0]} {library.metroStation ? `· ${library.metroDistance} km from ${library.metroStation}` : ''}</span>
-              <span className="flex items-center gap-1"><Clock className="w-4 h-4" /> {library.openingTime && library.closingTime ? `${library.openingTime} – ${library.closingTime}` : 'Hours not listed'}</span>
+              <span className="flex items-center gap-1"><Clock className="w-4 h-4" /> {formatHours(library.openingTime, library.closingTime) ?? 'Hours not listed'}</span>
             </div>
           </div>
           
@@ -927,7 +927,7 @@ export function LibraryClient({
           <section className="space-y-4">
             <h2 className="text-2xl font-semibold font-heading tracking-tight">About</h2>
             <div className="flex flex-wrap gap-4 text-sm font-medium text-muted-foreground bg-muted/30 p-4 rounded-xl border border-border">
-              <span className="flex items-center gap-1.5"><Clock className="w-4 h-4 text-primary" /> {library.openingTime && library.closingTime ? `${library.openingTime} – ${library.closingTime}` : 'Hours not listed'}</span>
+              <span className="flex items-center gap-1.5"><Clock className="w-4 h-4 text-primary" /> {formatHours(library.openingTime, library.closingTime) ?? 'Hours not listed'}</span>
               {library.managerPhone && <span className="flex items-center gap-1.5"><Phone className="w-4 h-4 text-primary" /> {library.managerPhone}</span>}
               {library.seatsAvailable && <span className="flex items-center gap-1.5"><Check className="w-4 h-4 text-primary" /> {library.seatsAvailable} Seats Available</span>}
             </div>
@@ -941,7 +941,7 @@ export function LibraryClient({
 
         {/* Right Column: Booking Widget */}
         <div className="order-2 lg:order-none lg:col-span-1 lg:col-start-3 lg:row-start-1 lg:row-span-2 booking-widget-container" id="booking-widget">
-          <div className="relative bg-card border border-border shadow-2xl rounded-3xl p-6 space-y-6" id="booking-scroll-container">
+          <div className="relative bg-card border border-border shadow-sm rounded-2xl p-6 space-y-6" id="booking-scroll-container">
             <h3 className="text-2xl font-semibold font-heading tracking-tight text-foreground">
               {selectedPlan ? (
                 <span>₹{totalAmount.toFixed(0)}</span>
@@ -1003,7 +1003,7 @@ export function LibraryClient({
               )}
 
               <label className="text-sm font-semibold text-foreground flex items-center justify-between">
-                <span>1. Choose a Plan</span>
+                <span>1. Choose a plan</span>
               </label>
 
               {isLockerOnlyMode && dynamicState.activeBooking && (
@@ -1037,13 +1037,14 @@ export function LibraryClient({
                 </div>
               )}
 
-              {/* Filters */}
-              <div className="flex overflow-x-auto gap-2 pb-2 scrollbar-none">
+              {/* Filters: wrap instead of scrolling off the edge */}
+              <p className="text-[13px] text-muted-foreground">Hours per day</p>
+              <div className="flex flex-wrap gap-2 pb-1">
                 <button 
                   onClick={() => setPlanFilter("ALL")}
                   className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${planFilter === "ALL" ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:bg-muted/80'}`}
                 >
-                  All Hours
+                  Any
                 </button>
                 {availableHours.map((hr) => (
                   <button 
@@ -1055,12 +1056,13 @@ export function LibraryClient({
                   </button>
                 ))}
               </div>
-              <div className="flex overflow-x-auto gap-2 pb-2 scrollbar-none">
+              <p className="text-[13px] text-muted-foreground">Length</p>
+              <div className="flex flex-wrap gap-2 pb-1">
                 <button 
                   onClick={() => setMonthFilter("ALL")}
                   className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${monthFilter === "ALL" ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:bg-muted/80'}`}
                 >
-                  All Durations
+                  Any
                 </button>
                 {availableDurations.map((d) => {
                   const isDaily = d < 30;
@@ -1077,7 +1079,7 @@ export function LibraryClient({
                 })}
               </div>
 
-              <div className="grid grid-cols-1 gap-3 max-h-[350px] overflow-y-auto pr-2 scrollbar-thin">
+              <div className="grid grid-cols-1 gap-3">
                 {filteredPlans.map((plan) => {
                   const isSelected = selectedPlan?.id === plan.id;
                   const finalPrice = plan.discount ? plan.price - (plan.price * plan.discount / 100) : plan.price;
@@ -1477,7 +1479,7 @@ export function LibraryClient({
       )}
 
       {/* Sticky Bottom Bar */}
-      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-border p-4 z-40 flex justify-between items-center shadow-[0_-4px_20px_-1px_rgba(0,0,0,0.1)]">
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-border p-4 z-40 flex justify-between items-center shadow-[0_-4px_20px_-1px_rgba(0,0,0,0.1)]">
         <div>
           <div className="text-xs font-semibold text-muted-foreground">
             {selectedPlan ? "Total Price" : "Starting from"}
