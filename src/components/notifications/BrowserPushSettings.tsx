@@ -229,7 +229,7 @@ export function BrowserPushSettings() {
       {/* Header */}
       <div className="flex items-center justify-between pb-4 border-b border-border/60">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-lg bg-primary/10 text-primary">
+          <div className="p-2.5 rounded-lg text-primary">
             <Bell className="w-5 h-5" />
           </div>
           <div>
@@ -255,14 +255,14 @@ export function BrowserPushSettings() {
 
       {/* Messages */}
       {actionError && (
-        <div className="p-3 text-xs bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 rounded-lg flex items-center gap-2">
+        <div className="p-3 text-xs border text-red-600 dark:text-red-400 rounded-lg flex items-center gap-2">
           <AlertTriangle className="w-4 h-4 shrink-0" />
           <span>{actionError}</span>
         </div>
       )}
 
       {actionSuccess && (
-        <div className="p-3 text-xs bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 rounded-lg flex items-center gap-2">
+        <div className="p-3 text-xs border text-emerald-600 dark:text-emerald-400 rounded-lg flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{actionSuccess}</span>
         </div>

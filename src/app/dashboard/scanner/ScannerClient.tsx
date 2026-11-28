@@ -180,8 +180,7 @@ export function ScannerClient({ libraryId }: { libraryId: string }) {
       <div className="rounded-xl border bg-card text-card-foreground shadow">
         <div className="flex flex-col space-y-1.5 p-6">
           <h3 className="font-semibold leading-none tracking-tight flex items-center gap-2">
-            <ScanLine className="w-5 h-5 text-primary" />
-            Scanner Camera
+            Camera
           </h3>
           <p className="text-sm text-muted-foreground">
             Point the camera at the student's entry QR code.
@@ -189,17 +188,18 @@ export function ScannerClient({ libraryId }: { libraryId: string }) {
         </div>
         <div className="p-6 pt-0">
           {cameraError && (
-            <div className="mb-4 p-4 rounded-lg bg-destructive/10 border border-destructive/20 text-destructive text-sm flex items-start gap-2">
+            <div className="mb-4 p-4 rounded-lg border border-red-300 text-red-700 text-sm flex items-start gap-2">
               <AlertCircle className="w-5 h-5 shrink-0" />
               <p>{cameraError}</p>
             </div>
           )}
           
           {!isScanning ? (
-            <div className="flex flex-col items-center justify-center p-12 border-2 border-dashed border-border rounded-lg bg-muted/30">
-              <ScanLine className="w-12 h-12 text-muted-foreground mb-4" />
-              <Button onClick={startScanner} size="lg" className="w-full sm:w-auto">
-                Start Scanner
+            <div className="flex aspect-[4/3] flex-col items-center justify-center rounded-xl bg-slate-950 p-8 text-center">
+              <ScanLine className="w-14 h-14 text-white/70 mb-4" aria-hidden="true" />
+              <p className="mb-5 text-[15px] text-white/80">Hold the student&rsquo;s QR pass up to the camera.</p>
+              <Button onClick={startScanner} size="lg" className="w-full sm:w-auto bg-white text-slate-900 hover:bg-white/90">
+                Turn on camera
               </Button>
             </div>
           ) : (
@@ -252,7 +252,7 @@ export function ScannerClient({ libraryId }: { libraryId: string }) {
 
       <div className="rounded-xl border bg-card text-card-foreground shadow">
         <div className="flex flex-col space-y-1.5 p-6">
-          <h3 className="font-semibold leading-none tracking-tight">Recent Scan Result</h3>
+          <h3 className="font-semibold leading-none tracking-tight">Last scan</h3>
           <p className="text-sm text-muted-foreground">
             The outcome of the most recently scanned QR code will appear here.
           </p>

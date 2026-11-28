@@ -110,7 +110,7 @@ export function StudentSupportCard({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-border/60 relative">
         <div className="flex items-start gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+          <div className="w-12 h-12 rounded-2xl text-primary flex items-center justify-center shrink-0">
             <HelpCircle className="w-6 h-6" />
           </div>
           <div>
@@ -118,7 +118,7 @@ export function StudentSupportCard({
               <h2 className="text-xl sm:text-2xl font-heading font-semibold text-foreground">
                 Ask Librarian / Help & Inquiry
               </h2>
-              <span className="hidden sm:inline-flex items-center gap-1 text-xs font-semibold bg-primary/10 text-primary px-2.5 py-0.5 rounded-full">
+              <span className="hidden sm:inline-flex items-center gap-1 text-xs font-semibold text-primary px-2.5 py-0.5 rounded-full">
                 <Sparkles className="w-3 h-3" /> Quick Support
               </span>
             </div>
@@ -136,7 +136,7 @@ export function StudentSupportCard({
                 href={`https://wa.me/${formatWhatsAppPhone(activeLibrary.whatsapp)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 border border-emerald-500/20 transition-colors"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/20 border transition-colors"
                 title="Direct WhatsApp"
               >
                 <MessageSquare className="w-3.5 h-3.5" /> WhatsApp
@@ -158,7 +158,7 @@ export function StudentSupportCard({
       {/* Body */}
       {submitted ? (
         <div className="py-10 text-center flex flex-col items-center max-w-md mx-auto">
-          <div className="w-16 h-16 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-4 animate-in zoom-in-95">
+          <div className="w-16 h-16 rounded-full text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-4 animate-in zoom-in-95">
             <CheckCircle2 className="w-9 h-9" />
           </div>
           <h3 className="text-xl font-semibold text-foreground">Inquiry Sent Successfully!</h3>

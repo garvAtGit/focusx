@@ -283,7 +283,7 @@ export function InteractivePhoneMockup({ libraries }: { libraries: MockupLibrary
                       </label>
 
                       {/* Plan Card */}
-                      <div className="p-3 border-2 border-primary bg-primary/5 shadow-[0_0_15px_rgba(37,99,235,0.1)] rounded-xl cursor-pointer transition-all relative overflow-hidden">
+                      <div className="p-3 border-2 border-primary bg-card shadow-[0_0_15px_rgba(37,99,235,0.1)] rounded-xl cursor-pointer transition-all relative overflow-hidden">
                         <div className="flex items-start gap-3">
                           <div className="w-4 h-4 rounded-full border-2 border-primary flex items-center justify-center mt-0.5 shrink-0">
                             <div className="w-2 h-2 bg-primary rounded-full" />

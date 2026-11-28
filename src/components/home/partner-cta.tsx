@@ -1,48 +1,37 @@
 "use client"
 
-import { ArrowRight, LibraryBig } from "lucide-react"
+import { ArrowRight } from "lucide-react"
 import Link from "next/link"
 
+/**
+ * One full-width section in solid brand blue (the single bold colour moment
+ * on the home page), with very large type.
+ */
 export function PartnerCTA() {
   return (
-    <section className="py-24 bg-white relative overflow-hidden">
-      <div className="container max-w-[1300px] mx-auto px-6 md:px-10 relative z-10">
-        <div
-          className="bg-slate-900 rounded-2xl p-10 md:p-16 lg:p-20 relative overflow-hidden flex flex-col lg:flex-row items-center justify-between gap-12"
-        >
-          {/* Decorative Background Elements */}
-          <div className="absolute top-0 right-0 -translate-y-1/2 translate-x-1/3 w-96 h-96 bg-primary/30 blur-[100px] rounded-full" />
-          <div className="absolute bottom-0 left-0 translate-y-1/3 -translate-x-1/3 w-96 h-96 bg-blue-600/20 blur-[100px] rounded-full" />
-
-          <div className="flex-1 relative z-10">
-            <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md px-4 py-2 rounded-full text-white/90 text-sm font-semibold mb-6 border border-white/10">
-              <LibraryBig className="w-4 h-4" />
-              For Library Owners
-            </div>
-            <h2 className="text-4xl md:text-5xl lg:text-6xl font-semibold tracking-tight font-heading text-white leading-[1.1]">
-              Empty seats?<br />
-              <span className="text-blue-400">Fill them today.</span>
-            </h2>
-            <p className="mt-6 text-lg text-slate-300 max-w-xl leading-relaxed">
-              Partner with FocusX to digitize your library, manage bookings seamlessly, and help students find your study space.
-            </p>
-          </div>
-
-          <div className="relative z-10 w-full lg:w-auto flex flex-col sm:flex-row gap-4">
-            <Link
-              href="/login?intent=partner&amp;returnUrl=%2Fonboarding"
-              className="inline-flex items-center justify-center gap-2 bg-primary text-white rounded-full px-8 py-4 font-semibold text-lg hover:bg-blue-500 transition-all shadow-[0_10px_30px_-10px_rgba(37,99,235,0.6)]"
-            >
-              List Your Library
-              <ArrowRight className="w-5 h-5" />
-            </Link>
-            <Link
-              href="/contact"
-              className="inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 text-white backdrop-blur-sm rounded-full px-8 py-4 font-semibold text-lg transition-all border border-white/10"
-            >
-              Contact Sales
-            </Link>
-          </div>
+    <section className="bg-primary text-primary-foreground">
+      <div className="container max-w-[1300px] mx-auto px-6 md:px-10 py-20 md:py-28">
+        <p className="text-[15px] font-medium text-white/80">For library owners</p>
+        <h2 className="mt-4 max-w-4xl font-heading text-[44px] sm:text-[64px] md:text-[88px] font-semibold leading-[0.98] tracking-[-0.04em] text-white">
+          Empty seats? Fill them today.
+        </h2>
+        <p className="mt-6 max-w-xl text-[18px] leading-relaxed text-white/85">
+          List your library on FocusX, take bookings and payments online, and let students check in with their phone.
+        </p>
+        <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+          <Link
+            href="/login?intent=partner&amp;returnUrl=%2Fonboarding"
+            className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-white px-7 text-[16px] font-semibold text-slate-900 hover:bg-white/90 transition-colors"
+          >
+            List your library
+            <ArrowRight className="w-5 h-5" />
+          </Link>
+          <Link
+            href="/contact"
+            className="inline-flex h-12 items-center justify-center rounded-full border border-white/40 px-7 text-[16px] font-semibold text-white hover:bg-white/10 transition-colors"
+          >
+            Talk to us
+          </Link>
         </div>
       </div>
     </section>

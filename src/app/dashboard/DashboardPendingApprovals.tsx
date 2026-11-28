@@ -54,7 +54,7 @@ export function DashboardPendingApprovals({ pendingApprovals }: { pendingApprova
 
   return (
     <div className="bg-card rounded-2xl border border-warning shadow-sm overflow-hidden flex flex-col h-full">
-      <div className="p-6 border-b border-border flex justify-between items-center bg-warning/5">
+      <div className="p-6 border-b border-border flex justify-between items-center">
         <h2 className="text-xl font-semibold text-foreground flex items-center gap-2">
           <span className="w-3 h-3 rounded-full bg-warning animate-pulse" />
           Pending Approvals

@@ -122,7 +122,7 @@ export default function TodayTimeTimeline({
         </span>
 
         {isCheckedIn ? (
-          <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
+          <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400 px-2 py-0.5 rounded-full border ">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping" />
             Active Inside
           </span>
@@ -145,7 +145,7 @@ export default function TodayTimeTimeline({
 
       {/* ── Exceeded Alert Banner (Option A as requested) ── */}
       {isExceeded && (
-        <div className="mt-2.5 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-300 dark:border-rose-800 text-rose-800 dark:text-rose-200 text-xs font-semibold flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-2xs animate-in fade-in duration-300">
+        <div className="mt-2.5 p-3 rounded-xl dark:bg-rose-950/40 border border-rose-300 dark:border-rose-800 text-rose-800 dark:text-rose-200 text-xs font-semibold flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-2xs animate-in fade-in duration-300">
           <div className="flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
             <span>
@@ -154,7 +154,7 @@ export default function TodayTimeTimeline({
           </div>
           <Link
             href={`/library/${libraryId}?upgrade=${bookingId}`}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-rose-800 dark:text-rose-100 hover:text-rose-950 dark:hover:text-white bg-rose-100 dark:bg-rose-900/60 hover:bg-rose-200 px-3 py-1.5 rounded-lg border border-rose-300 dark:border-rose-700 w-fit shrink-0 transition-all shadow-2xs"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-rose-800 dark:text-rose-100 hover:text-rose-950 dark:hover:text-white dark:bg-rose-900/60 hover:bg-rose-200 px-3 py-1.5 rounded-lg border border-rose-300 dark:border-rose-700 w-fit shrink-0 transition-all shadow-2xs"
           >
             <span>Upgrade Plan</span>
             <ArrowUpRight className="w-3.5 h-3.5" />

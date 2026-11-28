@@ -28,7 +28,7 @@ export function InquiryForm({ libraryId }: { libraryId: string }) {
 
   if (submitted) {
     return (
-      <div className="bg-success/10 text-success p-6 rounded-2xl border border-success/20 text-center">
+      <div className="bg-card text-green-700 p-6 rounded-2xl border border-border text-center">
         <h3 className="font-semibold text-lg mb-2">Message Sent!</h3>
         <p className="text-sm">The librarian has received your inquiry and will contact you shortly.</p>
       </div>

@@ -123,7 +123,7 @@ export default async function LibrariesPage({ searchParams }: LibrariesPageProps
             <p className="text-sm mt-1">Try a different query</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6 gap-y-10">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {visibleLibraries.map((library, index) => {
               const monthlyPlans = library.plans.filter((plan) => plan.validityDays >= 28);
               const plansToUse = monthlyPlans.length > 0 ? monthlyPlans : library.plans;
@@ -140,8 +140,8 @@ export default async function LibrariesPage({ searchParams }: LibrariesPageProps
               }
 
               return (
-                <Link key={library.id} href={`/library/${library.id}`} className="group flex flex-col gap-2 cursor-pointer">
-                  <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-muted">
+                <Link key={library.id} href={`/library/${library.id}`} className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm transition-[border-color,box-shadow] duration-200 hover:border-foreground/20 hover:shadow-md cursor-pointer rise-in" style={{ ["--rise-delay" as string]: `${Math.min(index, 10) * 40}ms` }}>
+                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted">
                     <Image
                       src={imageUrl}
                       alt={`${library.name} study room in ${locality}, ${library.city || "Delhi"} — quiet seating with AC`}
@@ -170,8 +170,8 @@ export default async function LibrariesPage({ searchParams }: LibrariesPageProps
                   </div>
 
                   {/* Info */}
-                  <div className="flex flex-col gap-0.5 mt-1">
-                    <h3 className="font-semibold text-[15px] truncate text-foreground leading-snug tracking-tight">
+                  <div className="flex flex-col gap-0.5 p-4">
+                    <h3 className="font-semibold text-[17px] truncate text-foreground leading-snug tracking-tight">
                       {library.name}
                     </h3>
                     <p className="text-[13px] text-muted-foreground truncate">{locality}</p>
@@ -193,9 +193,10 @@ export default async function LibrariesPage({ searchParams }: LibrariesPageProps
                     {(() => {
                       const from = startingPrice(library.plans);
                       return from ? (
-                        <p className="mt-1 text-[14px] text-foreground tabular-nums">
-                          <span className="font-semibold">From ₹{from.amount.toLocaleString("en-IN")}</span>
-                          <span className="text-muted-foreground"> / {from.unit}</span>
+                        <p className="mt-3 text-foreground tabular-nums">
+                          <span className="text-[13px] text-muted-foreground">From </span>
+                          <span className="font-heading text-[24px] font-semibold tracking-[-0.02em]">₹{from.amount.toLocaleString("en-IN")}</span>
+                          <span className="text-[14px] text-muted-foreground"> / {from.unit}</span>
                         </p>
                       ) : null;
                     })()}

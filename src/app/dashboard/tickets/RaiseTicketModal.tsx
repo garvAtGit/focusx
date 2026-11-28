@@ -148,7 +148,7 @@ export function RaiseTicketModal({
       <DialogContent className="sm:max-w-xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center font-semibold">
+            <div className="w-8 h-8 rounded-lg text-primary flex items-center justify-center font-semibold">
               FX
             </div>
             <div>
@@ -176,10 +176,10 @@ export function RaiseTicketModal({
                     type="button"
                     onClick={() => setCategory(cat.value)}
                     className={`flex items-start gap-2.5 p-2.5 rounded-lg border text-left transition-all ${
-                      isSelected
-                        ? 'border-primary bg-primary/10 text-primary font-medium ring-1 ring-primary'
-                        : 'border-border/70 bg-card hover:bg-muted/50 text-foreground/80'
-                    }`}
+ isSelected
+ ? 'border-primary text-primary font-medium ring-1 ring-primary'
+ : 'border-border/70 bg-card hover:bg-muted/50 text-foreground/80'
+ }`}
                   >
                     <Icon className={`w-4 h-4 shrink-0 mt-0.5 ${isSelected ? 'text-primary' : 'text-muted-foreground'}`} />
                     <div className="min-w-0">
@@ -231,7 +231,7 @@ export function RaiseTicketModal({
               </Select>
             </div>
 
-            <div className="flex items-center gap-2 p-2.5 rounded-lg bg-blue-500/10 border border-blue-500/20 text-blue-500 text-xs leading-tight">
+            <div className="flex items-center gap-2 p-2.5 rounded-lg border text-blue-500 text-xs leading-tight">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>
                 {priority === 'URGENT'

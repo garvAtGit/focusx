@@ -332,7 +332,7 @@ export function RulesClient({ initialRules }: Props) {
             </select>
             {/* Revoke warning */}
             {form.action === "REVOKE_BOOKING" && (
-              <div className="flex items-start gap-2 mt-2 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
+              <div className="flex items-start gap-2 mt-2 p-3 border rounded-lg text-sm text-red-700">
                 <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
                 <span>
                   This will <strong>cancel the student's active booking</strong> automatically.

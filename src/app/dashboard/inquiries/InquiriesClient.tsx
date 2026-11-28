@@ -114,7 +114,7 @@ export function InquiriesClient({ initialInquiries, libraryId }: { initialInquir
           <div>
             <div className="flex items-center gap-2 mb-1">
               <h3 className="font-semibold text-foreground">#{index + 1}. {inq.name}</h3>
-              {inq.status === 'NEW' && <span className="bg-primary/20 text-primary text-xs font-semibold px-2 py-0.5 rounded-full">NEW</span>}
+              {inq.status === 'NEW' && <span className=" text-primary text-xs font-semibold px-2 py-0.5 rounded-full">NEW</span>}
             </div>
             <p className="text-sm font-medium text-foreground"><a href={`tel:${inq.phone}`} className="hover:underline">{inq.phone}</a></p>
             {inq.message && <p className="text-sm text-muted-foreground mt-2 italic">&ldquo;{inq.message}&rdquo;</p>}

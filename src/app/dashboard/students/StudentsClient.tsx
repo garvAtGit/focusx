@@ -1,5 +1,5 @@
 'use client'
-import { plural } from "@/lib/format";
+import { plural, formatDateRange } from "@/lib/format";
 import { formatStandardDate, startOfDayIST, getTodayISTDateString } from "@/lib/date-utils";
 import type { Plan, Prisma, Relay, Seat } from "@prisma/client"
 
@@ -140,8 +140,7 @@ type RecaptchaWindow = Window & {
 function getErrorMessage(error: unknown, fallback: string) {
   if (
     typeof error === "object" &&
-    error !== null &&
-    "message" in error &&
+    error !== null && "message" in error &&
     typeof error.message === "string"
   ) {
     return error.message || fallback
@@ -820,7 +819,7 @@ export function StudentsClient({
                   <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <Label htmlFor="name">Full Legal Name * {studentFormData.isKycVerified && <span className="text-xs bg-success/20 text-success px-1.5 py-0.5 rounded ml-1">Verified</span>}</Label>
+                        <Label htmlFor="name">Full Legal Name * {studentFormData.isKycVerified && <span className="text-xs text-green-700 px-1.5 py-0.5 rounded ml-1">Verified</span>}</Label>
                         <Input 
                           id="name" 
                           name="name" 
@@ -904,7 +903,7 @@ export function StudentsClient({
                             <div 
                               key={p.id} 
                               onClick={() => setSelectedPlanId(p.id)}
-                              className={`p-4 rounded-xl border cursor-pointer transition-all ${selectedPlanId === p.id ? 'border-primary ring-2 ring-primary/20 bg-primary/5' : 'border-border hover:border-primary/50'}`}
+                              className={`p-4 rounded-xl border cursor-pointer transition-all ${selectedPlanId === p.id ? 'border-primary ring-2 ring-primary/20 bg-card' : 'border-border hover:border-primary/50'}`}
                             >
                               <div className="font-semibold text-foreground text-sm">{p.name}</div>
                         <div className="flex flex-col mt-1">
@@ -959,7 +958,7 @@ export function StudentsClient({
                         <p className="text-xs text-muted-foreground">Reserved plans require a seat.</p>
 
                         {addFormSeatId && seats.find(s => s.id === addFormSeatId)?.hasLocker && (
-                          <div className="flex items-center space-x-2 mt-4 bg-primary/5 p-3 rounded-lg border border-primary/20">
+                          <div className="flex items-center space-x-2 mt-4 p-3 rounded-lg border ">
                             <input 
                               type="checkbox" 
                               id="hasLocker" 
@@ -1060,7 +1059,7 @@ export function StudentsClient({
                 const totalAmount = Math.round(planFinalPrice + finalLockerCost + premiumSurcharge);
 
                 return (
-                  <div className="mt-6 p-4 rounded-xl border border-primary/20 bg-primary/5 space-y-2 mx-6">
+                  <div className="mt-6 p-4 rounded-xl border border-border space-y-2 mx-6">
                     <div className="flex justify-between text-sm">
                       <span className="text-muted-foreground">Plan Price {targetPlan.discount ? `(${targetPlan.discount}% OFF applied)` : ''}</span>
                       <span className="font-medium">₹{planFinalPrice.toFixed(0)}</span>
@@ -1144,16 +1143,16 @@ export function StudentsClient({
 
                         if (effectiveDue > 0) {
                           return (
-                            <div className="p-2.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs flex items-center justify-between font-medium">
+                            <div className="p-2.5 rounded-xl border text-amber-700 dark:text-amber-300 text-xs flex items-center justify-between font-medium">
                               <span>⚠️ Pending Due: <strong>₹{effectiveDue.toFixed(0)}</strong></span>
-                              <span className="text-xs bg-amber-500/20 px-2 py-0.5 rounded-full font-semibold">
+                              <span className="text-xs px-2 py-0.5 rounded-full font-semibold">
                                 Appears in Dues Tab
                               </span>
                             </div>
                           );
                         }
                         return (
-                          <div className="p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-xs flex items-center gap-1.5 font-medium">
+                          <div className="p-2 rounded-xl border text-emerald-700 dark:text-emerald-300 text-xs flex items-center gap-1.5 font-medium">
                             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                             <span>Paid in Full — ₹0 pending due</span>
                           </div>
@@ -1182,7 +1181,7 @@ export function StudentsClient({
                 placeholder="Search by name, ID, or phone..." 
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-11 pr-4 py-2.5 rounded-full border-none bg-slate-50 hover:bg-slate-100 focus:bg-white focus:outline-none focus:ring-4 focus:ring-indigo-500/10 focus:ring-inset shadow-sm transition-all text-slate-700 font-medium placeholder:text-slate-400"
+                className="w-full pl-11 pr-4 py-2.5 rounded-full border-none bg-slate-50 hover:bg-slate-100 focus:bg-white focus:outline-none focus:ring-4 focus:ring-primary/10 focus:ring-inset shadow-sm transition-all text-slate-700 font-medium placeholder:text-slate-400"
               />
               <Search className="absolute left-3.5 top-3 h-5 w-5 text-slate-400" />
             </div>
@@ -1193,7 +1192,7 @@ export function StudentsClient({
                   onClick={() => setViewMode('list')}
                   aria-label="List view"
                   aria-pressed={viewMode === 'list'}
-                  className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors ${viewMode === 'list' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+                  className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors ${viewMode === 'list' ? 'bg-white text-foreground shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                 >
                   <List className="w-4 h-4" />
                 </button>
@@ -1201,7 +1200,7 @@ export function StudentsClient({
                   onClick={() => setViewMode('grid')}
                   aria-label="Grid view"
                   aria-pressed={viewMode === 'grid'}
-                  className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors ${viewMode === 'grid' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+                  className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors ${viewMode === 'grid' ? 'bg-white text-foreground shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                 >
                   <Grid className="w-4 h-4" />
                 </button>
@@ -1210,14 +1209,14 @@ export function StudentsClient({
                 type="button"
                 onClick={syncCurrentSection}
                 disabled={isSyncingSection || isPending}
-                className="inline-flex items-center justify-center whitespace-nowrap rounded-xl text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/10 disabled:pointer-events-none disabled:opacity-50 border h-10 px-3.5 py-2 gap-2 bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-slate-700 shadow-sm"
+                className="inline-flex items-center justify-center whitespace-nowrap rounded-xl text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/10 disabled:pointer-events-none disabled:opacity-50 border h-10 px-3.5 py-2 gap-2 bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-slate-700 shadow-sm"
                 title={`Sync ${activeTab.toLowerCase()} students`}
               >
-                <RefreshCw className={`w-4 h-4 ${isSyncingSection || isPending ? 'animate-spin text-indigo-600' : 'text-slate-500'}`} />
+                <RefreshCw className={`w-4 h-4 ${isSyncingSection || isPending ? 'animate-spin text-primary' : 'text-slate-500'}`} />
                 <span className="hidden sm:inline">Sync {activeTab.charAt(0) + activeTab.slice(1).toLowerCase()}</span>
               </button>
               <Sheet>
-                <SheetTrigger className="inline-flex items-center justify-center whitespace-nowrap rounded-xl text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/10 disabled:pointer-events-none disabled:opacity-50 border h-10 px-4 py-2 gap-2 bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-slate-700 shadow-sm relative">
+                <SheetTrigger className="inline-flex items-center justify-center whitespace-nowrap rounded-xl text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/10 disabled:pointer-events-none disabled:opacity-50 border h-10 px-4 py-2 gap-2 bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-slate-700 shadow-sm relative">
                   <Filter className="w-4 h-4" /> Filter & Sort
                   {(filterPlanId || sortMethod !== 'LATEST') && (
                     <span className="w-2 h-2 rounded-full bg-primary absolute top-2 right-2" />
@@ -1268,7 +1267,7 @@ export function StudentsClient({
                       <div className="grid grid-cols-1 gap-3">
                         <div 
                           onClick={() => setFilterPlanId(null)}
-                          className={`p-3 rounded-lg border cursor-pointer transition-all ${filterPlanId === null ? 'border-primary ring-1 ring-primary/20 bg-primary/5' : 'border-border hover:border-primary/50'}`}
+                          className={`p-3 rounded-lg border cursor-pointer transition-all ${filterPlanId === null ? 'border-primary ring-1 ring-primary/20 ' : 'border-border hover:border-primary/50'}`}
                         >
                           <div className="font-semibold text-sm">All Plans</div>
                         </div>
@@ -1276,7 +1275,7 @@ export function StudentsClient({
                           <div 
                             key={p.id} 
                             onClick={() => setFilterPlanId(p.id)}
-                            className={`p-3 rounded-lg border cursor-pointer transition-all ${filterPlanId === p.id ? 'border-primary ring-1 ring-primary/20 bg-primary/5' : 'border-border hover:border-primary/50'}`}
+                            className={`p-3 rounded-lg border cursor-pointer transition-all ${filterPlanId === p.id ? 'border-primary ring-1 ring-primary/20 ' : 'border-border hover:border-primary/50'}`}
                           >
                             <div className="font-semibold text-foreground text-sm">{p.name}</div>
                             <div className="text-xs text-muted-foreground mt-1">₹{p.price} • {plural(p.validityDays, "day")}</div>
@@ -1292,50 +1291,50 @@ export function StudentsClient({
 
           <div className="flex p-1.5 space-x-1 bg-slate-50 rounded-full overflow-x-auto relative w-full shadow-inner scrollbar-hide">
             <button
-              className={`flex-1 px-5 py-2.5 whitespace-nowrap text-sm font-semibold rounded-full transition-all ${activeTab === 'ACTIVE' ? 'bg-white text-indigo-700 shadow-sm ring-1 ring-slate-200/50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'}`}
+              className={`flex-1 px-5 py-2.5 whitespace-nowrap text-sm font-semibold rounded-full transition-all ${activeTab === 'ACTIVE' ? 'bg-white text-foreground shadow-sm ring-1 ring-slate-200/50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'}`}
               onClick={() => handleTabChange('ACTIVE')}
             >
               Active ({currentTabCounts.active})
             </button>
             <button
-              className={`flex-1 px-5 py-2.5 whitespace-nowrap text-sm font-semibold rounded-full transition-all ${activeTab === 'PAUSED' ? 'bg-white text-indigo-700 shadow-sm ring-1 ring-slate-200/50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'}`}
+              className={`flex-1 px-5 py-2.5 whitespace-nowrap text-sm font-semibold rounded-full transition-all ${activeTab === 'PAUSED' ? 'bg-white text-foreground shadow-sm ring-1 ring-slate-200/50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'}`}
               onClick={() => handleTabChange('PAUSED')}
             >
               Paused ({currentTabCounts.paused})
             </button>
             <button
-              className={`flex-1 px-5 py-2.5 whitespace-nowrap text-sm font-semibold rounded-full transition-all ${activeTab === 'DUES' ? 'bg-white text-indigo-700 shadow-sm ring-1 ring-slate-200/50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'}`}
+              className={`flex-1 px-5 py-2.5 whitespace-nowrap text-sm font-semibold rounded-full transition-all ${activeTab === 'DUES' ? 'bg-white text-foreground shadow-sm ring-1 ring-slate-200/50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'}`}
               onClick={() => handleTabChange('DUES')}
             >
               Dues ({currentTabCounts.dues})
             </button>
             <button
-              className={`flex-1 px-5 py-2.5 whitespace-nowrap text-sm font-semibold rounded-full transition-all ${activeTab === 'EXPIRING' ? 'bg-white text-indigo-700 shadow-sm ring-1 ring-slate-200/50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'}`}
+              className={`flex-1 px-5 py-2.5 whitespace-nowrap text-sm font-semibold rounded-full transition-all ${activeTab === 'EXPIRING' ? 'bg-white text-foreground shadow-sm ring-1 ring-slate-200/50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'}`}
               onClick={() => handleTabChange('EXPIRING')}
             >
               Expiring Soon ({currentTabCounts.expiring})
             </button>
             <button
-              className={`flex-1 px-5 py-2.5 whitespace-nowrap text-sm font-semibold rounded-full transition-all ${activeTab === 'INACTIVE' ? 'bg-white text-indigo-700 shadow-sm ring-1 ring-slate-200/50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'}`}
+              className={`flex-1 px-5 py-2.5 whitespace-nowrap text-sm font-semibold rounded-full transition-all ${activeTab === 'INACTIVE' ? 'bg-white text-foreground shadow-sm ring-1 ring-slate-200/50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'}`}
               onClick={() => handleTabChange('INACTIVE')}
             >
               Expired ({currentTabCounts.inactive})
             </button>
             <button
-              className={`flex-1 px-5 py-2.5 whitespace-nowrap text-sm font-semibold rounded-full transition-all ${activeTab === 'EXPIRED' ? 'bg-white text-indigo-700 shadow-sm ring-1 ring-slate-200/50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'}`}
+              className={`flex-1 px-5 py-2.5 whitespace-nowrap text-sm font-semibold rounded-full transition-all ${activeTab === 'EXPIRED' ? 'bg-white text-foreground shadow-sm ring-1 ring-slate-200/50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'}`}
               onClick={() => handleTabChange('EXPIRED')}
             >
               Inactive ({currentTabCounts.expired})
             </button>
             <button
-              className={`flex-1 px-5 py-2.5 whitespace-nowrap text-sm font-semibold rounded-full transition-all ${activeTab === 'REVOKED' ? 'bg-white text-indigo-700 shadow-sm ring-1 ring-slate-200/50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'}`}
+              className={`flex-1 px-5 py-2.5 whitespace-nowrap text-sm font-semibold rounded-full transition-all ${activeTab === 'REVOKED' ? 'bg-white text-foreground shadow-sm ring-1 ring-slate-200/50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'}`}
               onClick={() => handleTabChange('REVOKED')}
             >
               Revoked ({currentTabCounts.revoked})
             </button>
             {isPending && (
               <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center justify-center">
-                <span className="w-4 h-4 rounded-full border-2 border-indigo-500 border-t-transparent animate-spin"></span>
+                <span className="w-4 h-4 rounded-full border-2 border-primary border-t-transparent animate-spin"></span>
               </div>
             )}
           </div>
@@ -1385,11 +1384,11 @@ export function StudentsClient({
 
                     let statusBadge = null;
                     if (isExpired) {
-                      statusBadge = <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-destructive/10 text-destructive">INACTIVE</span>;
+                      statusBadge = <span className="text-xs font-semibold px-2.5 py-1 rounded-full text-red-700">INACTIVE</span>;
                     } else if (booking.status === 'CANCELLED') {
                       statusBadge = (
                         <div className="inline-flex items-center gap-2 flex-wrap">
-                          <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-50 text-rose-600 border border-rose-200/60">
+                          <span className="text-xs font-semibold px-2.5 py-1 rounded-full text-rose-700 border border-rose-200/60">
                             REVOKED
                           </span>
                           {booking.revokedReason && (
@@ -1410,12 +1409,12 @@ export function StudentsClient({
                       );
                     } else if (booking.status === 'CONFIRMED') {
                       if (booking.isPaused) {
-                        statusBadge = <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-warning/10 text-warning">PAUSED</span>;
+                        statusBadge = <span className="text-xs font-semibold px-2.5 py-1 rounded-full text-amber-700">Paused</span>;
                       } else {
-                        statusBadge = <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-success/10 text-success">ACTIVE</span>;
+                        statusBadge = <span className="text-xs font-semibold px-2.5 py-1 rounded-full text-green-700">Active</span>;
                       }
                     } else {
-                      statusBadge = <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-warning/10 text-warning">{booking.status}</span>;
+                      statusBadge = <span className="text-xs font-semibold px-2.5 py-1 rounded-full text-amber-700">{booking.status.charAt(0) + booking.status.slice(1).toLowerCase().replace(/_/g, ' ')}</span>;
                     }
 
                     const assignedSeat = seats.find(s => s.id === booking.seatId);
@@ -1428,10 +1427,10 @@ export function StudentsClient({
                           if (isClickLocked) return;
                           openDrawerAt(index);
                         }}
-                        className={`group bg-white px-8 py-5 border-b border-slate-50 last:border-0 hover:bg-slate-50/70 transition-all duration-300 flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6 relative overflow-hidden hover:shadow-[inset_4px_0_0_0_#4f46e5] cursor-pointer ${isClickLocked ? 'pointer-events-none opacity-85' : ''}`}
+                        className={`group bg-white px-8 py-5 border-b border-slate-50 last:border-0 hover:bg-slate-50/70 transition-all duration-300 flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6 relative overflow-hidden hover:shadow-[inset_3px_0_0_0_var(--color-primary)] cursor-pointer ${isClickLocked ? 'pointer-events-none opacity-85' : ''}`}
                       >
                         {/* Progress Bar Background */}
-                        <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{ background: `linear-gradient(90deg, #4f46e5 ${progress}%, transparent ${progress}%)` }} />
+                        <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{ background: `linear-gradient(90deg, var(--color-primary) ${progress}%, transparent ${progress}%)` }} />
 
                         {/* Avatar & Basic Info */}
                         <div className="flex items-center gap-4 w-full sm:w-1/3 relative z-10">
@@ -1475,7 +1474,7 @@ export function StudentsClient({
                         <div className="grid grid-cols-2 gap-4 w-full sm:flex-1 relative z-10">
                           <div className="flex flex-col gap-1">
                             <span className="text-sm font-semibold text-slate-800">{booking.plan?.name}</span>
-                            <span suppressHydrationWarning className="text-xs font-medium text-slate-500">{formatStandardDate(booking.startTime)} - {formatStandardDate(booking.endTime)}</span>
+                            <span suppressHydrationWarning className="text-xs font-medium text-slate-500">{formatDateRange(booking.startTime, booking.endTime)}</span>
                             {booking.isPaused && booking.pausedAt && (
                               <span suppressHydrationWarning className="text-xs font-medium text-amber-600 mt-0.5 flex items-center gap-1">
                                 <Pause className="w-3 h-3" /> 
@@ -1499,7 +1498,7 @@ export function StudentsClient({
                               </div>
                             )}
                             {(booking.amountDuePaise ?? 0) > 0 && (
-                              <span className="text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-100 px-1.5 py-0.5 rounded-sm w-fit mt-0.5">
+                              <span className="text-xs font-semibold text-rose-700 border px-1.5 py-0.5 rounded-sm w-fit mt-0.5">
                                 Pending Dues: ₹{(booking.amountDuePaise ?? 0) / 100}
                               </span>
                             )}
@@ -1511,7 +1510,7 @@ export function StudentsClient({
                               {assignedSeat ? (
                                 <span className="text-xs font-semibold text-emerald-700 bg-emerald-50/80 px-2.5 py-1 rounded-md border border-emerald-100/50">Seat {assignedSeat.name}{booking.hasLocker ? " + Locker" : ""}</span>
                               ) : (
-                                <span className="text-xs font-semibold text-indigo-700 bg-indigo-50/80 px-2.5 py-1 rounded-md border border-indigo-100/50">Flexible Plan{booking.standaloneLockerId ? ` + Locker (${standaloneLockers?.find(l => l.id === booking.standaloneLockerId)?.name})` : ""}</span>
+                                <span className="text-xs font-semibold text-primary  px-2.5 py-1 rounded-md border border-border">Flexible Plan{booking.standaloneLockerId ? ` + Locker (${standaloneLockers?.find(l => l.id === booking.standaloneLockerId)?.name})` : ""}</span>
                               )}
                             </div>
                           </div>
@@ -1521,10 +1520,10 @@ export function StudentsClient({
                         <div className="flex items-center justify-between sm:justify-end gap-6 w-full sm:w-auto relative z-10 mt-2 sm:mt-0 pt-4 sm:pt-0 border-t sm:border-0 border-slate-100">
                           {activeTab === 'ACTIVE' && !booking.isPaused && (
                             <div className="flex flex-col items-end">
-                              <span suppressHydrationWarning className={`text-lg font-semibold leading-none ${daysLeft <= 3 ? 'text-rose-500' : daysLeft <= 7 ? 'text-amber-500' : 'text-indigo-600'}`}>
+                              <span suppressHydrationWarning className={`font-heading text-[28px] font-semibold leading-none tracking-[-0.02em] tabular-nums ${daysLeft <= 3 ? 'text-red-700' : 'text-foreground'}`}>
                                 {daysLeft}
                               </span>
-                              <span className="text-xs font-semibold text-slate-400 mt-0.5">Days Left</span>
+                              <span className="text-xs text-slate-500 mt-1">{daysLeft === 1 ? "day left" : "days left"}</span>
                             </div>
                           )}
 
@@ -1539,15 +1538,15 @@ export function StudentsClient({
                                   setRenewStandaloneLockerId(booking.standaloneLockerId);
                                   setRenewPlanMode('SAME');
                                 }}
-                                className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-600 transition-colors border border-indigo-100 font-semibold text-xs shadow-sm hover:shadow"
+                                className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-muted text-primary transition-colors border font-semibold text-xs shadow-sm hover:shadow"
                               >
                                 <RefreshCw className="w-3.5 h-3.5" /> Renew Plan
                               </button>
                             )}
 
                             <DropdownMenu>
-                              <DropdownMenuTrigger aria-label="More actions" disabled={loadingId === booking.id} className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-500 transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                                {loadingId === booking.id ? <span className="w-3.5 h-3.5 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" /> : <MoreHorizontal className="w-5 h-5" />}
+                              <DropdownMenuTrigger aria-label="More actions" disabled={loadingId === booking.id} className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-500 transition-colors focus:outline-none focus:ring-2 focus:ring-primary">
+                                {loadingId === booking.id ? <span className="w-3.5 h-3.5 border-2 border-primary border-t-transparent rounded-full animate-spin" /> : <MoreHorizontal className="w-5 h-5" />}
                               </DropdownMenuTrigger>
                               <DropdownMenuContent align="end" className="w-48 p-1.5 rounded-xl border-slate-200 shadow-xl bg-white/90 backdrop-blur-xl">
                                 <DropdownMenuGroup>
@@ -1607,7 +1606,7 @@ export function StudentsClient({
                                         setRenewStandaloneLockerId(booking.standaloneLockerId);
                                         setRenewPlanMode('SAME');
                                       }}
-                                      className="sm:hidden cursor-pointer px-2 py-2 text-sm font-semibold rounded-lg hover:bg-indigo-50 text-indigo-600 focus:bg-indigo-50 focus:text-indigo-600"
+                                      className="sm:hidden cursor-pointer px-2 py-2 text-sm font-semibold rounded-lg hover:bg-muted text-primary focus:bg-primary focus:text-primary"
                                     >
                                       Renew Plan
                                     </DropdownMenuItem>
@@ -1737,11 +1736,11 @@ export function StudentsClient({
 
                     let statusBadge = null;
                     if (isExpired) {
-                      statusBadge = <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-destructive/10 text-destructive border border-destructive/20">INACTIVE</span>;
+                      statusBadge = <span className="text-xs font-semibold px-2 py-0.5 rounded-full text-red-700 border ">INACTIVE</span>;
                     } else if (booking.status === 'CANCELLED') {
                       statusBadge = (
                         <div className="inline-flex items-center gap-1.5 flex-wrap">
-                          <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-rose-50 text-rose-600 border border-rose-200">
+                          <span className="text-xs font-semibold px-2 py-0.5 rounded-full text-rose-700 border ">
                             REVOKED
                           </span>
                           {booking.revokedReason && (
@@ -1761,9 +1760,9 @@ export function StudentsClient({
                       );
                     } else if (booking.status === 'CONFIRMED') {
                       if (booking.isPaused) {
-                        statusBadge = <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-600 border border-amber-200">PAUSED</span>;
+                        statusBadge = <span className="text-xs font-semibold px-2 py-0.5 rounded-full text-amber-700 border ">Paused</span>;
                       } else {
-                        statusBadge = <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200">ACTIVE</span>;
+                        statusBadge = <span className="text-xs font-semibold px-2 py-0.5 rounded-full text-emerald-700 border ">Active</span>;
                       }
                     }
 
@@ -1777,7 +1776,7 @@ export function StudentsClient({
                         }}
                         className={`group bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-100 hover:shadow-[0_20px_40px_rgb(0,0,0,0.08)] hover:-translate-y-1 transition-all duration-300 relative overflow-hidden flex flex-col cursor-pointer ${isClickLocked ? 'pointer-events-none opacity-85' : ''}`}
                       >
-                        <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-indigo-50 to-transparent rounded-bl-full opacity-50 pointer-events-none group-hover:scale-110 transition-transform duration-500" />
+                        <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-primary to-transparent rounded-bl-full opacity-50 pointer-events-none group-hover:scale-110 transition-transform duration-500" />
                         
                         <div className="flex justify-between items-start mb-6 relative z-10">
                           <div className="relative">
@@ -1793,7 +1792,7 @@ export function StudentsClient({
                           
                           <DropdownMenu>
                             <DropdownMenuTrigger aria-label="More actions" disabled={loadingId === booking.id} className="w-8 h-8 flex items-center justify-center rounded-xl hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors focus:outline-none">
-                              {loadingId === booking.id ? <span className="w-3.5 h-3.5 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" /> : <MoreHorizontal className="w-5 h-5" />}
+                              {loadingId === booking.id ? <span className="w-3.5 h-3.5 border-2 border-primary border-t-transparent rounded-full animate-spin" /> : <MoreHorizontal className="w-5 h-5" />}
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="w-48 p-1.5 rounded-xl border-slate-200 shadow-xl bg-white/90 backdrop-blur-xl">
                               <DropdownMenuGroup>
@@ -1853,7 +1852,7 @@ export function StudentsClient({
                                       setRenewStandaloneLockerId(booking.standaloneLockerId);
                                       setRenewPlanMode('SAME');
                                     }}
-                                    className="cursor-pointer px-2 py-2 text-sm font-semibold rounded-lg hover:bg-indigo-50 text-indigo-600 focus:bg-indigo-50 focus:text-indigo-600"
+                                    className="cursor-pointer px-2 py-2 text-sm font-semibold rounded-lg hover:bg-muted text-primary focus:bg-primary focus:text-primary"
                                   >
                                     Renew Plan
                                   </DropdownMenuItem>
@@ -1964,7 +1963,7 @@ export function StudentsClient({
                                 {statusBadge}
                               </div>
                               <p className="font-semibold text-slate-800">{booking.plan?.name}</p>
-                              <p suppressHydrationWarning className="text-xs font-medium text-slate-500 mt-1">{formatStandardDate(booking.startTime)} - {formatStandardDate(booking.endTime)}</p>
+                              <p suppressHydrationWarning className="text-xs font-medium text-slate-500 mt-1">{formatDateRange(booking.startTime, booking.endTime)}</p>
                               {booking.isPaused && booking.pausedAt && (
                                 <p suppressHydrationWarning className="text-xs font-medium text-amber-600 mt-1.5 flex items-center gap-1">
                                   <Pause className="w-3 h-3" /> 
@@ -1988,7 +1987,7 @@ export function StudentsClient({
                                 </div>
                               )}
                               {(booking.amountDuePaise ?? 0) > 0 && (
-                                <p className="text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-100 px-1.5 py-0.5 rounded-sm w-fit mt-1.5">
+                                <p className="text-xs font-semibold text-rose-700 border px-1.5 py-0.5 rounded-sm w-fit mt-1.5">
                                   Pending Dues: ₹{(booking.amountDuePaise ?? 0) / 100}
                                 </p>
                               )}
@@ -2000,8 +1999,8 @@ export function StudentsClient({
                                 <span className="font-semibold text-slate-800 text-sm">{assignedSeat ? assignedSeat.name : 'None'}</span>
                               </div>
                               <div className="flex-1 bg-white border border-slate-200 rounded-xl p-3 flex flex-col justify-center">
-                                <span className="text-xs font-semibold text-slate-400 mb-1">Days Left</span>
-                                <span suppressHydrationWarning className={`font-semibold text-sm ${daysLeft <= 3 ? 'text-rose-500' : daysLeft <= 7 ? 'text-amber-500' : 'text-indigo-600'}`}>
+                                <span className="text-xs text-slate-500 mb-1">Days left</span>
+                                <span suppressHydrationWarning className={`font-semibold text-sm ${daysLeft <= 3 ? 'text-rose-500' : daysLeft <= 7 ? 'text-amber-500' : 'text-primary'}`}>
                                   {daysLeft}
                                 </span>
                               </div>
@@ -2297,7 +2296,7 @@ export function StudentsClient({
 
           {renewBookingData && (
             <div className="flex items-center gap-3 p-3 bg-muted/30 rounded-lg border border-border">
-              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center font-semibold text-primary">
+              <div className="w-10 h-10 rounded-full flex items-center justify-center font-semibold text-primary">
                 {renewBookingData.student.name?.[0]?.toUpperCase() || '?'}
               </div>
               <div>
@@ -2312,7 +2311,7 @@ export function StudentsClient({
             {/* Current vs Future State Preview */}
             {renewBookingData && (
               renewPlanMode === 'CHANGE' ? (
-                <div className="bg-indigo-50/70 dark:bg-indigo-950/40 rounded-xl border border-indigo-200 dark:border-indigo-800 p-4 space-y-2.5">
+                <div className=" dark:bg-primary/40 rounded-xl border border-border dark:border-primary p-4 space-y-2.5">
                   <div className="flex justify-between items-center text-sm">
                     <span className="text-muted-foreground">Current Plan:</span>
                     <span className="font-semibold text-foreground">{renewBookingData.plan?.name}</span>
@@ -2321,9 +2320,9 @@ export function StudentsClient({
                     <span className="text-muted-foreground">Cycle Expiry Date:</span>
                     <span className="font-semibold text-foreground">{formatStandardDate(renewBookingData.endTime)}</span>
                   </div>
-                  <div className="flex justify-between items-center text-sm pb-2 border-b border-indigo-200/60 dark:border-indigo-800/60">
+                  <div className="flex justify-between items-center text-sm pb-2 border-b border-border dark:border-primary/60">
                     <span className="text-muted-foreground">Remaining Days in Cycle:</span>
-                    <span className="font-semibold text-indigo-600 dark:text-indigo-400">{plural(changeRemainingDays, "day")}</span>
+                    <span className="font-semibold text-primary dark:text-indigo-400">{plural(changeRemainingDays, "day")}</span>
                   </div>
                   {renewTargetPlan && (
                     <div className="space-y-1.5 pt-1">
@@ -2336,12 +2335,12 @@ export function StudentsClient({
                         <span className="font-semibold">-₹{changeOldCredit}</span>
                       </div>
                       {changeExcessCredit > 0 && (
-                        <div className="flex justify-between items-center text-xs font-semibold text-indigo-700 bg-indigo-100/70 dark:bg-indigo-900/60 p-2 rounded-lg">
+                        <div className="flex justify-between items-center text-xs font-semibold text-primary  dark:bg-primary/60 p-2 rounded-lg">
                           <span>Excess Balance Credit:</span>
                           <span>₹{changeExcessCredit}</span>
                         </div>
                       )}
-                      <div className="flex justify-between items-baseline pt-2 border-t border-indigo-200/60 dark:border-indigo-800/60">
+                      <div className="flex justify-between items-baseline pt-2 border-t border-border dark:border-primary/60">
                         <span className="font-semibold text-sm text-foreground">Amount to Collect:</span>
                         <span className="font-semibold text-xl text-primary">₹{changeNetPayable}</span>
                       </div>
@@ -2349,7 +2348,7 @@ export function StudentsClient({
                   )}
                 </div>
               ) : (
-                <div className="bg-primary/5 rounded-xl border border-primary/20 p-4 space-y-3">
+                <div className="rounded-xl border border-border p-4 space-y-3">
                   <div className="flex justify-between items-center text-sm">
                     <span className="text-muted-foreground">Currently on:</span>
                     <span className="font-medium text-foreground">{renewBookingData.plan?.name}</span>
@@ -2357,7 +2356,7 @@ export function StudentsClient({
                   <div className="flex justify-between items-center text-sm pb-3 border-b border-primary/10">
                     <span className="text-muted-foreground">Current Expiry:</span>
                     {new Date(renewBookingData.endTime) < new Date() ? (
-                      <span className="font-semibold text-destructive bg-destructive/10 px-2 py-0.5 rounded text-xs">Inactive</span>
+                      <span className="font-semibold text-red-700 px-2 py-0.5 rounded text-xs">Inactive</span>
                     ) : (
                       <span className="font-medium text-foreground">{formatStandardDate(renewBookingData.endTime)}</span>
                     )}
@@ -2368,7 +2367,7 @@ export function StudentsClient({
                   </div>
                   <div className="flex justify-between items-center text-sm">
                     <span className="font-semibold text-foreground">New Expiry:</span>
-                    <span className="font-semibold text-success bg-success/10 px-2 py-0.5 rounded">{renewNewExpiryStr}</span>
+                    <span className="font-semibold text-green-700 px-2 py-0.5">{renewNewExpiryStr}</span>
                   </div>
                 </div>
               )
@@ -2418,7 +2417,7 @@ export function StudentsClient({
                             setRenewHasLocker(null);
                           }
                         }}
-                        className={`p-4 rounded-xl border cursor-pointer transition-all ${renewSelectedPlanId === p.id ? 'border-primary ring-2 ring-primary/20 bg-primary/5' : 'border-border hover:border-primary/50'}`}
+                        className={`p-4 rounded-xl border cursor-pointer transition-all ${renewSelectedPlanId === p.id ? 'border-primary ring-2 ring-primary/20 bg-card' : 'border-border hover:border-primary/50'}`}
                       >
                         <div className="font-semibold text-foreground text-sm">{p.name}</div>
                         <div className="flex flex-col mt-1">
@@ -2487,7 +2486,7 @@ export function StudentsClient({
                 <div className="flex gap-2">
                   <button
                     onClick={() => setRenewHasLocker(true)}
-                    className={`flex-1 py-2 px-3 text-sm font-medium rounded-lg transition-colors border ${renewHasLocker === true ? 'bg-primary/10 border-primary text-primary' : 'bg-background border-border text-foreground hover:border-primary/50'}`}
+                    className={`flex-1 py-2 px-3 text-sm font-medium rounded-lg transition-colors border ${renewHasLocker === true ? 'bg-card border-primary text-primary' : 'bg-background border-border text-foreground hover:border-primary/50'}`}
                   >
                     Yes, include locker
                   </button>
@@ -2565,8 +2564,7 @@ export function StudentsClient({
                 setRenewLoadingMethod('CASH');
                 try {
                   const result = await renewPlan(
-                    renewModalBookingId, 
-                    "CASH", 
+                    renewModalBookingId, "CASH", 
                     renewPlanMode === 'CHANGE' ? renewSelectedPlanId! : undefined, 
                     renewSelectedSeatId && renewSelectedSeatId !== "NONE" ? renewSelectedSeatId : undefined,
                     renewStartDate,
@@ -2620,8 +2618,7 @@ export function StudentsClient({
                 setRenewLoadingMethod('ONLINE');
                 try {
                   const result = await renewPlan(
-                    renewModalBookingId, 
-                    "ONLINE", 
+                    renewModalBookingId, "ONLINE", 
                     renewPlanMode === 'CHANGE' ? renewSelectedPlanId! : undefined, 
                     renewSelectedSeatId && renewSelectedSeatId !== "NONE" ? renewSelectedSeatId : undefined,
                     renewStartDate,

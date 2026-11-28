@@ -371,7 +371,7 @@ export function TicketThreadClient({
             <div className="p-4 rounded-xl border border-border/80 bg-muted/30 relative">
               <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-border/50 text-xs">
                 <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-full bg-primary/20 text-primary font-semibold text-xs flex items-center justify-center">
+                  <div className="w-6 h-6 rounded-full text-primary font-semibold text-xs flex items-center justify-center">
                     {ticket.creator.name.charAt(0).toUpperCase()}
                   </div>
                   <span className="font-semibold text-foreground">{ticket.creator.name}</span>
@@ -429,10 +429,10 @@ export function TicketThreadClient({
                 >
                   {/* Avatar */}
                   <div className={`w-8 h-8 rounded-full shrink-0 flex items-center justify-center font-semibold text-xs shadow-xs ${
-                    isSupport
-                      ? 'bg-blue-600 text-white ring-2 ring-blue-500/30'
-                      : 'bg-primary/20 text-primary ring-1 ring-primary/30'
-                  }`}>
+ isSupport
+ ? 'bg-blue-600 text-white ring-2 ring-blue-500/30'
+ : ' text-primary ring-1 ring-primary/30'
+ }`}>
                     {isSupport ? <ShieldCheck className="w-4 h-4" /> : msg.sender?.name?.charAt(0).toUpperCase() || 'L'}
                   </div>
 
@@ -448,7 +448,7 @@ export function TicketThreadClient({
                           {isSupport ? 'FocusX Support Team' : msg.sender?.name || 'Library Staff'}
                         </span>
                         {isSupport && (
-                          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded bg-blue-500/20 text-blue-400 font-semibold text-xs tracking-wide border border-blue-500/30">
+                          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded text-blue-700 font-semibold text-xs tracking-wide border ">
                             <Shield className="w-2.5 h-2.5" /> Official Support
                           </span>
                         )}

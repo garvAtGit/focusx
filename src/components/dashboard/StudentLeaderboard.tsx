@@ -110,7 +110,7 @@ export function StudentLeaderboard({ libraryName, leaderboards }: StudentLeaderb
                     {student.rank}
                   </div>
                   
-                  <div className={`w-10 h-10 rounded-full flex-shrink-0 flex items-center justify-center overflow-hidden border ${student.isCurrentUser ? 'border-blue-500 bg-blue-50' : 'border-slate-200 bg-slate-100'}`}>
+                  <div className={`w-10 h-10 rounded-full flex-shrink-0 flex items-center justify-center overflow-hidden border ${student.isCurrentUser ? 'border-blue-500 ' : 'border-slate-200 bg-slate-100'}`}>
                     {student.avatar ? (
                       <img src={student.avatar} alt={student.name} className="w-full h-full object-cover" />
                     ) : (

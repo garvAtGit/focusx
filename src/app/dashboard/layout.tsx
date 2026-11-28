@@ -132,6 +132,19 @@ async function DashboardAuthWrapper({ children }: { children: ReactNode }) {
               </div>
               <kbd className="font-sans text-xs bg-muted text-slate-600 px-1.5 py-0.5 rounded border border-border/60 font-mono">⌘K</kbd>
             </div>
+            {session.role !== 'ADMIN' && activeLib && (
+              <div className="mt-3 flex items-center gap-2.5 rounded-md px-1 py-1">
+                {activeLib.photos?.[0] ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={activeLib.photos[0]} alt="" className="h-8 w-8 shrink-0 rounded-full object-cover ring-1 ring-sidebar-border" />
+                ) : (
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sidebar-accent text-[13px] font-semibold text-sidebar-foreground">
+                    {activeLib.name.charAt(0)}
+                  </span>
+                )}
+                <span className="truncate text-[14px] font-medium text-sidebar-foreground">{activeLib.name}</span>
+              </div>
+            )}
             {session.role === 'ADMIN' && (
               <div className="space-y-1.5 mt-2">
                 <AdminLibrarySwitcher 

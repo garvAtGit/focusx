@@ -41,7 +41,7 @@ export function PlanCard({ plan, isSelected = false, onClick, className = '' }: 
             <h3 className={`text-[22px] md:text-[24px] font-semibold tracking-tight leading-none transition-colors truncate group-hover:text-primary ${isSelected ? 'text-primary' : 'text-slate-900 group-aria-[selected=true]:text-primary'}`}>
               {isDaily ? `${plan.validityDays} Day${plan.validityDays > 1 ? 's' : ''}` : `${months} Month${months > 1 ? 's' : ''}`}
             </h3>
-            <div className="text-[13px] font-semibold text-slate-700 mt-2 truncate bg-primary/10 inline-block px-2 py-0.5 rounded text-primary">
+            <div className="text-[13px] font-semibold text-slate-700 mt-2 truncate inline-block px-2 py-0.5 rounded text-primary">
               {isFullDay ? 'Full Day Access' : `${plan.durationHours} Hrs Daily`}
             </div>
           </div>

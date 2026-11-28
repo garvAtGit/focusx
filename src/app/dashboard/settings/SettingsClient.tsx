@@ -72,7 +72,7 @@ const authenticator = async () => {
   }
 };
 
-export function SettingsClient({ library }: { library: LibraryRecord }) {
+export function SettingsClient({ library, isAdmin = false }: { library: LibraryRecord; isAdmin?: boolean }) {
   const [activeTab, setActiveTab] = useState<"general" | "location" | "facilities" | "media">("general")
 
   return (
@@ -97,12 +97,14 @@ export function SettingsClient({ library }: { library: LibraryRecord }) {
         {activeTab === "facilities" && <FacilitiesTab library={library} />}
         {activeTab === "media" && <MediaTab library={library} />}
 
-        {/* Admin Notes at the bottom of all tabs */}
-        <AdminNoteEditor 
-          libraryId={library.id} 
-          initialNote={library.adminNotes || ""} 
-          phone={library.managerPhone} 
-        />
+        {/* Admin notes: admins only */}
+        {isAdmin && (
+          <AdminNoteEditor 
+            libraryId={library.id} 
+            initialNote={library.adminNotes || ""} 
+            phone={library.managerPhone} 
+          />
+        )}
       </div>
     </div>
   )
@@ -418,7 +420,7 @@ function FacilitiesTab({ library }: { library: LibraryRecord }) {
                   onClick={() => toggleFacility(facility)}
                   className={`flex flex-col items-center justify-center gap-3 p-4 rounded-xl border transition-all duration-200 ${
                     isSelected 
-                      ? 'border-primary bg-primary/10 text-primary shadow-sm ring-1 ring-primary' 
+                      ? 'border-primary bg-card text-primary shadow-sm ring-1 ring-primary' 
                       : 'border-border bg-background hover:bg-muted text-muted-foreground hover:text-foreground'
                   }`}
                 >
@@ -433,7 +435,7 @@ function FacilitiesTab({ library }: { library: LibraryRecord }) {
         {/* Library Wi-Fi Credentials */}
         <div className="p-5 rounded-2xl border border-border bg-muted/20 space-y-4">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-primary/10 text-primary">
+            <div className="p-2 rounded-xl text-primary">
               <Wifi className="w-5 h-5" />
             </div>
             <div>
@@ -583,10 +585,10 @@ function MediaTab({ library }: { library: LibraryRecord }) {
             <h3 className="font-semibold text-foreground">KYC Status</h3>
             <div className="mt-2 flex items-center gap-2">
               <span className={`px-3 py-1 rounded-md text-xs font-semibold uppercase tracking-wide ${
-                library.kycStatus === 'APPROVED' ? 'bg-success/20 text-success' :
-                library.kycStatus === 'REJECTED' ? 'bg-destructive/20 text-destructive' :
-                'bg-warning/20 text-warning'
-              }`}>
+ library.kycStatus === 'APPROVED' ? ' text-green-700' :
+ library.kycStatus === 'REJECTED' ? ' text-red-700' :
+ ' text-amber-700'
+ }`}>
                 {library.kycStatus}
               </span>
             </div>

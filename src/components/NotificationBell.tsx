@@ -140,7 +140,7 @@ export function NotificationBell({
               Notifications
             </SheetTitle>
             {isReconnecting && (
-              <span className="text-xs px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 font-semibold border border-amber-500/20">
+              <span className="text-xs px-2 py-0.5 rounded-full text-amber-700 font-semibold border ">
                 Reconnecting...
               </span>
             )}

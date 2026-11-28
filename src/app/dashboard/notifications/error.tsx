@@ -20,7 +20,7 @@ export default function NotificationsError({
   return (
     <div className="min-h-[60vh] flex items-center justify-center p-4">
       <div className="max-w-md w-full bg-card border border-border rounded-2xl p-6 text-center shadow-lg">
-        <div className="w-12 h-12 rounded-full bg-red-500/10 text-red-500 flex items-center justify-center mx-auto mb-4">
+        <div className="w-12 h-12 rounded-full text-red-500 flex items-center justify-center mx-auto mb-4">
           <AlertCircle className="w-6 h-6" />
         </div>
         <h2 className="text-xl font-heading font-semibold text-foreground mb-2">

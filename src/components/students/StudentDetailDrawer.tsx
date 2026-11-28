@@ -57,6 +57,9 @@ export function StudentDetailDrawer({
   onNext,
   position,
 }: StudentDetailDrawerProps) {
+  // "Now", captured once per panel, for the days-left figure.
+  const [now] = React.useState(() => Date.now());
+
   // Escape closes; ↑/↓ move between students while the panel is open.
   useEffect(() => {
     if (!isOpen) return;
@@ -104,7 +107,7 @@ export function StudentDetailDrawer({
             {/* Header */}
             <div className="p-6 border-b border-border flex items-center justify-between bg-muted/20">
               <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-full bg-primary/10 text-primary flex items-center justify-center font-semibold text-lg">
+                <div className="w-11 h-11 rounded-full text-primary flex items-center justify-center font-semibold text-lg">
                   {student.name.charAt(0).toUpperCase()}
                 </div>
                 <div>
@@ -151,6 +154,19 @@ export function StudentDetailDrawer({
 
             {/* Scrollable details */}
             <div className="flex-1 overflow-y-auto p-6 space-y-6 focusx-sidebar-scroll">
+              {student.endTime && (() => {
+                const days = Math.ceil((new Date(student.endTime).getTime() - now) / 86400000);
+                return (
+                  <div>
+                    <p className={`font-heading text-[48px] font-semibold leading-none tracking-[-0.03em] tabular-nums ${days <= 3 ? "text-red-700" : "text-foreground"}`}>
+                      {Math.max(0, days)}
+                    </p>
+                    <p className="mt-1 text-[13px] text-muted-foreground">
+                      {days <= 0 ? "Plan has ended" : days === 1 ? "day left on this plan" : "days left on this plan"}
+                    </p>
+                  </div>
+                );
+              })()}
               {/* Membership Status Card */}
               <div className="p-4 rounded-xl border border-border bg-muted/30 space-y-3">
                 <div className="flex items-center justify-between">

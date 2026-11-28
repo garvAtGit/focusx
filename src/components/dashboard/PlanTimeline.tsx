@@ -182,19 +182,19 @@ export default function PlanTimeline({
       {(pausedAt || totalPausedDays > 0) && (
         <div className="flex flex-wrap gap-1.5 pt-0.5">
           {pausedAt && (
-            <span className="inline-flex items-center gap-1 text-xs font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20 px-2 py-0.5 rounded-full">
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 dark:text-amber-400 border px-2 py-0.5 rounded-full">
               <PauseCircle className="w-3 h-3" />
               Paused {fmtShort(pausedAt)}
             </span>
           )}
           {resumedAt && !isPaused && (
-            <span className="inline-flex items-center gap-1 text-xs font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-full">
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400 border px-2 py-0.5 rounded-full">
               <PlayCircle className="w-3 h-3" />
               Resumed {fmtShort(resumedAt)}
             </span>
           )}
           {totalPausedDays > 0 && (
-            <span className="inline-flex items-center gap-1 text-xs font-semibold bg-blue-500/10 text-blue-700 dark:text-blue-400 border border-blue-500/20 px-2 py-0.5 rounded-full">
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 dark:text-blue-400 border px-2 py-0.5 rounded-full">
               +{totalPausedDays}d extended
             </span>
           )}

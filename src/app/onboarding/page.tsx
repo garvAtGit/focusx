@@ -94,7 +94,7 @@ export default function LibrarianOnboarding() {
           {/* Form Card */}
           <div className="bg-card p-8 rounded-2xl border border-border shadow-lg">
             
-            {error && <div className="mb-4 p-3 bg-destructive/10 text-destructive text-sm rounded-lg font-medium">{error}</div>}
+            {error && <div className="mb-4 p-3 text-destructive text-sm rounded-lg font-medium">{error}</div>}
 
             <form action={handleSubmit}>
               <div className={step === 1 ? 'block' : 'hidden'}>
@@ -225,7 +225,7 @@ export default function LibrarianOnboarding() {
                   </div>
                 </div>
 
-                <div className="bg-primary/5 border border-primary/20 rounded-xl p-6 text-center space-y-4">
+                <div className="bg-card border border-border rounded-xl p-6 text-center space-y-4">
                   <h3 className="font-semibold text-foreground text-lg">Upload Passbook / KYC Document</h3>
                   <p className="text-muted-foreground text-sm max-w-md mx-auto">
                     Please upload a photo of your bank passbook or cancelled cheque to verify your library.
@@ -254,7 +254,7 @@ export default function LibrarianOnboarding() {
                       </div>
                     </ImageKitProvider>
                   ) : (
-                    <div className="max-w-xs mx-auto border border-success/30 bg-success/10 p-4 rounded-xl flex items-center gap-3">
+                    <div className="max-w-xs mx-auto border border-border p-4 rounded-xl text-green-700 flex items-center gap-3">
                       <Check className="w-6 h-6 text-success shrink-0" />
                       <div className="text-left">
                         <p className="font-semibold text-success text-sm">Passbook Uploaded</p>

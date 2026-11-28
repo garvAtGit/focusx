@@ -21,5 +21,8 @@ export default async function SettingsPage() {
     redirect("/dashboard");
   }
 
-  return <SettingsClient library={library} />
+  // Admin notes are internal (they can also message the manager on WhatsApp),
+  // so only admins get the notes or the editor.
+  const isAdmin = session.role === 'ADMIN';
+  return <SettingsClient library={isAdmin ? library : { ...library, adminNotes: null }} isAdmin={isAdmin} />
 }

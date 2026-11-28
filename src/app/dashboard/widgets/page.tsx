@@ -32,7 +32,7 @@ export default async function WidgetsPage() {
         {/* Instagram/Social Link */}
         <div className="bg-card p-6 rounded-2xl border border-border shadow-sm flex flex-col">
           <div className="flex items-center gap-3 mb-4">
-            <div className="p-2.5 bg-primary/10 text-primary rounded-xl">
+            <div className="p-2.5 text-primary rounded-xl">
               <ExternalLink className="w-5 h-5" />
             </div>
             <h2 className="text-xl font-semibold font-heading">Social Media Link</h2>
@@ -61,7 +61,7 @@ export default async function WidgetsPage() {
           </p>
 
           <CopyableField 
-            label="iframe Code"
+            label="Embed code"
             value={`<iframe src="https://www.focusx.in/library/${library.id}/book?embed=true" width="100%" height="800px" frameborder="0" style="border: 1px solid #eee; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.05);"></iframe>`}
             isTextarea={true}
             hint="The header and footer are automatically hidden in embed mode."

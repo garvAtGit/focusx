@@ -66,10 +66,10 @@ export function AdminNoteEditor({ libraryId, initialNote, phone }: { libraryId: 
         </h3>
         <button 
           type="button" 
-          className="px-3 py-1.5 text-xs font-semibold bg-primary/10 text-primary rounded-md hover:bg-primary/20 transition-colors"
+          className="px-3 py-1.5 text-xs font-semibold border border-border text-foreground rounded-md hover:bg-muted transition-colors"
           onClick={addTemplate}
         >
-          + Add P Template
+          + Insert follow-up note
         </button>
       </div>
       <textarea

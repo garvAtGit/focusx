@@ -50,7 +50,7 @@ export function ManualNotifyModal({ studentId, studentName, studentPhone }: Prop
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger>
         <div
-          className="flex items-center gap-1.5 text-xs font-medium text-primary hover:text-primary/80 px-3 py-1.5 rounded-lg border border-primary/20 bg-primary/5 hover:bg-primary/10 transition-colors cursor-pointer"
+          className="flex items-center gap-1.5 text-xs font-medium text-primary hover:text-primary/80 px-3 py-1.5 rounded-lg border hover:bg-primary/10 transition-colors cursor-pointer"
           title="Send notification to this student"
         >
           <Bell className="w-3.5 h-3.5" />

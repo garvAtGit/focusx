@@ -42,3 +42,14 @@ export function startingPrice(
   }
   return { amount: Math.min(...plans.map((p) => p.price)), unit: "plan" };
 }
+
+/** "23 Nov – 23 Dec" (adds the year only when the range crosses years). India time. */
+export function formatDateRange(start: Date | string, end: Date | string): string {
+  const s = new Date(start);
+  const e = new Date(end);
+  if (isNaN(s.getTime()) || isNaN(e.getTime())) return "";
+  const sameYear = s.getFullYear() === e.getFullYear();
+  const fmt = (d: Date, withYear: boolean) =>
+    new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", ...(withYear ? { year: "numeric" } : {}), timeZone: "Asia/Kolkata" }).format(d);
+  return `${fmt(s, !sameYear)} – ${fmt(e, !sameYear)}`;
+}

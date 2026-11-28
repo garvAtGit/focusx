@@ -19,9 +19,10 @@ export function CopyableField({ label, value, isTextarea = false, hint }: { labe
         {isTextarea ? (
           <textarea 
             readOnly
-            rows={4}
+            rows={7}
             value={value}
-            className="w-full bg-muted/50 border border-border rounded-lg px-3 py-2 text-sm font-mono focus:outline-none resize-none"
+            onFocus={(e) => e.currentTarget.select()}
+            className="w-full bg-muted/50 border border-border rounded-lg px-3 py-2 text-[13px] leading-relaxed font-mono focus:outline-none resize-y break-all"
           />
         ) : (
           <input 
@@ -32,7 +33,7 @@ export function CopyableField({ label, value, isTextarea = false, hint }: { labe
         )}
         <button 
           onClick={handleCopy}
-          className="p-2.5 bg-primary/10 hover:bg-primary/20 text-primary rounded-lg transition-colors flex-shrink-0"
+          className="p-2.5 hover:bg-primary/20 text-primary rounded-lg transition-colors flex-shrink-0"
           title="Copy to clipboard"
         >
           {copied ? <Check className="w-5 h-5" /> : <Copy className="w-5 h-5" />}

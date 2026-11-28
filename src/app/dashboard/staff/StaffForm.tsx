@@ -251,7 +251,7 @@ export function StaffForm({ libraryName }: StaffFormProps) {
     <form onSubmit={handleSubmit} className="space-y-6">
       <div id="staff-recaptcha"></div>
       {error && (
-        <div className="bg-destructive/10 text-destructive text-sm font-medium p-3.5 rounded-xl border border-destructive/20 flex items-center gap-2">
+        <div className=" text-destructive text-sm font-medium p-3.5 rounded-xl border flex items-center gap-2">
           <Info className="w-4 h-4 shrink-0" />
           <span>{error}</span>
         </div>
@@ -315,7 +315,7 @@ export function StaffForm({ libraryName }: StaffFormProps) {
           <div className="p-4 rounded-2xl bg-muted/40 border border-border space-y-3 animate-in fade-in slide-in-from-top-2 duration-300">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-semibold text-base uppercase shrink-0">
+                <div className="w-10 h-10 rounded-xl text-primary flex items-center justify-center font-semibold text-base uppercase shrink-0">
                   {name ? name.slice(0, 2) : <ShieldCheck className="w-5 h-5" />}
                 </div>
                 <div>
@@ -324,12 +324,12 @@ export function StaffForm({ libraryName }: StaffFormProps) {
                       {name || "New Staff Member"}
                     </span>
                     {candidateProfile?.digilockerVerified && (
-                      <span className="text-xs bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-full font-semibold uppercase">
+                      <span className="text-xs text-emerald-700 dark:text-emerald-400 border px-2 py-0.5 rounded-full font-semibold uppercase">
                         Verified Profile
                       </span>
                     )}
                     {candidateProfile && !candidateProfile.digilockerVerified && (
-                      <span className="text-xs bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 px-2 py-0.5 rounded-full font-semibold uppercase">
+                      <span className="text-xs text-blue-700 dark:text-blue-400 border px-2 py-0.5 rounded-full font-semibold uppercase">
                         Existing User
                       </span>
                     )}
@@ -362,7 +362,7 @@ export function StaffForm({ libraryName }: StaffFormProps) {
             </div>
 
             {candidateProfile?.alreadyStaff && (
-              <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 text-xs font-medium flex items-center gap-2">
+              <div className="p-2.5 rounded-xl border text-amber-700 dark:text-amber-400 text-xs font-medium flex items-center gap-2">
                 <Info className="w-4 h-4 shrink-0" />
                 <span>
                   This user already has a staff assignment in this library ({candidateProfile.existingRole} - {candidateProfile.existingStatus}). Submitting will update their permissions.
@@ -418,7 +418,7 @@ export function StaffForm({ libraryName }: StaffFormProps) {
             <span className="text-xs font-semibold text-foreground">
               Granular Permissions
             </span>
-            <span className="ml-2 text-xs px-2 py-0.5 bg-primary/10 text-primary rounded-full font-semibold">
+            <span className="ml-2 text-xs px-2 py-0.5 text-primary rounded-full font-semibold">
               {selectedPermissions.length} Granted
             </span>
           </div>
@@ -445,7 +445,7 @@ export function StaffForm({ libraryName }: StaffFormProps) {
           Authorize exact operations within {libraryName || "this library"}. Changes take effect immediately.
         </p>
 
-        <div className="space-y-2 max-h-[380px] overflow-y-auto pr-1">
+        <div className="space-y-2">
           {PERMISSION_GROUPS.map((group) => {
             const groupPermIds = group.permissions.map((p) => p.id);
             const selectedInGroup = groupPermIds.filter((id) =>
@@ -504,7 +504,7 @@ export function StaffForm({ libraryName }: StaffFormProps) {
                           key={perm.id}
                           className={`flex items-start gap-2.5 p-2 rounded-lg border text-xs cursor-pointer transition-all ${
                             isChecked
-                              ? "bg-primary/5 border-primary/30 text-foreground"
+                              ? "bg-card border-primary/30 text-foreground"
                               : "bg-background border-border/60 text-muted-foreground hover:bg-muted/20"
                           }`}
                         >

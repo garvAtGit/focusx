@@ -130,7 +130,7 @@ export function BroadcastDeliveryModal({
         <div className="p-5 border-b border-border flex items-start justify-between bg-muted/30">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
+              <span className="text-xs font-semibold px-2 py-0.5 rounded-full text-primary border ">
                 {broadcast.type}
               </span>
               <span className="text-xs text-muted-foreground flex items-center gap-1">
@@ -284,7 +284,7 @@ export function BroadcastDeliveryModal({
                   className="flex items-center justify-between p-3 rounded-xl border border-border bg-card/60 hover:bg-muted/30 transition-colors"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-full bg-primary/10 text-primary flex items-center justify-center font-semibold text-xs">
+                    <div className="w-9 h-9 rounded-full text-primary flex items-center justify-center font-semibold text-xs">
                       {r.name ? r.name.charAt(0).toUpperCase() : 'S'}
                     </div>
                     <div>
@@ -309,7 +309,7 @@ export function BroadcastDeliveryModal({
                   <div className="text-right">
                     {r.isRead ? (
                       <div>
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold text-emerald-700 dark:text-emerald-400 border ">
                           <CheckCircle2 className="w-3 h-3" />
                           Read
                         </span>

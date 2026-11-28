@@ -449,7 +449,7 @@ export default function LoginPage() {
         >
           {/* Card Header */}
           <div className="text-center mb-7">
-            <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-blue-50 border border-blue-100/80 mb-3.5 shadow-2xs">
+            <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl border border-blue-100/80 mb-3.5 shadow-2xs">
               <Image src="/final-logo.svg" alt="FocusX Logo" width={26} height={26} className="object-contain" />
             </div>
             <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Welcome</h1>
@@ -568,7 +568,7 @@ export default function LoginPage() {
 
                   {/* Dev Sandbox Preview Badge */}
                   {previewOtp && (
-                    <div className="flex items-center justify-center gap-2 py-1.5 px-3 bg-emerald-50 border border-emerald-200/80 rounded-lg text-emerald-800 text-xs font-medium">
+                    <div className="flex items-center justify-center gap-2 py-1.5 px-3 border border-emerald-200/80 rounded-lg text-emerald-800 text-xs font-medium">
                       <ShieldCheck className="w-4 h-4 text-emerald-600" />
                       <span>Sandbox OTP: <strong className="font-mono font-semibold tracking-wider">{previewOtp}</strong></span>
                     </div>
