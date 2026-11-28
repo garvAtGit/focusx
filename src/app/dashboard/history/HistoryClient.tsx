@@ -22,7 +22,7 @@ import { SkeletonShimmer } from "@/components/ui/SkeletonShimmer";
 import { formatDistanceToNow, format } from "date-fns";
 
 const ACTION_FILTERS = [
-  { id: "ALL", label: "All Activity" },
+  { id: "ALL", label: "All" },
   { id: "STUDENT_ADDED", label: "New Students" },
   { id: "PLAN_CHANGED", label: "Plan Changes" },
   { id: "SEAT_CHANGED", label: "Seat Moves" },
@@ -149,15 +149,17 @@ export function HistoryClient({ initialLibraryId }: { initialLibraryId?: string 
       {/* Filter and Search Bar */}
       <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
         {/* Category Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 max-w-full focusx-sidebar-scroll">
+        <div role="tablist" aria-label="Filter activity" className="flex items-center gap-1 overflow-x-auto border-b border-border max-w-full focusx-sidebar-scroll">
           {ACTION_FILTERS.map((f) => (
             <button
               key={f.id}
               onClick={() => setSelectedFilter(f.id)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-full shrink-0 transition-all cursor-pointer ${
+              role="tab"
+              aria-selected={selectedFilter === f.id}
+              className={`-mb-px border-b-2 px-3 py-2 text-[14px] font-medium shrink-0 transition-colors cursor-pointer ${
                 selectedFilter === f.id
-                  ? "bg-primary text-primary-foreground shadow-2xs"
-                  : "bg-muted/70 hover:bg-muted text-muted-foreground hover:text-foreground"
+                  ? "border-primary text-foreground"
+                  : "border-transparent text-muted-foreground hover:text-foreground"
               }`}
             >
               {f.label}
@@ -216,14 +218,12 @@ export function HistoryClient({ initialLibraryId }: { initialLibraryId?: string 
                   className="p-4 sm:px-6 hover:bg-muted/30 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                 >
                   <div className="flex items-start gap-3.5">
-                    {/* Action Icon */}
-                    <div className="p-2 rounded-lg bg-muted/80 border border-border/80 shrink-0 mt-0.5">
-                      {badge.icon}
-                    </div>
+                    {/* Plain icon */}
+                    <span className="mt-0.5 shrink-0 text-muted-foreground [&_svg]:h-4 [&_svg]:w-4" aria-hidden="true">{badge.icon}</span>
 
                     {/* Narrative Description */}
                     <div className="space-y-1">
-                      <p className="text-sm font-medium text-foreground tracking-tight">
+                      <p className="text-[15px] font-medium text-foreground">
                         {act.description}
                       </p>
 
@@ -232,17 +232,13 @@ export function HistoryClient({ initialLibraryId }: { initialLibraryId?: string 
                         <span className="inline-flex items-center gap-1 font-medium text-foreground/80">
                           <User className="w-3 h-3 text-muted-foreground" />
                           {act.actorName}
-                          <span className="text-xs uppercase font-mono px-1.5 py-0.5 rounded-sm bg-muted border border-border/60 text-muted-foreground">
-                            {act.actorRole}
-                          </span>
+                          <span className="text-muted-foreground">({String(act.actorRole).toLowerCase()})</span>
                         </span>
 
                         <span>•</span>
 
                         {/* Category Badge */}
-                        <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border ${badge.bg}`}>
-                          {badge.label}
-                        </span>
+                        <span className="text-muted-foreground">{badge.label}</span>
 
                         {act.studentName && (
                           <>
@@ -261,7 +257,7 @@ export function HistoryClient({ initialLibraryId }: { initialLibraryId?: string 
                     <time
                       dateTime={act.createdAt.toString()}
                       title={fullTime}
-                      className="text-xs font-mono text-muted-foreground hover:text-foreground cursor-help"
+                      className="text-[13px] tabular-nums text-muted-foreground hover:text-foreground cursor-help"
                     >
                       {relativeTime}
                     </time>

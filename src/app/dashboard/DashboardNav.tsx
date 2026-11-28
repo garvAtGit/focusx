@@ -42,13 +42,13 @@ export function DashboardNav({
                     aria-current={isActive ? "page" : undefined}
                     className={`group flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[14px] font-medium transition-colors ${
                       isActive
-                        ? "bg-sidebar-accent text-sidebar-foreground"
+                        ? "bg-primary text-white"
                         : "text-sidebar-foreground/75 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground"
                     }`}
                   >
                     <span
                       className={`flex h-4 w-4 shrink-0 items-center justify-center [&>svg]:h-4 [&>svg]:w-4 ${
-                        isActive ? "text-sidebar-primary" : "text-sidebar-foreground/55 group-hover:text-sidebar-foreground"
+                        isActive ? "text-white" : "text-sidebar-foreground/55 group-hover:text-sidebar-foreground"
                       }`}
                     >
                       {link.icon}
@@ -89,7 +89,7 @@ export function InboxTabs({ allowedRoutes }: { allowedRoutes: string[] }) {
   if (!onInbox || !onListPage || tabs.length < 2) return null;
 
   return (
-    <div role="tablist" aria-label="Inbox" className="mb-6 flex gap-1 overflow-x-auto border-b border-border">
+    <div role="tablist" aria-label="Inbox" className="mb-6 flex w-full gap-1 overflow-x-auto rounded-full bg-slate-50 p-1.5 shadow-inner scrollbar-hide sm:w-fit">
       {tabs.map((tab) => {
         const active = matchesRoute(pathname, tab.href);
         return (
@@ -98,10 +98,10 @@ export function InboxTabs({ allowedRoutes }: { allowedRoutes: string[] }) {
             href={tab.href}
             role="tab"
             aria-selected={active}
-            className={`-mb-px shrink-0 border-b-2 px-3 py-2 text-[14px] font-medium transition-colors ${
+            className={`shrink-0 rounded-full px-5 py-2.5 text-sm font-semibold whitespace-nowrap transition-all ${
               active
-                ? "border-primary text-foreground"
-                : "border-transparent text-muted-foreground hover:text-foreground"
+                ? "bg-white text-foreground shadow-sm ring-1 ring-slate-200/50"
+                : "text-slate-500 hover:text-slate-800"
             }`}
           >
             {tab.label}

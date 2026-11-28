@@ -70,8 +70,8 @@ export function QueriesClient({ queries }: { queries: DashboardQuery[] }) {
     <>
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
         <div>
-          <h1 className="text-3xl font-heading font-semibold text-foreground">Queries & Feedback</h1>
-          <p className="text-muted-foreground mt-1">Manage student reviews, feedback, and complaints.</p>
+          <h1 className="sr-only">Queries & Feedback</h1>
+          <p className="text-[14px] text-muted-foreground">Manage student reviews, feedback, and complaints.</p>
         </div>
       </div>
 

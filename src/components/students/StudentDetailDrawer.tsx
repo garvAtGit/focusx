@@ -151,6 +151,19 @@ export function StudentDetailDrawer({
 
             {/* Scrollable details */}
             <div className="flex-1 overflow-y-auto p-6 space-y-6 focusx-sidebar-scroll">
+              {student.endTime && (() => {
+                const days = Math.ceil((new Date(student.endTime).getTime() - Date.now()) / 86400000);
+                return (
+                  <div>
+                    <p className={`font-heading text-[48px] font-semibold leading-none tracking-[-0.03em] tabular-nums ${days <= 3 ? "text-red-700" : "text-foreground"}`}>
+                      {Math.max(0, days)}
+                    </p>
+                    <p className="mt-1 text-[13px] text-muted-foreground">
+                      {days <= 0 ? "Plan has ended" : days === 1 ? "day left on this plan" : "days left on this plan"}
+                    </p>
+                  </div>
+                );
+              })()}
               {/* Membership Status Card */}
               <div className="p-4 rounded-xl border border-border bg-muted/30 space-y-3">
                 <div className="flex items-center justify-between">

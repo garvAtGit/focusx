@@ -199,12 +199,9 @@ export function TicketsDashboardClient({
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-2 border-b border-border">
         <div>
           <div className="flex items-center gap-2">
-            <div className="p-2 rounded-xl text-primary">
-              <LifeBuoy className="w-5 h-5" />
-            </div>
             <div>
-              <h1 className="text-2xl font-semibold font-heading text-foreground">Support &amp; Tickets</h1>
-              <p className="text-xs text-muted-foreground">
+              <h1 className="sr-only">Support &amp; Tickets</h1>
+              <p className="text-[14px] text-muted-foreground">
                 Track past inquiries, report hardware/billing bugs, and chat with FocusX Operations engineers.
               </p>
             </div>
@@ -222,28 +219,28 @@ export function TicketsDashboardClient({
 
       {/* SLA Metric Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <div className="p-4 rounded-xl border border-border bg-card shadow-xs">
-          <p className="text-xs font-semibold text-muted-foreground">Total Tickets</p>
-          <p className="text-2xl font-semibold text-foreground mt-1">{counts.all}</p>
-          <p className="text-xs text-muted-foreground mt-0.5">Raised for {libraryName}</p>
+        <div className="p-5 rounded-xl border border-border bg-card shadow-sm rise-in">
+          <p className="text-[13px] text-muted-foreground">All tickets</p>
+          <p className="font-heading text-[40px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-foreground mt-2">{counts.all}</p>
+          <p className="text-[13px] text-muted-foreground mt-2">Raised for {libraryName}</p>
         </div>
 
-        <div className="p-4 rounded-xl border border-border bg-card shadow-xs">
-          <p className="text-xs font-semibold text-emerald-500">Active / Open</p>
-          <p className="text-2xl font-semibold text-emerald-500 mt-1">{counts.open + counts.inProgress}</p>
-          <p className="text-xs text-muted-foreground mt-0.5">Being investigated by engineering</p>
+        <div className="p-5 rounded-xl border border-border bg-card shadow-sm rise-in">
+          <p className="text-[13px] text-muted-foreground">Open</p>
+          <p className="font-heading text-[40px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-foreground mt-2">{counts.open + counts.inProgress}</p>
+          <p className="text-[13px] text-muted-foreground mt-2">Being investigated by engineering</p>
         </div>
 
-        <div className="p-4 rounded-xl border border-border bg-card shadow-xs">
-          <p className="text-xs font-semibold text-amber-500">Needs Your Reply</p>
-          <p className="text-2xl font-semibold text-amber-500 mt-1">{counts.awaiting}</p>
-          <p className="text-xs text-muted-foreground mt-0.5">Support answered with questions</p>
+        <div className="p-5 rounded-xl border border-border bg-card shadow-sm rise-in">
+          <p className="text-[13px] text-muted-foreground">Needs your reply</p>
+          <p className="font-heading text-[40px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-foreground mt-2">{counts.awaiting}</p>
+          <p className="text-[13px] text-muted-foreground mt-2">Support answered with questions</p>
         </div>
 
-        <div className="p-4 rounded-xl border border-border bg-card shadow-xs">
-          <p className="text-xs font-semibold text-blue-500">Resolved</p>
-          <p className="text-2xl font-semibold text-blue-500 mt-1">{counts.resolved}</p>
-          <p className="text-xs text-muted-foreground mt-0.5">Successfully closed issues</p>
+        <div className="p-5 rounded-xl border border-border bg-card shadow-sm rise-in">
+          <p className="text-[13px] text-muted-foreground">Resolved</p>
+          <p className="font-heading text-[40px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-foreground mt-2">{counts.resolved}</p>
+          <p className="text-[13px] text-muted-foreground mt-2">Successfully closed issues</p>
         </div>
       </div>
 
