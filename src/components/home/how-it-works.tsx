@@ -58,7 +58,7 @@ export function HowItWorks() {
               transition={{ delay: idx * 0.2 }}
               className="flex flex-col items-center text-center relative bg-white"
             >
-              <div className="w-24 h-24 rounded-3xl bg-blue-50 flex items-center justify-center mb-6 shadow-sm border border-blue-100 relative group">
+              <div className="w-24 h-24 rounded-3xl flex items-center justify-center mb-6 shadow-sm border relative group">
                 <div className="absolute inset-0 bg-primary/5 rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                 <step.icon className="w-10 h-10 text-primary" strokeWidth={1.5} />
                 <div className="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-slate-900 text-white font-semibold flex items-center justify-center text-sm shadow-lg">

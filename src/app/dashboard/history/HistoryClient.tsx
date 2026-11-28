@@ -124,7 +124,7 @@ export function HistoryClient({ initialLibraryId }: { initialLibraryId?: string 
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-border/60 pb-5">
         <div>
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-lg bg-primary/10 text-primary">
+            <div className="p-2 rounded-lg text-primary">
               <History className="w-5 h-5" />
             </div>
             <h1 className="text-2xl font-semibold font-heading tracking-tight text-foreground">

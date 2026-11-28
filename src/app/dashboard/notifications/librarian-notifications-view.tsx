@@ -492,10 +492,10 @@ export default function LibrarianNotificationsView({
                     type="button"
                     onClick={() => setType(cat)}
                     className={`py-2 px-3 rounded-xl border text-xs font-semibold transition-all ${
-                      type === cat
-                        ? 'border-primary bg-primary/10 text-primary'
-                        : 'border-border bg-background text-muted-foreground hover:bg-muted'
-                    }`}
+ type === cat
+ ? 'border-primary text-primary'
+ : 'border-border bg-background text-muted-foreground hover:bg-muted'
+ }`}
                   >
                     {cat}
                   </button>
@@ -606,10 +606,10 @@ export default function LibrarianNotificationsView({
                         setSelectedStudents([]);
                       }}
                       className={`p-3 rounded-xl border text-left transition-all ${
-                        audienceMode === aud.id
-                          ? 'border-primary bg-primary/5 shadow-xs'
-                          : 'border-border bg-background hover:bg-muted'
-                      }`}
+ audienceMode === aud.id
+ ? 'border-primary shadow-xs'
+ : 'border-border bg-background hover:bg-muted'
+ }`}
                     >
                       <div className="font-semibold text-sm flex items-center justify-between">
                         <span>{aud.label}</span>
@@ -633,7 +633,7 @@ export default function LibrarianNotificationsView({
                     <UserCheck className="w-4 h-4 text-primary" />
                     {audienceMode === 'INDIVIDUAL_STUDENT' ? 'Select 1 Student' : 'Select Students'}
                   </h3>
-                  <span className="text-xs px-2.5 py-1 bg-primary/10 text-primary font-semibold rounded-full">
+                  <span className="text-xs px-2.5 py-1 text-primary font-semibold rounded-full">
                     {selectedStudents.length} Selected
                   </span>
                 </div>
@@ -741,7 +741,7 @@ export default function LibrarianNotificationsView({
                               <div className="font-semibold text-foreground flex items-center gap-1.5">
                                 <span>{student.name}</span>
                                 {student.role && student.role !== 'STUDENT' && (
-                                  <span className="text-xs px-1.5 py-0.5 rounded bg-primary/10 text-primary font-semibold">
+                                  <span className="text-xs px-1.5 py-0.5 rounded text-primary font-semibold">
                                     {student.role}
                                   </span>
                                 )}
@@ -760,7 +760,7 @@ export default function LibrarianNotificationsView({
                                 const waMsg = formatNotificationForWhatsApp(title, message, selectedLib?.name, actionUrl);
                                 openWhatsAppChat(student.phone, waMsg);
                               }}
-                              className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20 border border-emerald-500/20 transition-colors flex items-center gap-1 text-xs font-semibold shrink-0"
+                              className="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-500/20 border transition-colors flex items-center gap-1 text-xs font-semibold shrink-0"
                             >
                               <WhatsAppIcon className="w-3 h-3" />
                               <span className="hidden sm:inline">WhatsApp</span>
@@ -874,12 +874,12 @@ export default function LibrarianNotificationsView({
                       <span>(Saved in UTC)</span>
                     </div>
 
-                    <div className="text-xs text-amber-600 bg-amber-500/10 p-2 rounded-lg border border-amber-500/20 mt-1">
+                    <div className="text-xs text-amber-600 p-2 rounded-lg border mt-1">
                       <span className="font-semibold">Note:</span> Background worker runs hourly on Vercel (`0 * * * *`). Scheduled notifications dispatch at the earliest cron pass after the selected threshold.
                     </div>
 
                     {scheduledDateTime && (
-                      <div className="mt-2 p-2 bg-primary/5 border border-primary/20 rounded-lg text-xs space-y-1">
+                      <div className="mt-2 p-2 border rounded-lg text-xs space-y-1">
                         <div className="font-semibold text-primary flex items-center gap-1">
                           <Clock className="w-3 h-3" /> Scheduled Preview
                         </div>
@@ -937,7 +937,7 @@ export default function LibrarianNotificationsView({
 
               {/* Direct WhatsApp summary for multiple selected students */}
               {audienceMode === 'SELECTED_STUDENTS' && selectedStudents.some((s) => !!s.phone) && (
-                <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-xl p-3 flex items-center justify-between gap-3 text-xs">
+                <div className=" border rounded-xl p-3 flex items-center justify-between gap-3 text-xs">
                   <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-200">
                     <WhatsAppIcon className="w-4 h-4 text-emerald-600 shrink-0" />
                     <span>
@@ -1065,7 +1065,7 @@ export default function LibrarianNotificationsView({
                         >
                           <Eye className="w-3.5 h-3.5 text-muted-foreground group-hover:text-primary transition-colors" />
                           <span>{bcast.readCount ?? 0} read</span>
-                          <span className="text-xs font-semibold px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                          <span className="text-xs font-semibold px-1.5 py-0.5 rounded-full text-emerald-700 dark:text-emerald-400 border ">
                             {bcast.readRate ?? 0}%
                           </span>
                         </button>
@@ -1073,18 +1073,18 @@ export default function LibrarianNotificationsView({
                       <td className="px-6 py-4">
                         <span
                           className={`px-2.5 py-1 text-xs font-semibold rounded-full ${
-                            bcast.status === 'COMPLETED'
-                              ? 'bg-success/10 text-success border border-success/20'
-                              : bcast.status === 'SCHEDULED'
-                              ? 'bg-amber-500/10 text-amber-500 border border-amber-500/20'
-                              : bcast.status === 'CANCELLED'
-                              ? 'bg-muted text-muted-foreground border border-border'
-                              : bcast.status === 'PARTIALLY_FAILED'
-                              ? 'bg-warning/10 text-warning border border-warning/20'
-                              : bcast.status === 'PROCESSING'
-                              ? 'bg-primary/10 text-primary border border-primary/20 animate-pulse'
-                              : 'bg-destructive/10 text-destructive border border-destructive/20'
-                          }`}
+ bcast.status === 'COMPLETED'
+ ? ' text-green-700 border '
+ : bcast.status === 'SCHEDULED'
+ ? ' text-amber-700 border '
+ : bcast.status === 'CANCELLED'
+ ? 'bg-muted text-muted-foreground border border-border'
+ : bcast.status === 'PARTIALLY_FAILED'
+ ? ' text-amber-700 border '
+ : bcast.status === 'PROCESSING'
+ ? ' text-primary border animate-pulse'
+ : ' text-red-700 border '
+ }`}
                         >
                           {bcast.status}
                         </span>
@@ -1159,7 +1159,7 @@ export default function LibrarianNotificationsView({
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-card border border-border rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center gap-3">
-              <div className="p-2.5 bg-primary/10 text-primary rounded-xl">
+              <div className="p-2.5 text-primary rounded-xl">
                 <Send className="w-5 h-5" />
               </div>
               <div>
@@ -1188,7 +1188,7 @@ export default function LibrarianNotificationsView({
                 </span>
               </div>
               {alsoSendWhatsApp && audienceMode === 'INDIVIDUAL_STUDENT' && selectedStudents[0]?.phone && (
-                <div className="flex items-center gap-2 p-2 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 font-semibold text-xs mt-2">
+                <div className="flex items-center gap-2 p-2 rounded-lg text-emerald-700 dark:text-emerald-300 border font-semibold text-xs mt-2">
                   <WhatsAppIcon className="w-4 h-4 text-emerald-600 shrink-0" />
                   <span>Will also open WhatsApp chat for {selectedStudents[0].name}</span>
                 </div>

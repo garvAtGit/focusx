@@ -139,7 +139,7 @@ export function AssignRFIDModal({ rfidTag, open, onOpenChange, onSuccess }: Assi
         
         {assignedStudentName ? (
           <div className="flex flex-col items-center justify-center p-6 space-y-4 text-center">
-            <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center">
+            <div className="w-16 h-16 text-emerald-600 rounded-full flex items-center justify-center">
               <CheckCircle2 className="w-10 h-10" />
             </div>
             <div>

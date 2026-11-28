@@ -104,7 +104,7 @@ export function StudentDetailDrawer({
             {/* Header */}
             <div className="p-6 border-b border-border flex items-center justify-between bg-muted/20">
               <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-full bg-primary/10 text-primary flex items-center justify-center font-semibold text-lg">
+                <div className="w-11 h-11 rounded-full text-primary flex items-center justify-center font-semibold text-lg">
                   {student.name.charAt(0).toUpperCase()}
                 </div>
                 <div>

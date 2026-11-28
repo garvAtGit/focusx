@@ -111,7 +111,7 @@ export default async function StaffPage() {
         {/* Left Column: Add Staff Form */}
         <div className="lg:col-span-5 bg-card p-6 rounded-3xl border border-border shadow-xs h-fit">
           <div className="flex items-center gap-3 mb-4">
-            <div className="p-2.5 bg-primary/10 text-primary rounded-2xl">
+            <div className="p-2.5 text-primary rounded-2xl">
               <UserPlus className="w-5 h-5" />
             </div>
             <div>

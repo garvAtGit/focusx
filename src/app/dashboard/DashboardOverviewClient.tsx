@@ -347,7 +347,7 @@ export function DashboardOverviewClient({
       {unassignedRfidLogs.length > 0 && (
         <div className="bg-gradient-to-r from-blue-500/10 via-indigo-500/10 to-purple-500/10 border-2 border-primary/40 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm animate-in fade-in slide-in-from-top-2">
           <div className="flex items-center gap-3.5">
-            <div className="w-11 h-11 rounded-xl bg-primary/20 flex items-center justify-center text-primary shrink-0">
+            <div className="w-11 h-11 rounded-xl flex items-center justify-center text-primary shrink-0">
               <CreditCard className="w-6 h-6" />
             </div>
             <div>
@@ -627,12 +627,12 @@ export function DashboardOverviewClient({
                      <button 
                        onClick={() => setAttendanceFilter('SITTING_OVER_PLAN')} 
                        className={`text-xs font-semibold px-3.5 py-2 rounded-xl border transition-all flex items-center gap-1.5 ${
-                         attendanceFilter === 'SITTING_OVER_PLAN' 
-                           ? 'bg-rose-600 text-white border-rose-600 shadow-md ring-2 ring-rose-200' 
-                           : sittingOverPlanCount > 0 
-                           ? 'bg-rose-50 text-rose-700 border-rose-300 hover:bg-rose-100 animate-pulse' 
-                           : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
-                       }`}
+ attendanceFilter === 'SITTING_OVER_PLAN' 
+ ? 'bg-rose-600 text-white border-rose-600 shadow-md ring-2 ring-rose-200' 
+ : sittingOverPlanCount > 0 
+ ? ' text-rose-700 border-rose-300 hover:bg-rose-100 animate-pulse' 
+ : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+ }`}
                        title="Students currently inside the library who have exceeded their plan hours today"
                      >
                        <span>⚠️ Sitting Over Plan</span>
@@ -717,7 +717,7 @@ export function DashboardOverviewClient({
                                   <div className="text-[15px] font-semibold text-slate-900 group-hover:text-primary transition-colors">{student.name}</div>
                                   <span className="text-xs font-semibold bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">{student.optedStr} limit</span>
                                   {isSittingOver && (
-                                    <span className="text-xs font-semibold bg-rose-100 text-rose-700 border border-rose-300 px-2 py-0.5 rounded-full flex items-center gap-1 shadow-2xs">
+                                    <span className="text-xs font-semibold text-rose-700 border border-rose-300 px-2 py-0.5 rounded-full flex items-center gap-1 shadow-2xs">
                                       <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />
                                       Sitting Over Plan
                                     </span>
@@ -789,10 +789,10 @@ export function DashboardOverviewClient({
                                         {student.events.map((ev: any, i: number) => (
                                           <div key={i} className={`relative flex flex-col items-center gap-3 bg-white px-2 shrink-0 z-10 ${ev.type === 'pending' ? 'opacity-50' : ''}`}>
                                              <span className={`text-xs tracking-wider font-semibold px-3 py-1 rounded-full border-2 border-white shadow-sm
-                                                ${ev.type === 'in' ? 'bg-emerald-100 text-emerald-700' : 
-                                                  ev.type === 'out' ? 'bg-slate-200 text-slate-600' : 
-                                                  'bg-slate-100 text-slate-400 border-dashed'}
-                                             `}>
+ ${ev.type === 'in' ? ' text-emerald-700' : 
+ ev.type === 'out' ? 'bg-slate-200 text-slate-600' : 
+ 'bg-slate-100 text-slate-400 border-dashed'}
+ `}>
                                                {ev.action}
                                              </span>
                                              <span className={`text-[13px] font-semibold ${ev.type === 'pending' ? 'text-slate-400' : 'text-slate-900'}`}>{ev.time}</span>
@@ -942,7 +942,7 @@ export function DashboardOverviewClient({
                                <span className="text-xs font-semibold text-slate-400">{log.time}</span>
                              </div>
                            </div>
-                           <div className={`px-2.5 py-1 rounded-full text-xs font-semibold shrink-0 ml-2 ${log.action === 'CHECK_IN' ? 'bg-emerald-100 text-emerald-700' : log.action === 'DENIED' ? 'bg-rose-100 text-rose-700' : 'bg-rose-100 text-rose-700'}`}>
+                           <div className={`px-2.5 py-1 rounded-full text-xs font-semibold shrink-0 ml-2 ${log.action === 'CHECK_IN' ? ' text-emerald-700' : log.action === 'DENIED' ? ' text-rose-700' : ' text-rose-700'}`}>
                              {log.action === 'CHECK_IN' ? 'CHECK IN' : log.action === 'DENIED' ? 'DENIED' : 'CHECK OUT'}
                            </div>
                          </div>
@@ -1061,8 +1061,8 @@ export function DashboardOverviewClient({
                       </td>
                       <td className="p-4">
                         <span className={`text-xs font-semibold px-2 py-1 rounded ${
-                          log.status === 'CHECK_IN' ? 'bg-success/10 text-success' : 'bg-destructive/10 text-destructive'
-                        }`}>
+ log.status === 'CHECK_IN' ? ' text-green-700' : ' text-red-700'
+ }`}>
                           {log.status.replace('_', ' ')}
                         </span>
                         {log.reason && (log.status === 'DENIED') && (

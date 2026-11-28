@@ -820,7 +820,7 @@ export function StudentsClient({
                   <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <Label htmlFor="name">Full Legal Name * {studentFormData.isKycVerified && <span className="text-xs bg-success/20 text-success px-1.5 py-0.5 rounded ml-1">Verified</span>}</Label>
+                        <Label htmlFor="name">Full Legal Name * {studentFormData.isKycVerified && <span className="text-xs text-green-700 px-1.5 py-0.5 rounded ml-1">Verified</span>}</Label>
                         <Input 
                           id="name" 
                           name="name" 
@@ -904,7 +904,7 @@ export function StudentsClient({
                             <div 
                               key={p.id} 
                               onClick={() => setSelectedPlanId(p.id)}
-                              className={`p-4 rounded-xl border cursor-pointer transition-all ${selectedPlanId === p.id ? 'border-primary ring-2 ring-primary/20 bg-primary/5' : 'border-border hover:border-primary/50'}`}
+                              className={`p-4 rounded-xl border cursor-pointer transition-all ${selectedPlanId === p.id ? 'border-primary ring-2 ring-primary/20 bg-card' : 'border-border hover:border-primary/50'}`}
                             >
                               <div className="font-semibold text-foreground text-sm">{p.name}</div>
                         <div className="flex flex-col mt-1">
@@ -959,7 +959,7 @@ export function StudentsClient({
                         <p className="text-xs text-muted-foreground">Reserved plans require a seat.</p>
 
                         {addFormSeatId && seats.find(s => s.id === addFormSeatId)?.hasLocker && (
-                          <div className="flex items-center space-x-2 mt-4 bg-primary/5 p-3 rounded-lg border border-primary/20">
+                          <div className="flex items-center space-x-2 mt-4 p-3 rounded-lg border ">
                             <input 
                               type="checkbox" 
                               id="hasLocker" 
@@ -1060,7 +1060,7 @@ export function StudentsClient({
                 const totalAmount = Math.round(planFinalPrice + finalLockerCost + premiumSurcharge);
 
                 return (
-                  <div className="mt-6 p-4 rounded-xl border border-primary/20 bg-primary/5 space-y-2 mx-6">
+                  <div className="mt-6 p-4 rounded-xl border border-border space-y-2 mx-6">
                     <div className="flex justify-between text-sm">
                       <span className="text-muted-foreground">Plan Price {targetPlan.discount ? `(${targetPlan.discount}% OFF applied)` : ''}</span>
                       <span className="font-medium">₹{planFinalPrice.toFixed(0)}</span>
@@ -1144,16 +1144,16 @@ export function StudentsClient({
 
                         if (effectiveDue > 0) {
                           return (
-                            <div className="p-2.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs flex items-center justify-between font-medium">
+                            <div className="p-2.5 rounded-xl border text-amber-700 dark:text-amber-300 text-xs flex items-center justify-between font-medium">
                               <span>⚠️ Pending Due: <strong>₹{effectiveDue.toFixed(0)}</strong></span>
-                              <span className="text-xs bg-amber-500/20 px-2 py-0.5 rounded-full font-semibold">
+                              <span className="text-xs px-2 py-0.5 rounded-full font-semibold">
                                 Appears in Dues Tab
                               </span>
                             </div>
                           );
                         }
                         return (
-                          <div className="p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-xs flex items-center gap-1.5 font-medium">
+                          <div className="p-2 rounded-xl border text-emerald-700 dark:text-emerald-300 text-xs flex items-center gap-1.5 font-medium">
                             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                             <span>Paid in Full — ₹0 pending due</span>
                           </div>
@@ -1268,7 +1268,7 @@ export function StudentsClient({
                       <div className="grid grid-cols-1 gap-3">
                         <div 
                           onClick={() => setFilterPlanId(null)}
-                          className={`p-3 rounded-lg border cursor-pointer transition-all ${filterPlanId === null ? 'border-primary ring-1 ring-primary/20 bg-primary/5' : 'border-border hover:border-primary/50'}`}
+                          className={`p-3 rounded-lg border cursor-pointer transition-all ${filterPlanId === null ? 'border-primary ring-1 ring-primary/20 ' : 'border-border hover:border-primary/50'}`}
                         >
                           <div className="font-semibold text-sm">All Plans</div>
                         </div>
@@ -1276,7 +1276,7 @@ export function StudentsClient({
                           <div 
                             key={p.id} 
                             onClick={() => setFilterPlanId(p.id)}
-                            className={`p-3 rounded-lg border cursor-pointer transition-all ${filterPlanId === p.id ? 'border-primary ring-1 ring-primary/20 bg-primary/5' : 'border-border hover:border-primary/50'}`}
+                            className={`p-3 rounded-lg border cursor-pointer transition-all ${filterPlanId === p.id ? 'border-primary ring-1 ring-primary/20 ' : 'border-border hover:border-primary/50'}`}
                           >
                             <div className="font-semibold text-foreground text-sm">{p.name}</div>
                             <div className="text-xs text-muted-foreground mt-1">₹{p.price} • {plural(p.validityDays, "day")}</div>
@@ -1385,11 +1385,11 @@ export function StudentsClient({
 
                     let statusBadge = null;
                     if (isExpired) {
-                      statusBadge = <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-destructive/10 text-destructive">INACTIVE</span>;
+                      statusBadge = <span className="text-xs font-semibold px-2.5 py-1 rounded-full text-red-700">INACTIVE</span>;
                     } else if (booking.status === 'CANCELLED') {
                       statusBadge = (
                         <div className="inline-flex items-center gap-2 flex-wrap">
-                          <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-50 text-rose-600 border border-rose-200/60">
+                          <span className="text-xs font-semibold px-2.5 py-1 rounded-full text-rose-700 border border-rose-200/60">
                             REVOKED
                           </span>
                           {booking.revokedReason && (
@@ -1410,12 +1410,12 @@ export function StudentsClient({
                       );
                     } else if (booking.status === 'CONFIRMED') {
                       if (booking.isPaused) {
-                        statusBadge = <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-warning/10 text-warning">PAUSED</span>;
+                        statusBadge = <span className="text-xs font-semibold px-2.5 py-1 rounded-full text-amber-700">PAUSED</span>;
                       } else {
-                        statusBadge = <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-success/10 text-success">ACTIVE</span>;
+                        statusBadge = <span className="text-xs font-semibold px-2.5 py-1 rounded-full text-green-700">ACTIVE</span>;
                       }
                     } else {
-                      statusBadge = <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-warning/10 text-warning">{booking.status}</span>;
+                      statusBadge = <span className="text-xs font-semibold px-2.5 py-1 rounded-full text-amber-700">{booking.status}</span>;
                     }
 
                     const assignedSeat = seats.find(s => s.id === booking.seatId);
@@ -1499,7 +1499,7 @@ export function StudentsClient({
                               </div>
                             )}
                             {(booking.amountDuePaise ?? 0) > 0 && (
-                              <span className="text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-100 px-1.5 py-0.5 rounded-sm w-fit mt-0.5">
+                              <span className="text-xs font-semibold text-rose-700 border px-1.5 py-0.5 rounded-sm w-fit mt-0.5">
                                 Pending Dues: ₹{(booking.amountDuePaise ?? 0) / 100}
                               </span>
                             )}
@@ -1539,7 +1539,7 @@ export function StudentsClient({
                                   setRenewStandaloneLockerId(booking.standaloneLockerId);
                                   setRenewPlanMode('SAME');
                                 }}
-                                className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-600 transition-colors border border-indigo-100 font-semibold text-xs shadow-sm hover:shadow"
+                                className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-indigo-100 text-indigo-700 transition-colors border font-semibold text-xs shadow-sm hover:shadow"
                               >
                                 <RefreshCw className="w-3.5 h-3.5" /> Renew Plan
                               </button>
@@ -1737,11 +1737,11 @@ export function StudentsClient({
 
                     let statusBadge = null;
                     if (isExpired) {
-                      statusBadge = <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-destructive/10 text-destructive border border-destructive/20">INACTIVE</span>;
+                      statusBadge = <span className="text-xs font-semibold px-2 py-0.5 rounded-full text-red-700 border ">INACTIVE</span>;
                     } else if (booking.status === 'CANCELLED') {
                       statusBadge = (
                         <div className="inline-flex items-center gap-1.5 flex-wrap">
-                          <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-rose-50 text-rose-600 border border-rose-200">
+                          <span className="text-xs font-semibold px-2 py-0.5 rounded-full text-rose-700 border ">
                             REVOKED
                           </span>
                           {booking.revokedReason && (
@@ -1761,9 +1761,9 @@ export function StudentsClient({
                       );
                     } else if (booking.status === 'CONFIRMED') {
                       if (booking.isPaused) {
-                        statusBadge = <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-600 border border-amber-200">PAUSED</span>;
+                        statusBadge = <span className="text-xs font-semibold px-2 py-0.5 rounded-full text-amber-700 border ">PAUSED</span>;
                       } else {
-                        statusBadge = <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200">ACTIVE</span>;
+                        statusBadge = <span className="text-xs font-semibold px-2 py-0.5 rounded-full text-emerald-700 border ">ACTIVE</span>;
                       }
                     }
 
@@ -1988,7 +1988,7 @@ export function StudentsClient({
                                 </div>
                               )}
                               {(booking.amountDuePaise ?? 0) > 0 && (
-                                <p className="text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-100 px-1.5 py-0.5 rounded-sm w-fit mt-1.5">
+                                <p className="text-xs font-semibold text-rose-700 border px-1.5 py-0.5 rounded-sm w-fit mt-1.5">
                                   Pending Dues: ₹{(booking.amountDuePaise ?? 0) / 100}
                                 </p>
                               )}
@@ -2297,7 +2297,7 @@ export function StudentsClient({
 
           {renewBookingData && (
             <div className="flex items-center gap-3 p-3 bg-muted/30 rounded-lg border border-border">
-              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center font-semibold text-primary">
+              <div className="w-10 h-10 rounded-full flex items-center justify-center font-semibold text-primary">
                 {renewBookingData.student.name?.[0]?.toUpperCase() || '?'}
               </div>
               <div>
@@ -2349,7 +2349,7 @@ export function StudentsClient({
                   )}
                 </div>
               ) : (
-                <div className="bg-primary/5 rounded-xl border border-primary/20 p-4 space-y-3">
+                <div className="rounded-xl border border-border p-4 space-y-3">
                   <div className="flex justify-between items-center text-sm">
                     <span className="text-muted-foreground">Currently on:</span>
                     <span className="font-medium text-foreground">{renewBookingData.plan?.name}</span>
@@ -2357,7 +2357,7 @@ export function StudentsClient({
                   <div className="flex justify-between items-center text-sm pb-3 border-b border-primary/10">
                     <span className="text-muted-foreground">Current Expiry:</span>
                     {new Date(renewBookingData.endTime) < new Date() ? (
-                      <span className="font-semibold text-destructive bg-destructive/10 px-2 py-0.5 rounded text-xs">Inactive</span>
+                      <span className="font-semibold text-red-700 px-2 py-0.5 rounded text-xs">Inactive</span>
                     ) : (
                       <span className="font-medium text-foreground">{formatStandardDate(renewBookingData.endTime)}</span>
                     )}
@@ -2368,7 +2368,7 @@ export function StudentsClient({
                   </div>
                   <div className="flex justify-between items-center text-sm">
                     <span className="font-semibold text-foreground">New Expiry:</span>
-                    <span className="font-semibold text-success bg-success/10 px-2 py-0.5 rounded">{renewNewExpiryStr}</span>
+                    <span className="font-semibold text-green-700 px-2 py-0.5">{renewNewExpiryStr}</span>
                   </div>
                 </div>
               )
@@ -2418,7 +2418,7 @@ export function StudentsClient({
                             setRenewHasLocker(null);
                           }
                         }}
-                        className={`p-4 rounded-xl border cursor-pointer transition-all ${renewSelectedPlanId === p.id ? 'border-primary ring-2 ring-primary/20 bg-primary/5' : 'border-border hover:border-primary/50'}`}
+                        className={`p-4 rounded-xl border cursor-pointer transition-all ${renewSelectedPlanId === p.id ? 'border-primary ring-2 ring-primary/20 bg-card' : 'border-border hover:border-primary/50'}`}
                       >
                         <div className="font-semibold text-foreground text-sm">{p.name}</div>
                         <div className="flex flex-col mt-1">
@@ -2487,7 +2487,7 @@ export function StudentsClient({
                 <div className="flex gap-2">
                   <button
                     onClick={() => setRenewHasLocker(true)}
-                    className={`flex-1 py-2 px-3 text-sm font-medium rounded-lg transition-colors border ${renewHasLocker === true ? 'bg-primary/10 border-primary text-primary' : 'bg-background border-border text-foreground hover:border-primary/50'}`}
+                    className={`flex-1 py-2 px-3 text-sm font-medium rounded-lg transition-colors border ${renewHasLocker === true ? 'bg-card border-primary text-primary' : 'bg-background border-border text-foreground hover:border-primary/50'}`}
                   >
                     Yes, include locker
                   </button>

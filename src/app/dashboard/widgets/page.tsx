@@ -32,7 +32,7 @@ export default async function WidgetsPage() {
         {/* Instagram/Social Link */}
         <div className="bg-card p-6 rounded-2xl border border-border shadow-sm flex flex-col">
           <div className="flex items-center gap-3 mb-4">
-            <div className="p-2.5 bg-primary/10 text-primary rounded-xl">
+            <div className="p-2.5 text-primary rounded-xl">
               <ExternalLink className="w-5 h-5" />
             </div>
             <h2 className="text-xl font-semibold font-heading">Social Media Link</h2>

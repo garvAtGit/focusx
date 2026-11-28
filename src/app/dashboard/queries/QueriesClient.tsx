@@ -84,7 +84,7 @@ export function QueriesClient({ queries }: { queries: DashboardQuery[] }) {
 
         {queries.map((query, index) => (
           <div key={query.id} className="bg-card p-6 rounded-2xl border border-border shadow-sm flex flex-col sm:flex-row gap-6 items-start">
-            <div className={`p-3 rounded-xl shrink-0 ${query.type === 'FEEDBACK' ? 'bg-primary/10 text-primary' : query.type === 'COMPLAINT' ? 'bg-destructive/10 text-destructive' : 'bg-warning/10 text-warning'}`}>
+            <div className={`p-3 rounded-xl shrink-0 ${query.type === 'FEEDBACK' ? ' text-primary' : query.type === 'COMPLAINT' ? ' text-destructive' : ' text-warning'}`}>
               {query.type === 'FEEDBACK' && <MessageSquare className="w-6 h-6" />}
               {query.type === 'COMPLAINT' && <AlertTriangle className="w-6 h-6" />}
               {query.type === 'REVIEW' && <Star className="w-6 h-6 fill-warning" />}
@@ -127,7 +127,7 @@ export function QueriesClient({ queries }: { queries: DashboardQuery[] }) {
                       initialMessage: `Hello ${query.student.name}, regarding your ${query.type.toLowerCase()}: "${query.content.slice(0, 80)}..."\n\n`,
                     });
                   }}
-                  className="flex-1 sm:flex-none bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 hover:bg-emerald-500/20 font-semibold px-3 py-2 rounded-lg text-sm transition-colors text-center inline-flex items-center justify-center gap-1.5"
+                  className="flex-1 sm:flex-none bg-card border border-border text-emerald-700 hover:bg-muted font-semibold px-3 py-2 rounded-lg text-sm transition-colors text-center inline-flex items-center justify-center gap-1.5"
                 >
                   <WhatsAppIcon className="w-3.5 h-3.5" /> WhatsApp
                 </button>

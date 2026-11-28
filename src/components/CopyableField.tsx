@@ -32,7 +32,7 @@ export function CopyableField({ label, value, isTextarea = false, hint }: { labe
         )}
         <button 
           onClick={handleCopy}
-          className="p-2.5 bg-primary/10 hover:bg-primary/20 text-primary rounded-lg transition-colors flex-shrink-0"
+          className="p-2.5 hover:bg-primary/20 text-primary rounded-lg transition-colors flex-shrink-0"
           title="Copy to clipboard"
         >
           {copied ? <Check className="w-5 h-5" /> : <Copy className="w-5 h-5" />}

@@ -137,7 +137,7 @@ export default function HardwareSetupClient({
       <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
         <div className="border-b border-slate-200 bg-slate-50/50 p-6">
           <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 rounded-full bg-teal-100 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-full flex items-center justify-center">
               <Plus className="w-5 h-5 text-teal-700" />
             </div>
             <h2 className="text-xl font-semibold text-slate-800">Pair New Hardware</h2>
@@ -203,7 +203,7 @@ export default function HardwareSetupClient({
                 <div key={hw.id} className="p-6 hover:bg-slate-50 transition-colors">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-4">
-                      <div className={`w-12 h-12 rounded-full flex items-center justify-center ${isOnline ? 'bg-teal-100 text-teal-700' : 'bg-red-100 text-red-700'}`}>
+                      <div className={`w-12 h-12 rounded-full flex items-center justify-center ${isOnline ? ' text-teal-700' : ' text-red-700'}`}>
                         <Cpu className="w-6 h-6" />
                       </div>
                       <div>
@@ -211,10 +211,10 @@ export default function HardwareSetupClient({
                           <h4 className="font-semibold text-slate-800">FocusX ESP32 Reader</h4>
                           {/* Firmware Version Badge */}
                           <span className={`px-2 py-0.5 text-xs font-mono rounded-full font-medium ${
-                            isUpToDate 
-                              ? 'bg-blue-50 text-blue-700 border border-blue-200' 
-                              : 'bg-amber-50 text-amber-700 border border-amber-200'
-                          }`}>
+ isUpToDate 
+ ? ' text-blue-700 border ' 
+ : ' text-amber-700 border '
+ }`}>
                             v{fwVer}
                           </span>
                         </div>
@@ -246,8 +246,8 @@ export default function HardwareSetupClient({
                         {/* Subsystem Health Indicators */}
                         <div className="flex items-center gap-2 mt-2">
                           <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${
-                            hw.clockState === '1' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'
-                          }`}>
+ hw.clockState === '1' ? ' text-emerald-700 border ' : ' text-amber-700 border '
+ }`}>
                             {hw.clockState === '1' ? '✓ NTP Clock Synced' : '⚠ Clock Sync Pending'}
                           </span>
                           <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">
@@ -258,14 +258,14 @@ export default function HardwareSetupClient({
                               if (!lastOta) return null;
                               if (lastOta.status === "SUCCESS") {
                                 return (
-                                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs font-mono font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs font-mono font-medium text-emerald-700 border ">
                                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                                     <span>✓ {lastOta.reason || "OTA Update Complete"}</span>
                                   </span>
                                 );
                               } else if (lastOta.status === "FAILED") {
                                 return (
-                                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs font-mono font-medium bg-rose-50 text-rose-700 border border-rose-200">
+                                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs font-mono font-medium text-rose-700 border ">
                                     <AlertCircle className="w-3.5 h-3.5 text-rose-600" />
                                     <span>✕ OTA Failed: {lastOta.reason || "Execution error"}</span>
                                   </span>
@@ -282,31 +282,31 @@ export default function HardwareSetupClient({
                             const st = (cmd.status || "QUEUED").toUpperCase();
                             if (st === "DOWNLOADING") {
                               return (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-mono font-medium bg-blue-50 text-blue-700 border border-blue-200">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-mono font-medium text-blue-700 border ">
                                   <Loader2 className="w-3 h-3 animate-spin text-blue-600" /> Downloading Firmware...
                                 </span>
                               );
                             } else if (st === "INSTALLING") {
                               return (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-mono font-medium bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-mono font-medium text-indigo-700 border ">
                                   <Loader2 className="w-3 h-3 animate-spin text-indigo-600" /> Installing to Inactive Slot...
                                 </span>
                               );
                             } else if (st === "REBOOTING") {
                               return (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-mono font-medium bg-purple-50 text-purple-700 border border-purple-200 animate-pulse">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-mono font-medium text-purple-700 border animate-pulse">
                                   ⟳ Rebooting Device...
                                 </span>
                               );
                             } else if (st === "VALIDATING") {
                               return (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-mono font-medium bg-cyan-50 text-cyan-700 border border-cyan-200 animate-pulse">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-mono font-medium text-cyan-700 border animate-pulse">
                                   ⚙ Validating Health Gate...
                                 </span>
                               );
                             } else {
                               return (
-                                <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-mono font-medium bg-amber-50 text-amber-700 border border-amber-200">
+                                <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-mono font-medium text-amber-700 border ">
                                   Queued: {cmd.action}
                                 </span>
                               );
@@ -357,7 +357,7 @@ export default function HardwareSetupClient({
                         <button 
                           onClick={() => handleSelfDestruct(hw.id)} 
                           disabled={!!activeAction}
-                          className="px-2.5 py-1 bg-red-50 hover:bg-red-100 text-red-700 text-xs rounded-md transition-colors font-medium border border-red-200 shadow-sm disabled:opacity-50"
+                          className="px-2.5 py-1 hover:bg-red-100 text-red-700 text-xs rounded-md transition-colors font-medium border shadow-sm disabled:opacity-50"
                         >
                           Reset
                         </button>
@@ -367,7 +367,7 @@ export default function HardwareSetupClient({
 
                   {/* Warning banner for offline devices */}
                   {!isOnline && (
-                    <div className="mt-4 p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs font-medium flex items-center gap-2.5">
+                    <div className="mt-4 p-3 rounded-lg border text-amber-900 text-xs font-medium flex items-center gap-2.5">
                       <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
                       <span>Device has not reported a heartbeat in over 2 minutes. Check Wi-Fi connection or power supply.</span>
                     </div>

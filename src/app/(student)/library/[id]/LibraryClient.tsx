@@ -856,7 +856,7 @@ export function LibraryClient({
       {showSuccessModal && (
         <div className="fixed inset-0 z-[100] bg-background/80 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-card border border-border shadow-2xl rounded-3xl p-8 max-w-sm w-full text-center space-y-4 animate-in fade-in zoom-in duration-300">
-            <div className="w-20 h-20 bg-success/10 text-success rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-20 h-20 text-success rounded-full flex items-center justify-center mx-auto mb-4">
               <Check className="w-10 h-10" />
             </div>
             <h2 className="text-3xl font-heading font-semibold text-foreground">Booking Confirmed!</h2>
@@ -890,14 +890,14 @@ export function LibraryClient({
               {libraryRating && libraryRating.count > 0 && (
                 <button 
                   onClick={() => scrollToSection('reviews-section', 'start')}
-                  className="flex items-center gap-1.5 bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-400 px-2.5 py-0.5 rounded-full text-xs font-semibold border border-amber-500/20 transition-colors cursor-pointer"
+                  className="flex items-center gap-1.5 hover:bg-amber-500/20 text-amber-700 dark:text-amber-400 px-2.5 py-0.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer"
                 >
                   <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
                   {libraryRating.avg.toFixed(1)} ({libraryRating.count} review{libraryRating.count === 1 ? '' : 's'})
                 </button>
               )}
               {(library.name === "Kripa Library" || library.name === "Gyan Vatika Library") && (
-                <span className="flex items-center gap-1 text-success bg-success/10 px-2 py-0.5 rounded text-xs border border-success/20"><Check className="w-3 h-3" /> Verified</span>
+                <span className="flex items-center gap-1 text-green-700 px-2 py-0.5 rounded text-xs border "><Check className="w-3 h-3" /> Verified</span>
               )}
               <span className="flex items-center gap-1"><MapPin className="w-4 h-4" /> {library.locality || library.address.split(',')[0]} {library.metroStation ? `· ${library.metroDistance} km from ${library.metroStation}` : ''}</span>
               <span className="flex items-center gap-1"><Clock className="w-4 h-4" /> {formatHours(library.openingTime, library.closingTime) ?? 'Hours not listed'}</span>
@@ -968,7 +968,7 @@ export function LibraryClient({
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
                           <span className="text-xs font-semibold text-foreground">Add Locker to Active Membership</span>
-                          <span className="text-xs bg-amber-500/20 text-amber-700 dark:text-amber-300 font-semibold px-1.5 py-0.5 rounded-full">
+                          <span className="text-xs text-amber-700 dark:text-amber-300 font-semibold px-1.5 py-0.5 rounded-full">
                             {dynamicState.activeBooking.remainingDays}d left
                           </span>
                         </div>
@@ -1007,7 +1007,7 @@ export function LibraryClient({
               </label>
 
               {isLockerOnlyMode && dynamicState.activeBooking && (
-                <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-2">
+                <div className="p-3.5 rounded-2xl border space-y-2">
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-muted-foreground font-medium">Active Membership:</span>
                     <span className="font-semibold text-foreground">
@@ -1127,7 +1127,7 @@ export function LibraryClient({
                             <h3 className={`text-[22px] md:text-[24px] font-semibold tracking-tight leading-none transition-colors truncate group-hover:text-primary ${isSelected ? 'text-primary' : 'text-slate-900'}`}>
                               {isDaily ? `${plan.validityDays} Day${plan.validityDays > 1 ? 's' : ''}` : `${months} Month${months > 1 ? 's' : ''}`}
                             </h3>
-                            <div className="text-[13px] font-semibold text-slate-700 mt-2 truncate bg-primary/10 inline-block px-2 py-0.5 rounded text-primary">
+                            <div className="text-[13px] font-semibold text-slate-700 mt-2 truncate inline-block px-2 py-0.5 rounded text-primary">
                               {isFullDay ? 'Full Day Access' : `${plan.durationHours} Hrs Daily`}
                             </div>
                           </div>
@@ -1278,7 +1278,7 @@ export function LibraryClient({
 
             {/* Live availability failed to load — block checkout instead of risking a taken seat */}
             {dynamicState.hasError && !dynamicState.isLoading && (
-              <div className="flex items-center justify-between gap-3 rounded-xl border border-destructive/20 bg-destructive/10 p-3 text-xs font-medium text-destructive">
+              <div className="flex items-center justify-between gap-3 rounded-xl border p-3 text-xs font-medium text-destructive">
                 <span>Couldn&apos;t load live seat availability.</span>
                 <button
                   onClick={() => loadDynamicData()}

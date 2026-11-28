@@ -121,7 +121,7 @@ export function WhatsAppMessageModal({
       <DialogContent className="sm:max-w-lg p-6 rounded-3xl border-border bg-card">
         <DialogHeader className="space-y-2">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-emerald-500/15 text-emerald-600 flex items-center justify-center border border-emerald-500/20 shrink-0">
+            <div className="w-10 h-10 rounded-2xl text-emerald-600 flex items-center justify-center border shrink-0">
               <WhatsAppIcon className="w-5 h-5" />
             </div>
             <div>

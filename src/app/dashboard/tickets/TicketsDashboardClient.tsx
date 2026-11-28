@@ -199,7 +199,7 @@ export function TicketsDashboardClient({
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-2 border-b border-border">
         <div>
           <div className="flex items-center gap-2">
-            <div className="p-2 rounded-xl bg-primary/10 text-primary">
+            <div className="p-2 rounded-xl text-primary">
               <LifeBuoy className="w-5 h-5" />
             </div>
             <div>
@@ -269,8 +269,8 @@ export function TicketsDashboardClient({
             >
               <span>{tab.label}</span>
               <span className={`px-1.5 py-0.2 rounded-full text-xs ${
-                selectedStatusTab === tab.id ? 'bg-primary/20 text-primary' : 'bg-muted text-muted-foreground'
-              }`}>
+ selectedStatusTab === tab.id ? ' text-primary' : 'bg-muted text-muted-foreground'
+ }`}>
                 {tab.count}
               </span>
             </button>

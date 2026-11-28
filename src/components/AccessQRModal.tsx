@@ -398,7 +398,7 @@ export function AccessQRModal({ libraryId, studentId, iconOnly, isCheckedIn: ini
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
                 transition={{ type: "spring", stiffness: 200, damping: 15 }}
-                className="w-24 h-24 rounded-full bg-success/20 flex items-center justify-center relative"
+                className="w-24 h-24 rounded-full flex items-center justify-center relative"
               >
                 <div className="absolute inset-0 rounded-full border-4 border-success animate-ping opacity-20" />
                 <CheckCircle2 className="w-12 h-12 text-success" />

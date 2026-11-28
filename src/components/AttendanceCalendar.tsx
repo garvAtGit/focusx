@@ -199,7 +199,7 @@ export function AttendanceCalendar({ logs, optedHrs }: AttendanceCalendarProps) 
                 <React.Fragment key={i}>
                   <div className="flex items-center justify-between bg-white p-3 rounded-xl border border-slate-100 shadow-sm relative z-10">
                     <div className="flex items-center gap-3">
-                      <div className={`w-8 h-8 rounded-full flex items-center justify-center font-semibold text-xs ${ev.action === 'IN' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>
+                      <div className={`w-8 h-8 rounded-full flex items-center justify-center font-semibold text-xs ${ev.action === 'IN' ? ' text-emerald-700' : ' text-rose-700'}`}>
                         {ev.action}
                       </div>
                       <span className="text-sm font-semibold text-slate-700">

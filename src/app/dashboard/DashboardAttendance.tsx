@@ -60,7 +60,7 @@ export function DashboardAttendance({ logs }: { logs: CheckinLog[] }) {
                 }}
               >
                 <div className="flex items-center gap-3">
-                  <div className={`p-1.5 rounded-full ${log.status === 'CHECK_IN' ? 'bg-success/20 text-success' : 'bg-warning/20 text-warning'}`}>
+                  <div className={`p-1.5 rounded-full ${log.status === 'CHECK_IN' ? ' text-success' : ' text-warning'}`}>
                     {log.status === 'CHECK_IN' ? <CheckCircle2 className="w-4 h-4" /> : <LogOut className="w-4 h-4" />}
                   </div>
                   <div>

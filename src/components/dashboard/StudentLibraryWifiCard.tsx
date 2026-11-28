@@ -33,12 +33,12 @@ export function StudentLibraryWifiCard({
   return (
     <div className="bg-gradient-to-r from-blue-500/10 via-sky-500/5 to-transparent border border-blue-500/20 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-blue-500/15 border border-blue-500/30 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+        <div className="w-10 h-10 rounded-xl border text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
           <Wifi className="w-5 h-5 animate-pulse" />
         </div>
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold text-blue-600 dark:text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded-full border border-blue-500/20">
+            <span className="text-xs font-semibold text-blue-700 dark:text-blue-400 px-2 py-0.5 rounded-full border ">
               Library Wi-Fi
             </span>
             <span className="text-xs text-muted-foreground font-medium">{libraryName}</span>

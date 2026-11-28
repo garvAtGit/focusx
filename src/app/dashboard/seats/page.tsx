@@ -640,7 +640,7 @@ export default function SeatsManagerPage() {
                         </div>
 
                         {selectedSeat.lockerPriceDaily && Number(selectedSeat.lockerPriceDaily) > 0 && (
-                          <div className="text-xs bg-primary/5 text-primary border border-primary/20 px-2.5 py-1.5 rounded-lg flex items-center justify-between">
+                          <div className="text-xs text-primary border px-2.5 py-1.5 rounded-lg flex items-center justify-between">
                             <span>Locker Daily Rate: <strong>₹{selectedSeat.lockerPriceDaily}/day</strong></span>
                             <span className="text-muted-foreground">(₹{Number(selectedSeat.lockerPriceDaily) * 30}/month)</span>
                           </div>
@@ -777,7 +777,7 @@ export default function SeatsManagerPage() {
             <div className="flex items-center gap-3">
               <h2 className="font-semibold text-foreground text-xl">Standalone Lockers</h2>
               {standaloneLockers.length > 0 && (
-                <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
+                <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full text-primary border ">
                   {standaloneLockers.length} {standaloneLockers.length === 1 ? 'Locker' : 'Lockers'}
                 </span>
               )}
@@ -788,7 +788,7 @@ export default function SeatsManagerPage() {
             <button 
               type="button"
               onClick={handleOpenBulkModal} 
-              className="bg-primary/10 text-primary border border-primary/20 font-semibold px-4 py-2 rounded-lg text-sm hover:bg-primary/20 transition-colors flex items-center gap-2"
+              className="bg-card text-foreground border border-border font-semibold px-4 py-2 rounded-lg text-sm hover:bg-muted transition-colors flex items-center gap-2"
             >
               <Layers className="w-4 h-4" /> Bulk Add Lockers
             </button>
@@ -927,7 +927,7 @@ export default function SeatsManagerPage() {
                           // eslint-disable-next-line @next/next/no-img-element
                           <img src={popupData.booking.student.profilePhotoUrl} alt="Avatar" className="w-10 h-10 rounded-full object-cover border border-border" />
                         ) : (
-                          <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-semibold">
+                          <div className="w-10 h-10 rounded-full flex items-center justify-center text-primary font-semibold">
                             {popupData.booking.student.name.charAt(0)}
                           </div>
                         )}
@@ -1113,7 +1113,7 @@ export default function SeatsManagerPage() {
                   Will generate <strong>{parseInt(bulkCount, 10) || 0}</strong> lockers:
                 </span>
                 {bulkPrice && parseFloat(bulkPrice) >= 0 && (
-                  <span className="text-xs bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold px-2 py-0.5 rounded">
+                  <span className="text-xs text-emerald-700 dark:text-emerald-400 font-semibold px-2 py-0.5 rounded">
 ₹{bulkPrice}/day (≈ ₹{Math.round(parseFloat(bulkPrice) * 30)}/mo)
                   </span>
                 )}

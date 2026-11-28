@@ -129,7 +129,7 @@ export function UpdatePhoneModal({ onPhoneUpdated }: { currentPhone: string | nu
         </DialogHeader>
 
         <div className="space-y-4 py-4">
-          {error && <div className="text-destructive text-sm font-medium p-3 bg-destructive/10 rounded-md">{error}</div>}
+          {error && <div className="text-destructive text-sm font-medium p-3 rounded-md">{error}</div>}
 
           {step === 1 ? (
             <div className="space-y-4">

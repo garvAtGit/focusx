@@ -505,7 +505,7 @@ export function StaffManagementList({
                               key={perm.id}
                               className={`flex items-center gap-2 p-1.5 rounded border text-xs cursor-pointer transition-colors ${
                                 isChecked
-                                  ? "bg-primary/5 border-primary/30 text-foreground font-semibold"
+                                  ? "bg-card border-primary/30 text-foreground font-semibold"
                                   : "bg-background border-border/50 text-muted-foreground"
                               }`}
                             >

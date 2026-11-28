@@ -93,7 +93,7 @@ export function LiveEntryLogs({ libraryId }: { libraryId: string }) {
         </div>
 
         {(!supabaseUrl || !supabaseKey) && (
-          <div className="text-sm text-yellow-600 bg-yellow-50 p-3 rounded-lg border border-yellow-200 mb-4 shrink-0">
+          <div className="text-sm text-yellow-600 p-3 rounded-lg border mb-4 shrink-0">
             ⚠️ Missing NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_ANON_KEY in .env.local. Realtime updates are disabled.
           </div>
         )}
@@ -112,7 +112,7 @@ export function LiveEntryLogs({ libraryId }: { libraryId: string }) {
               const extractedTag = isUnregistered ? log.reason?.split(":")[1]?.trim() : null;
 
               return (
-                <li key={log.id} className={`flex items-center justify-between p-3 rounded-lg border transition-all duration-300 animate-in fade-in slide-in-from-top-2 ${isDenied ? 'bg-destructive/10 border-destructive/20' : 'bg-success/10 border-success/20'}`}>
+                <li key={log.id} className={`flex items-center justify-between p-3 rounded-lg border transition-all duration-300 animate-in fade-in slide-in-from-top-2 ${isDenied ? ' ' : ' '}`}>
                   <div className="flex flex-col">
                     <div className="flex items-center gap-2">
                       <span className="font-semibold text-sm text-foreground">

@@ -24,7 +24,7 @@ export function StudentsInsideWidget({ students }: { students: StudentInside[] }
               {students.length}
             </h2>
           </div>
-          <div className="w-14 h-14 bg-primary/10 rounded-2xl flex items-center justify-center text-primary">
+          <div className="w-14 h-14 rounded-2xl flex items-center justify-center text-primary">
             <UserCheck className="w-7 h-7" />
           </div>
         </div>
@@ -49,7 +49,7 @@ export function StudentsInsideWidget({ students }: { students: StudentInside[] }
                     <p className="font-semibold text-foreground text-sm">{student.name || "Unknown Name"}</p>
                     <p className="text-xs text-muted-foreground">{student.phone || student.email || "No contact info"}</p>
                   </div>
-                  <span className="text-xs bg-success/10 text-success px-2 py-1 rounded-full font-semibold">
+                  <span className="text-xs text-green-700 px-2 py-1 rounded-full font-semibold">
                     Inside
                   </span>
                 </li>

@@ -123,7 +123,7 @@ export default async function FinancialsPage({
         <div className={`${card} p-6`}>
           <div className="flex items-start justify-between">
             <p className="text-[13px] font-semibold text-slate-500">Money in</p>
-            <span className="p-2 rounded-xl bg-emerald-50"><ArrowUpRight className="w-4 h-4 text-emerald-600" aria-hidden /></span>
+            <span className="p-2 rounded-xl "><ArrowUpRight className="w-4 h-4 text-emerald-600" aria-hidden /></span>
           </div>
           <p className="text-[30px] font-semibold text-slate-900 tracking-tight mt-1 tabular-nums">{formatRupees(totals.collectedPaise)}</p>
           <div className="mt-3 h-2 rounded-full bg-slate-100 overflow-hidden flex" aria-hidden>
@@ -141,7 +141,7 @@ export default async function FinancialsPage({
         <div className={`${card} p-6`}>
           <div className="flex items-start justify-between">
             <p className="text-[13px] font-semibold text-slate-500">Expenses</p>
-            <span className="p-2 rounded-xl bg-rose-50"><ArrowDownRight className="w-4 h-4 text-rose-600" aria-hidden /></span>
+            <span className="p-2 rounded-xl "><ArrowDownRight className="w-4 h-4 text-rose-600" aria-hidden /></span>
           </div>
           <p className="text-[30px] font-semibold text-slate-900 tracking-tight mt-1 tabular-nums">{formatRupees(totals.expensesPaise)}</p>
           <p className="text-[12px] text-slate-500 mt-3">{report.expenseCount} {report.expenseCount === 1 ? 'bill' : 'bills'} dated in this period</p>
@@ -151,7 +151,7 @@ export default async function FinancialsPage({
         <div className={`${card} p-6`}>
           <div className="flex items-start justify-between">
             <p className="text-[13px] font-semibold text-slate-500">Still to collect</p>
-            <span className="p-2 rounded-xl bg-amber-50"><Wallet className="w-4 h-4 text-amber-600" aria-hidden /></span>
+            <span className="p-2 rounded-xl "><Wallet className="w-4 h-4 text-amber-600" aria-hidden /></span>
           </div>
           <p className={`text-[30px] font-semibold tracking-tight mt-1 tabular-nums ${totals.duePaise > 0 ? 'text-amber-700' : 'text-slate-900'}`}>{formatRupees(totals.duePaise)}</p>
           <p className="text-[12px] text-slate-500 mt-3">Unpaid dues on plans sold in this period. Not counted in profit until paid.</p>

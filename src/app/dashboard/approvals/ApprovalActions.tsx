@@ -86,7 +86,7 @@ export default function ApprovalActions({ bookingId, totalAmount }: { bookingId:
         <button
           onClick={() => setShowDrawer(true)}
           disabled={isProcessing}
-          className="flex items-center justify-center gap-1.5 px-3 py-1.5 bg-success/10 text-success hover:bg-success/20 rounded-lg text-xs font-semibold transition-colors disabled:opacity-50"
+          className="flex items-center justify-center gap-1.5 px-3 py-1.5 text-green-700 hover:bg-success/20 rounded-lg text-xs font-semibold transition-colors disabled:opacity-50"
         >
           <CheckCircle className="w-4 h-4" />
           Approve
@@ -94,7 +94,7 @@ export default function ApprovalActions({ bookingId, totalAmount }: { bookingId:
         <button
           onClick={handleReject}
           disabled={isProcessing}
-          className="flex items-center justify-center gap-1.5 px-3 py-1.5 bg-destructive/10 text-destructive hover:bg-destructive/20 rounded-lg text-xs font-semibold transition-colors disabled:opacity-50"
+          className="flex items-center justify-center gap-1.5 px-3 py-1.5 text-red-700 hover:bg-destructive/20 rounded-lg text-xs font-semibold transition-colors disabled:opacity-50"
         >
           <XCircle className="w-4 h-4" />
           Reject

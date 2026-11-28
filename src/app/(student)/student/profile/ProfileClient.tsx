@@ -252,7 +252,7 @@ export function ProfileClient({ user: initialUser }: { user: ProfileUser }) {
       {/* Non-blocking Username Choice Banner */}
       {!user.usernameConfirmed && (
         <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200/80 rounded-2xl p-4 flex items-start gap-3.5 shadow-xs mb-6">
-          <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 shrink-0 mt-0.5">
+          <div className="w-8 h-8 rounded-full flex items-center justify-center text-blue-600 shrink-0 mt-0.5">
             <Sparkles className="w-4 h-4" />
           </div>
           <div className="flex-1">
@@ -270,7 +270,7 @@ export function ProfileClient({ user: initialUser }: { user: ProfileUser }) {
           <div>
             <h3 className="text-base font-semibold text-slate-900 flex items-center gap-2">
               <span>FocusX Handle</span>
-              <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">
+              <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded-full text-blue-700">
                 @{user.username}
               </span>
             </h3>
@@ -402,7 +402,7 @@ export function ProfileClient({ user: initialUser }: { user: ProfileUser }) {
               <Label htmlFor="name" className="flex items-center gap-1.5">
                 <span>Legal Name</span>
                 {user.digilockerVerified && (
-                  <span className="text-xs text-emerald-600 font-semibold bg-emerald-50 px-1.5 py-0.5 rounded">Verified</span>
+                  <span className="text-xs text-emerald-700 font-semibold px-1.5 py-0.5 rounded">Verified</span>
                 )}
               </Label>
               <Input 

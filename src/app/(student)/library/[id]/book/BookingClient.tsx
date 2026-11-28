@@ -195,7 +195,7 @@ export function BookingClient({
           <h2 className="text-xl font-semibold text-foreground mb-4">Plan Details</h2>
           
           {error && (
-            <div className="bg-destructive/10 text-destructive text-sm font-medium p-3 rounded-lg mb-4 border border-destructive/20">
+            <div className=" text-destructive text-sm font-medium p-3 rounded-lg mb-4 border ">
               {error}
             </div>
           )}
@@ -210,7 +210,7 @@ export function BookingClient({
                   {plans.map(plan => (
                     <label 
                       key={plan.id}
-                      className={`flex items-center justify-between p-3 rounded-xl border cursor-pointer transition-colors ${selectedPlanId === plan.id ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'border-border bg-background hover:border-primary/50'}`}
+                      className={`flex items-center justify-between p-3 rounded-xl border cursor-pointer transition-colors ${selectedPlanId === plan.id ? 'border-primary ring-1 ring-primary' : 'border-border bg-background hover:border-primary/50'}`}
                     >
                       <div className="flex items-center gap-3">
                         <input 
@@ -244,12 +244,12 @@ export function BookingClient({
             <div className="space-y-2">
               <label className="text-sm font-medium text-foreground">Payment Method</label>
               <div className="grid grid-cols-2 gap-3">
-                <label className={`border rounded-xl p-3 flex flex-col items-center gap-2 cursor-pointer transition-colors relative overflow-hidden ${paymentMethod === 'ONLINE' ? 'border-primary bg-primary/5' : 'border-border bg-background hover:border-primary/50'}`}>
+                <label className={`border rounded-xl p-3 flex flex-col items-center gap-2 cursor-pointer transition-colors relative overflow-hidden ${paymentMethod === 'ONLINE' ? 'border-primary ' : 'border-border bg-background hover:border-primary/50'}`}>
                   <input type="radio" name="payment" checked={paymentMethod === 'ONLINE'} onChange={() => setPaymentMethod('ONLINE')} className="absolute opacity-0" />
                   <CreditCard className={`w-6 h-6 ${paymentMethod === 'ONLINE' ? 'text-primary' : 'text-muted-foreground'}`} />
                   <span className={`text-sm font-semibold ${paymentMethod === 'ONLINE' ? 'text-primary' : 'text-muted-foreground'}`}>Pay Online</span>
                 </label>
-                <label className={`border rounded-xl p-3 flex flex-col items-center gap-2 cursor-pointer transition-colors relative overflow-hidden ${paymentMethod === 'RECEPTION' ? 'border-primary bg-primary/5' : 'border-border bg-background hover:border-primary/50'}`}>
+                <label className={`border rounded-xl p-3 flex flex-col items-center gap-2 cursor-pointer transition-colors relative overflow-hidden ${paymentMethod === 'RECEPTION' ? 'border-primary ' : 'border-border bg-background hover:border-primary/50'}`}>
                   <input type="radio" name="payment" checked={paymentMethod === 'RECEPTION'} onChange={() => setPaymentMethod('RECEPTION')} className="absolute opacity-0" />
                   <Wallet className={`w-6 h-6 ${paymentMethod === 'RECEPTION' ? 'text-primary' : 'text-muted-foreground'}`} />
                   <span className={`text-sm font-semibold ${paymentMethod === 'RECEPTION' ? 'text-primary' : 'text-muted-foreground'}`}>Reception</span>

@@ -161,7 +161,7 @@ export function ReviewsSection({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         <div>
           <div className="flex items-center gap-2">
-            <span className="p-1.5 rounded-lg bg-amber-500/10 text-amber-500">
+            <span className="p-1.5 rounded-lg text-amber-500">
               <Star className="w-5 h-5 fill-amber-400 text-amber-500" />
             </span>
             <h2 className="text-2xl font-semibold text-foreground font-heading tracking-tight">
@@ -254,7 +254,7 @@ export function ReviewsSection({
           <div className="lg:col-span-8 space-y-4">
             {totalReviews === 0 ? (
               <div className="bg-card rounded-3xl p-10 border border-border text-center space-y-4 shadow-sm">
-                <div className="w-14 h-14 bg-amber-500/10 text-amber-500 rounded-full flex items-center justify-center mx-auto">
+                <div className="w-14 h-14 text-amber-500 rounded-full flex items-center justify-center mx-auto">
                   <MessageSquareHeart className="w-7 h-7" />
                 </div>
                 <div>
@@ -292,7 +292,7 @@ export function ReviewsSection({
                               className="w-10 h-10 rounded-full object-cover border border-border"
                             />
                           ) : (
-                            <div className="w-10 h-10 rounded-full bg-primary/10 text-primary font-semibold text-sm flex items-center justify-center shrink-0 border border-primary/20">
+                            <div className="w-10 h-10 rounded-full text-primary font-semibold text-sm flex items-center justify-center shrink-0 border ">
                               {initials}
                             </div>
                           )}
@@ -300,15 +300,15 @@ export function ReviewsSection({
                             <div className="flex items-center gap-2 flex-wrap">
                               <h4 className="font-semibold text-foreground text-sm">{rev.userName}</h4>
                               {rev.source === 'GOOGLE' ? (
-                                <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                                <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full text-amber-700 dark:text-amber-400 border ">
                                   <Star className="w-3 h-3 fill-amber-400 text-amber-500" /> Google Review
                                 </span>
                               ) : rev.source === 'LIBRARY_NEAR' ? (
-                                <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+                                <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full text-blue-700 dark:text-blue-400 border ">
                                   <Globe2 className="w-3 h-3" /> via Library Near
                                 </span>
                               ) : (
-                                <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                                <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full text-emerald-700 dark:text-emerald-400 border ">
                                   <CheckCircle2 className="w-3 h-3" /> Verified Student
                                 </span>
                               )}
@@ -422,7 +422,7 @@ export function ReviewsSection({
               </div>
 
               {formError && (
-                <div className="p-3 rounded-xl bg-destructive/10 text-destructive text-xs font-medium border border-destructive/20">
+                <div className="p-3 rounded-xl text-destructive text-xs font-medium border ">
                   {formError}
                 </div>
               )}
@@ -454,7 +454,7 @@ export function ReviewsSection({
       {showLoginPrompt && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
           <div className="bg-background w-full max-w-md rounded-3xl p-6 md:p-8 shadow-2xl border border-border text-center space-y-5">
-            <div className="w-14 h-14 bg-primary/10 text-primary rounded-full flex items-center justify-center mx-auto border border-primary/20">
+            <div className="w-14 h-14 text-primary rounded-full flex items-center justify-center mx-auto border ">
               <Lock className="w-7 h-7" />
             </div>
 

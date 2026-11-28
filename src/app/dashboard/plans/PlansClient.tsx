@@ -454,7 +454,7 @@ export function PlansClient({ initialPlans }: { initialPlans: Plan[] }) {
                       const finalPrice = calculatedTotal - (calculatedTotal * discountPercent / 100);
 
                       return (
-                        <div key={row.id} className={`grid grid-cols-12 gap-3 items-center p-3 rounded-lg border ${row.included ? 'border-primary/50 bg-primary/5' : 'border-border bg-muted/50 opacity-60'}`}>
+                        <div key={row.id} className={`grid grid-cols-12 gap-3 items-center p-3 rounded-lg border ${row.included ? 'border-primary/50 ' : 'border-border bg-muted/50 opacity-60'}`}>
                           <div className="col-span-1 flex justify-center">
                             <button onClick={() => handleRowChange(index, "included", !row.included)} className="text-primary hover:text-primary/80">
                               {row.included ? <CheckSquare className="w-5 h-5" /> : <Square className="w-5 h-5 text-muted-foreground" />}
@@ -593,7 +593,7 @@ export function PlansClient({ initialPlans }: { initialPlans: Plan[] }) {
             <div className="p-6 flex-1 flex flex-col">
               <div className="flex justify-between items-start mb-4">
                 <div>
-                  <span className={`text-xs font-semibold px-2 py-1 rounded mb-2 inline-block ${plan.type === 'FIXED' ? 'bg-primary/10 text-primary' : 'bg-warning/10 text-warning'}`}>
+                  <span className={`text-xs font-semibold px-2 py-1 rounded mb-2 inline-block ${plan.type === 'FIXED' ? ' text-primary' : ' text-amber-700'}`}>
                     {plan.type}
                   </span>
                   <h3 className="text-xl font-semibold text-foreground line-clamp-2">{plan.name}</h3>
