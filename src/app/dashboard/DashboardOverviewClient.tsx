@@ -2,14 +2,12 @@
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import Link from "next/link";
-import { NeedsAttention } from "./NeedsAttention";
 import { CountUp } from "@/components/ui/count-up";
-import LiveSeatMap from "@/components/LiveSeatMap";
 import { 
   UserCheck, LayoutGrid, Timer, BellRing, 
   TrendingUp, ArrowUpRight, ArrowDownRight, ArrowRight,
   MoreHorizontal, ChevronDown, CheckCircle2, CheckSquare, Settings, Settings2, FileText, 
-  MapPin, LogIn, LogOut, CreditCard, Wallet, BookOpen, UserPlus, XCircle, Users
+  MapPin, LogIn, LogOut, CreditCard, Wallet, BookOpen, UserPlus, XCircle, Users, X
 } from "lucide-react";
 import { 
   AreaChart, Area, XAxis, YAxis, CartesianGrid, 
@@ -309,14 +307,16 @@ export function DashboardOverviewClient({
     <div className="w-full space-y-8 font-sans pb-10">
       {/* Today header: one bold brand-blue band, the library's own photo
           behind a dark wash, and the three numbers that matter right now. */}
-      <section className="relative overflow-hidden rounded-2xl bg-primary text-primary-foreground rise-in">
-        {library.photos?.[0] ? (
-          <>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={library.photos?.[0]} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-r from-slate-950/85 via-slate-950/70 to-slate-950/40" />
-          </>
-        ) : null}
+      <section className="relative rounded-2xl bg-primary text-primary-foreground rise-in z-20">
+        <div className="absolute inset-0 rounded-2xl overflow-hidden pointer-events-none">
+          {library.photos?.[0] ? (
+            <>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={library.photos?.[0]} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover" />
+              <div className="absolute inset-0 bg-gradient-to-r from-slate-950/85 via-slate-950/70 to-slate-950/40" />
+            </>
+          ) : null}
+        </div>
         <div className="relative px-6 py-7 sm:px-8 sm:py-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div>
@@ -340,20 +340,22 @@ export function DashboardOverviewClient({
                 Who&rsquo;s inside &rarr;
               </button>
           {showInside && (
-            <div className="absolute top-full left-0 mt-2 text-foreground w-64 bg-card border border-border rounded-xl shadow-lg p-3 z-50 flex flex-col gap-2 max-h-96 overflow-y-auto">
-              <div className="flex justify-between items-center mb-2 px-2">
-                <span className="text-[13px] font-medium text-muted-foreground">Inside now</span>
-                <button onClick={() => setShowInside(false)} aria-label="Close" className="text-slate-400 hover:text-slate-900"><MoreHorizontal className="w-4 h-4" /></button>
+            <div className="absolute top-[calc(100%+8px)] left-0 text-foreground w-72 bg-card border border-border rounded-xl shadow-2xl p-3 z-50 flex flex-col gap-2 max-h-96 overflow-y-auto animate-in fade-in-0 zoom-in-95 duration-150">
+              <div className="flex justify-between items-center mb-1 px-2 pb-2 border-b border-border/60">
+                <span className="text-[13px] font-semibold text-foreground">Students inside now ({studentsInside.length})</span>
+                <button type="button" onClick={() => setShowInside(false)} aria-label="Close" className="text-muted-foreground hover:text-foreground p-1 rounded-md hover:bg-muted transition-colors">
+                  <X className="w-4 h-4" />
+                </button>
               </div>
-              {studentsInside.length === 0 && <div className="text-sm text-slate-500 text-center py-4">No one inside</div>}
+              {studentsInside.length === 0 && <div className="text-sm text-muted-foreground text-center py-4">No one inside</div>}
               {studentsInside.map((student: any) => (
-                <Link key={student.id} href={`/dashboard/students?search=${student.phone}`} className="flex items-center gap-3 w-full p-2 rounded-2xl hover:bg-slate-50 transition-colors text-left group">
-                  <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center font-semibold text-slate-600 border border-slate-200 shrink-0">
+                <Link key={student.id} href={`/dashboard/students?search=${student.phone}`} className="flex items-center gap-3 w-full p-2 rounded-xl hover:bg-muted transition-colors text-left group">
+                  <div className="w-9 h-9 rounded-full bg-primary/10 text-primary flex items-center justify-center font-semibold text-xs border border-primary/20 shrink-0">
                      {student.name.substring(0, 2).toUpperCase()}
                   </div>
-                  <div>
-                    <div className="text-sm font-semibold text-slate-900 group-hover:text-primary transition-colors line-clamp-1">{student.name}</div>
-                    <div className="text-xs font-semibold text-slate-400">View Profile &rarr;</div>
+                  <div className="min-w-0 flex-1">
+                    <div className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors truncate">{student.name}</div>
+                    <div className="text-[11px] font-medium text-muted-foreground">View Profile &rarr;</div>
                   </div>
                 </Link>
               ))}
@@ -374,27 +376,6 @@ export function DashboardOverviewClient({
           </dl>
         </div>
       </section>
-
-      <NeedsAttention
-        items={[
-          { key: 'approvals', count: pendingApprovals.length, label: pendingApprovals.length === 1 ? 'booking request waiting for approval' : 'booking requests waiting for approval', href: '/dashboard/approvals' },
-          { key: 'expiring', count: expiringCount, label: expiringCount === 1 ? 'plan ends in the next 3 days' : 'plans end in the next 3 days', href: '/dashboard/students?filter=expiring' },
-          { key: 'queries', count: pendingQueries, label: pendingQueries === 1 ? 'new query in the last 7 days' : 'new queries in the last 7 days', href: '/dashboard/queries' },
-        ]}
-      />
-
-      {/* Seat grid: which seats have a running booking right now */}
-      {seatLayout?.length > 0 && (
-        <section aria-label="Seats booked" className="rounded-xl border border-border bg-card shadow-sm rise-in" style={{ ['--rise-delay' as string]: '60ms' }}>
-          <div className="flex items-center justify-between px-5 pt-4">
-            <h2 className="text-[17px] font-semibold text-foreground tracking-tight">Seats</h2>
-            <Link href="/dashboard/seats" className="text-[13px] font-medium text-muted-foreground hover:text-foreground">Manage seats &rarr;</Link>
-          </div>
-          <div className="px-3 pb-4">
-            <LiveSeatMap library={{ seats: seatLayout }} occupiedSeatIds={bookedSeatIds} compactMode />
-          </div>
-        </section>
-      )}
 
       {/* Unassigned RFID Quick Assignment Banner */}
       {unassignedRfidLogs.length > 0 && (
