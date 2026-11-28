@@ -59,6 +59,7 @@ model User {
   kycReferenceId              String?
   guardianName                String?
   guardianContactNumber       String?
+  targetExam                  String?
   usernameChangeLogs          UsernameChangeLog[]
   studentInfoRequests         StudentInfoRequest[]    @relation("StudentInfoRequests")
   librarianInfoRequests       StudentInfoRequest[]    @relation("LibrarianInfoRequests")
