@@ -30,8 +30,10 @@ export function CountUp({
       setShown(value * eased);
       if (t < 1) raf = requestAnimationFrame(tick);
     };
-    setShown(0);
-    raf = requestAnimationFrame(tick);
+    raf = requestAnimationFrame((now) => {
+      setShown(0);
+      tick(now);
+    });
     return () => cancelAnimationFrame(raf);
   }, [value, duration]);
 

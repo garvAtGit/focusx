@@ -57,6 +57,9 @@ export function StudentDetailDrawer({
   onNext,
   position,
 }: StudentDetailDrawerProps) {
+  // "Now", captured once per panel, for the days-left figure.
+  const [now] = React.useState(() => Date.now());
+
   // Escape closes; ↑/↓ move between students while the panel is open.
   useEffect(() => {
     if (!isOpen) return;
@@ -152,7 +155,7 @@ export function StudentDetailDrawer({
             {/* Scrollable details */}
             <div className="flex-1 overflow-y-auto p-6 space-y-6 focusx-sidebar-scroll">
               {student.endTime && (() => {
-                const days = Math.ceil((new Date(student.endTime).getTime() - Date.now()) / 86400000);
+                const days = Math.ceil((new Date(student.endTime).getTime() - now) / 86400000);
                 return (
                   <div>
                     <p className={`font-heading text-[48px] font-semibold leading-none tracking-[-0.03em] tabular-nums ${days <= 3 ? "text-red-700" : "text-foreground"}`}>

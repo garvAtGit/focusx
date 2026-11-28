@@ -15,13 +15,17 @@ export function NeedsAttention({ items }: { items: AttentionItem[] }) {
   const [hidden, setHidden] = useState<Set<string>>(new Set());
 
   useEffect(() => {
-    const next = new Set<string>();
-    for (const item of items) {
-      try {
-        if (localStorage.getItem(storageKey(item)) === "1") next.add(item.key);
-      } catch {}
-    }
-    setHidden(next);
+    // Read saved dismissals after mount (localStorage is not available on the server).
+    const id = requestAnimationFrame(() => {
+      const next = new Set<string>();
+      for (const item of items) {
+        try {
+          if (localStorage.getItem(storageKey(item)) === "1") next.add(item.key);
+        } catch {}
+      }
+      setHidden(next);
+    });
+    return () => cancelAnimationFrame(id);
   }, [items]);
 
   const dismiss = (item: AttentionItem) => {
