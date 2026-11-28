@@ -48,7 +48,7 @@ export default async function HardwareSetupPage() {
     <div className="p-8 max-w-4xl mx-auto flex-1 h-full overflow-y-auto">
       <div className="mb-8">
         <h1 className="text-3xl font-semibold tracking-tight text-slate-900 mb-2">Hardware Setup</h1>
-        <p className="text-slate-500">Pair and manage your FocusX ESP32 Beacons for seamless attendance.</p>
+        <p className="text-slate-500">Link and check the door readers that let students in.</p>
       </div>
 
       <HardwareSetupClient 

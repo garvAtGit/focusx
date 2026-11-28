@@ -4,7 +4,7 @@ import { formatRupees, reportDates, reportPage } from '@/lib/finance-money';
 import { getSession } from "@/app/actions/auth-actions";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { ArrowDownRight, ArrowUpRight, Download, Info, ReceiptIndianRupee, ShieldAlert, Wallet } from "lucide-react";
+import { Download, Info, ReceiptIndianRupee, ShieldAlert } from "lucide-react";
 import FinancialCharts from "./FinancialCharts";
 import { ExpenseForm, DeleteExpenseButton } from "./ExpenseForm";
 import DateRangeFilter from "@/components/DateRangeFilter";
@@ -109,23 +109,21 @@ export default async function FinancialsPage({
       {filter}
 
       {/* Headline figures */}
-      <section aria-label="Summary" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <div className={`${card} p-6`}>
-          <div>
-            <p className="text-[13px] font-semibold text-slate-500">Net profit</p>
-            <p className={`text-[34px] font-semibold tracking-tight mt-3 tabular-nums ${totals.profitPaise < 0 ? 'text-rose-600' : 'text-slate-900'}`}>{formatRupees(totals.profitPaise)}</p>
-            <p className="text-[12px] text-slate-500 mt-2">
-              {margin === null ? 'No money in yet' : totals.profitPaise >= 0 ? `${margin}% of money in kept as profit` : 'Expenses are more than money in'}
-            </p>
-          </div>
-        </div>
+      <section aria-label="Net profit" className={`${card} p-6 sm:p-8 rise-in`}>
+        <p className="text-[14px] text-slate-500">Net profit</p>
+        <p className={`mt-2 font-heading text-[48px] sm:text-[64px] font-semibold leading-none tracking-[-0.04em] tabular-nums ${totals.profitPaise < 0 ? 'text-red-700' : 'text-slate-900'}`}>{formatRupees(totals.profitPaise)}</p>
+        <p className="text-[14px] text-slate-500 mt-3">
+          {margin === null ? 'No money in yet in this period.' : totals.profitPaise >= 0 ? `${margin}% of money in kept as profit.` : 'Expenses are more than money in for this period.'}
+        </p>
+      </section>
+
+      <section aria-label="Summary" className="grid grid-cols-1 sm:grid-cols-3 gap-4">
 
         <div className={`${card} p-6`}>
           <div className="flex items-start justify-between">
-            <p className="text-[13px] font-semibold text-slate-500">Money in</p>
-            <span className="p-2 rounded-xl "><ArrowUpRight className="w-4 h-4 text-emerald-600" aria-hidden /></span>
+            <p className="text-[14px] text-slate-500">Money in</p>
           </div>
-          <p className="text-[30px] font-semibold text-slate-900 tracking-tight mt-1 tabular-nums">{formatRupees(totals.collectedPaise)}</p>
+          <p className="font-heading text-[36px] font-semibold leading-none text-slate-900 tracking-[-0.03em] mt-3 tabular-nums">{formatRupees(totals.collectedPaise)}</p>
           <div className="mt-3 h-2 rounded-full bg-slate-100 overflow-hidden flex" aria-hidden>
             <div className="bg-emerald-500" style={{ width: inShare(totals.cashPaise) }} />
             <div className="bg-primary" style={{ width: inShare(totals.onlinePaise) }} />
@@ -140,20 +138,18 @@ export default async function FinancialsPage({
 
         <div className={`${card} p-6`}>
           <div className="flex items-start justify-between">
-            <p className="text-[13px] font-semibold text-slate-500">Expenses</p>
-            <span className="p-2 rounded-xl "><ArrowDownRight className="w-4 h-4 text-rose-600" aria-hidden /></span>
+            <p className="text-[14px] text-slate-500">Expenses</p>
           </div>
-          <p className="text-[30px] font-semibold text-slate-900 tracking-tight mt-1 tabular-nums">{formatRupees(totals.expensesPaise)}</p>
+          <p className="font-heading text-[36px] font-semibold leading-none text-slate-900 tracking-[-0.03em] mt-3 tabular-nums">{formatRupees(totals.expensesPaise)}</p>
           <p className="text-[12px] text-slate-500 mt-3">{report.expenseCount} {report.expenseCount === 1 ? 'bill' : 'bills'} dated in this period</p>
           {totals.refundsPaise > 0 && <p className="text-[12px] text-slate-500 mt-1">+ {formatRupees(totals.refundsPaise)} refunded to students</p>}
         </div>
 
         <div className={`${card} p-6`}>
           <div className="flex items-start justify-between">
-            <p className="text-[13px] font-semibold text-slate-500">Still to collect</p>
-            <span className="p-2 rounded-xl "><Wallet className="w-4 h-4 text-amber-600" aria-hidden /></span>
+            <p className="text-[14px] text-slate-500">Still to collect</p>
           </div>
-          <p className={`text-[30px] font-semibold tracking-tight mt-1 tabular-nums ${totals.duePaise > 0 ? 'text-amber-700' : 'text-slate-900'}`}>{formatRupees(totals.duePaise)}</p>
+          <p className={`font-heading text-[36px] font-semibold leading-none tracking-[-0.03em] mt-3 tabular-nums ${totals.duePaise > 0 ? 'text-amber-700' : 'text-slate-900'}`}>{formatRupees(totals.duePaise)}</p>
           <p className="text-[12px] text-slate-500 mt-3">Unpaid dues on plans sold in this period. Not counted in profit until paid.</p>
         </div>
       </section>

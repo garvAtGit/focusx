@@ -19,9 +19,10 @@ export function CopyableField({ label, value, isTextarea = false, hint }: { labe
         {isTextarea ? (
           <textarea 
             readOnly
-            rows={4}
+            rows={7}
             value={value}
-            className="w-full bg-muted/50 border border-border rounded-lg px-3 py-2 text-sm font-mono focus:outline-none resize-none"
+            onFocus={(e) => e.currentTarget.select()}
+            className="w-full bg-muted/50 border border-border rounded-lg px-3 py-2 text-[13px] leading-relaxed font-mono focus:outline-none resize-y break-all"
           />
         ) : (
           <input 

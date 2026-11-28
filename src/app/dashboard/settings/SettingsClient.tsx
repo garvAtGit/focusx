@@ -72,7 +72,7 @@ const authenticator = async () => {
   }
 };
 
-export function SettingsClient({ library }: { library: LibraryRecord }) {
+export function SettingsClient({ library, isAdmin = false }: { library: LibraryRecord; isAdmin?: boolean }) {
   const [activeTab, setActiveTab] = useState<"general" | "location" | "facilities" | "media">("general")
 
   return (
@@ -97,12 +97,14 @@ export function SettingsClient({ library }: { library: LibraryRecord }) {
         {activeTab === "facilities" && <FacilitiesTab library={library} />}
         {activeTab === "media" && <MediaTab library={library} />}
 
-        {/* Admin Notes at the bottom of all tabs */}
-        <AdminNoteEditor 
-          libraryId={library.id} 
-          initialNote={library.adminNotes || ""} 
-          phone={library.managerPhone} 
-        />
+        {/* Admin notes: admins only */}
+        {isAdmin && (
+          <AdminNoteEditor 
+            libraryId={library.id} 
+            initialNote={library.adminNotes || ""} 
+            phone={library.managerPhone} 
+          />
+        )}
       </div>
     </div>
   )

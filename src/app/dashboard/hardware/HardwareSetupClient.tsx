@@ -138,11 +138,11 @@ export default function HardwareSetupClient({
         <div className="border-b border-slate-200 bg-slate-50/50 p-6">
           <div className="flex items-center gap-3 mb-2">
             <div className="w-10 h-10 rounded-full flex items-center justify-center">
-              <Plus className="w-5 h-5 text-teal-700" />
+              <Plus className="w-5 h-5 text-slate-500" />
             </div>
             <h2 className="text-xl font-semibold text-slate-800">Pair New Hardware</h2>
           </div>
-          <p className="text-slate-500 pl-13">Enter the 6-character code displayed on your FocusX ESP32 captive portal to link it to your library.</p>
+          <p className="text-slate-500 pl-13">Turn on the door reader, then type the 6-character code it shows on its setup screen.</p>
         </div>
         <div className="p-6">
           <form onSubmit={handleClaim} className="flex gap-3">
@@ -151,23 +151,23 @@ export default function HardwareSetupClient({
               placeholder="e.g., A7B29F"
               value={claimCode}
               onChange={(e) => setClaimCode(e.target.value.toUpperCase())}
-              className="flex-1 max-w-sm rounded-lg border border-slate-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-teal-500 font-mono text-lg tracking-widest uppercase placeholder:normal-case placeholder:tracking-normal"
+              className="flex-1 max-w-sm rounded-lg border border-slate-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary font-mono text-lg tracking-widest uppercase placeholder:normal-case placeholder:tracking-normal"
               maxLength={8}
             />
             <button
               type="submit"
               disabled={isSubmitting || claimCode.length < 5}
-              className="px-6 py-3 bg-teal-600 hover:bg-teal-700 text-white rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center min-w-[120px]"
+              className="px-6 py-3 bg-primary hover:bg-primary/90 text-white rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center min-w-[120px]"
             >
               {isSubmitting ? <Loader2 className="w-5 h-5 animate-spin" /> : "Link Device"}
             </button>
           </form>
 
           {message && (
-            <div className={`mt-4 p-4 rounded-lg flex items-start gap-3 ${message.type === 'success' ? 'bg-teal-50 text-teal-900 border border-teal-200' : 'bg-red-50 text-red-900 border border-red-200'}`}>
-              {message.type === 'success' ? <CheckCircle2 className="w-5 h-5 text-teal-600 mt-0.5" /> : <AlertCircle className="w-5 h-5 text-red-600 mt-0.5" />}
+            <div className={`mt-4 p-4 rounded-lg flex items-start gap-3 ${message.type === 'success' ? 'bg-card text-slate-900 border border-border' : 'bg-card text-slate-900 border border-red-300'}`}>
+              {message.type === 'success' ? <CheckCircle2 className="w-5 h-5 text-emerald-700 mt-0.5" /> : <AlertCircle className="w-5 h-5 text-red-600 mt-0.5" />}
               <div>
-                <h4 className={`font-semibold ${message.type === 'success' ? 'text-teal-800' : 'text-red-800'}`}>
+                <h4 className={`font-semibold ${message.type === 'success' ? 'text-emerald-700' : 'text-red-800'}`}>
                   {message.type === 'success' ? 'Success' : 'Error'}
                 </h4>
                 <p className="text-sm mt-1">{message.text}</p>
@@ -203,12 +203,12 @@ export default function HardwareSetupClient({
                 <div key={hw.id} className="p-6 hover:bg-slate-50 transition-colors">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-4">
-                      <div className={`w-12 h-12 rounded-full flex items-center justify-center ${isOnline ? ' text-teal-700' : ' text-red-700'}`}>
+                      <div className={`w-12 h-12 rounded-full flex items-center justify-center ${isOnline ? ' text-emerald-700' : ' text-red-700'}`}>
                         <Cpu className="w-6 h-6" />
                       </div>
                       <div>
                         <div className="flex items-center gap-2">
-                          <h4 className="font-semibold text-slate-800">FocusX ESP32 Reader</h4>
+                          <h4 className="font-semibold text-slate-800">FocusX door reader</h4>
                           {/* Firmware Version Badge */}
                           <span className={`px-2 py-0.5 text-xs font-mono rounded-full font-medium ${
  isUpToDate 
@@ -233,7 +233,7 @@ export default function HardwareSetupClient({
                           {hw.currentAuthRevision && (
                             <>
                               <span className="w-1 h-1 rounded-full bg-slate-300"></span>
-                              <span className="text-teal-700 font-medium">Snapshot: Rev {hw.currentAuthRevision}</span>
+                              <span className="text-emerald-700 font-medium">Snapshot: Rev {hw.currentAuthRevision}</span>
                             </>
                           )}
                           {hw.freeFlashBytes && (

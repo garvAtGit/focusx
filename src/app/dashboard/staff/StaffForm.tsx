@@ -445,7 +445,7 @@ export function StaffForm({ libraryName }: StaffFormProps) {
           Authorize exact operations within {libraryName || "this library"}. Changes take effect immediately.
         </p>
 
-        <div className="space-y-2 max-h-[380px] overflow-y-auto pr-1">
+        <div className="space-y-2">
           {PERMISSION_GROUPS.map((group) => {
             const groupPermIds = group.permissions.map((p) => p.id);
             const selectedInGroup = groupPermIds.filter((id) =>
