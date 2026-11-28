@@ -77,7 +77,7 @@ export default async function HomePage({
             
             {/* Left Content */}
             <div className="w-full lg:w-[60%] flex flex-col items-start lg:items-start z-10 text-center lg:text-left">
-              <h1 className="w-full text-[36px] sm:text-[48px] md:text-[60px] leading-[1.1] md:leading-[100%] font-semibold font-heading text-foreground tracking-[-0.03em]">
+              <h1 className="w-full text-[44px] sm:text-[64px] md:text-[80px] lg:text-[88px] leading-[1.0] font-semibold font-heading text-foreground tracking-[-0.04em]">
                 The perfect space<br className="hidden sm:block lg:block" />
                 <span className="sm:hidden"> </span>
                 to <span className="font-[300]">study</span>

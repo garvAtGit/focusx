@@ -883,42 +883,55 @@ export function LibraryClient({
           Home / {library.city} / <span className="text-foreground font-semibold">{library.name}</span>
         </div>
         
-        <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
-          <div>
-            <h1 className="text-4xl md:text-4xl font-heading font-semibold text-foreground mb-3">{library.name}</h1>
-            <div className="flex flex-wrap items-center gap-3 text-sm font-medium text-muted-foreground">
-              {libraryRating && libraryRating.count > 0 && (
-                <button 
-                  onClick={() => scrollToSection('reviews-section', 'start')}
-                  className="flex items-center gap-1.5 hover:bg-amber-500/20 text-amber-700 dark:text-amber-400 px-2.5 py-0.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer"
-                >
-                  <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
-                  {libraryRating.avg.toFixed(1)} ({libraryRating.count} review{libraryRating.count === 1 ? '' : 's'})
+        {/* Photo header: the library's own photo with its name over it */}
+        <div className="relative overflow-hidden rounded-2xl bg-primary">
+          {library.photos?.[0] && (
+            <>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={library.photos[0]} alt={`${library.name} study room`} className="absolute inset-0 h-full w-full object-cover" />
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/40 to-slate-950/10" />
+            </>
+          )}
+          <div className="relative flex min-h-[280px] md:min-h-[380px] flex-col justify-end p-6 md:p-10">
+            <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+              <div>
+                <h1 className="font-heading text-[40px] md:text-[64px] font-semibold leading-[1.0] tracking-[-0.03em] text-white">{library.name}</h1>
+                <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[15px] text-white/85">
+                  {libraryRating && libraryRating.count > 0 && (
+                    <button
+                      onClick={() => scrollToSection('reviews-section', 'start')}
+                      className="flex items-center gap-1.5 hover:text-white cursor-pointer"
+                    >
+                      <Star className="w-4 h-4 fill-white text-white" aria-hidden="true" />
+                      {libraryRating.avg.toFixed(1)} ({libraryRating.count} review{libraryRating.count === 1 ? '' : 's'})
+                    </button>
+                  )}
+                  {(library.name === "Kripa Library" || library.name === "Gyan Vatika Library") && (
+                    <span className="flex items-center gap-1"><Check className="w-4 h-4" aria-hidden="true" /> Verified</span>
+                  )}
+                  <span className="flex items-center gap-1.5"><MapPin className="w-4 h-4" aria-hidden="true" /> {library.locality || library.address.split(',')[0]} {library.metroStation ? `· ${library.metroDistance} km from ${library.metroStation}` : ''}</span>
+                  <span className="flex items-center gap-1.5"><Clock className="w-4 h-4" aria-hidden="true" /> {formatHours(library.openingTime, library.closingTime) ?? 'Hours not listed'}</span>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <button onClick={handleShare} className="flex items-center gap-2 h-10 px-4 rounded-lg bg-white/15 backdrop-blur text-sm font-semibold text-white hover:bg-white/25 transition-colors">
+                  <Share className="w-4 h-4" /> Share
                 </button>
-              )}
-              {(library.name === "Kripa Library" || library.name === "Gyan Vatika Library") && (
-                <span className="flex items-center gap-1 text-green-700 px-2 py-0.5 rounded text-xs border "><Check className="w-3 h-3" /> Verified</span>
-              )}
-              <span className="flex items-center gap-1"><MapPin className="w-4 h-4" /> {library.locality || library.address.split(',')[0]} {library.metroStation ? `· ${library.metroDistance} km from ${library.metroStation}` : ''}</span>
-              <span className="flex items-center gap-1"><Clock className="w-4 h-4" /> {formatHours(library.openingTime, library.closingTime) ?? 'Hours not listed'}</span>
+                <button onClick={handleSave} className="flex items-center gap-2 h-10 px-4 rounded-lg bg-white text-sm font-semibold text-slate-900 hover:bg-white/90 transition-colors">
+                  <Heart className={`w-4 h-4 ${isSaved ? 'fill-slate-900' : ''}`} /> {isSaved ? 'Saved' : 'Save'}
+                </button>
+              </div>
             </div>
-          </div>
-          
-          <div className="flex items-center gap-3 shrink-0">
-            <button onClick={handleShare} className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border text-sm font-semibold text-foreground hover:bg-muted transition-colors">
-              <Share className="w-4 h-4" /> Share
-            </button>
-            <button onClick={handleSave} className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border text-sm font-semibold text-foreground hover:bg-muted transition-colors">
-              <Heart className={`w-4 h-4 ${isSaved ? 'fill-foreground text-foreground' : ''}`} /> {isSaved ? 'Saved' : 'Save'}
-            </button>
           </div>
         </div>
       </div>
 
       {/* Top Full Width Photos */}
-      <div className="max-w-7xl mx-auto px-4 md:px-8 mt-8 library-gallery">
-        <LibraryPhotoGallery images={photos} libraryName={library.name} />
-      </div>
+      {(library.photos?.length ?? 0) > 1 && (
+        <div className="max-w-7xl mx-auto px-4 md:px-8 mt-8 library-gallery">
+          <LibraryPhotoGallery images={library.photos} libraryName={library.name} />
+        </div>
+      )}
 
       <div className="max-w-7xl mx-auto px-4 md:px-8 mt-8 flex flex-col lg:grid lg:grid-cols-3 gap-y-12 lg:gap-x-12 relative">
         
@@ -1079,7 +1092,8 @@ export function LibraryClient({
                 })}
               </div>
 
-              <div className="grid grid-cols-1 gap-3">
+              <div className="relative">
+              <div className="grid grid-cols-1 gap-3 max-h-[440px] overflow-y-auto pr-1 pb-1 scrollbar-thin overscroll-contain" tabIndex={0} aria-label="Plans">
                 {filteredPlans.map((plan) => {
                   const isSelected = selectedPlan?.id === plan.id;
                   const finalPrice = plan.discount ? plan.price - (plan.price * plan.discount / 100) : plan.price;
@@ -1179,6 +1193,10 @@ export function LibraryClient({
                 {filteredPlans.length === 0 && (
                   <div className="text-sm text-muted-foreground text-center py-4">No plans found.</div>
                 )}
+              </div>
+              {filteredPlans.length > 3 && (
+                <p className="mt-2 text-center text-[13px] text-muted-foreground">Scroll for more plans</p>
+              )}
               </div>
             </div>
 
@@ -1489,12 +1507,13 @@ export function LibraryClient({
       )}
 
       {/* Sticky Bottom Bar */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-border p-4 z-40 flex justify-between items-center shadow-[0_-4px_20px_-1px_rgba(0,0,0,0.1)]">
+      <div className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur border-t border-border z-40 shadow-[0_-4px_20px_-1px_rgba(0,0,0,0.08)]">
+        <div className="max-w-7xl mx-auto px-4 md:px-8 py-3.5 flex justify-between items-center gap-4">
         <div>
-          <div className="text-xs font-semibold text-muted-foreground">
-            {selectedPlan ? "Total Price" : "Starting from"}
+          <div className="text-[13px] text-muted-foreground">
+            {selectedPlan ? `${selectedPlan.name}${selectedSeat ? ` · Seat ${selectedSeat.name}` : ''}` : "Starting from"}
           </div>
-          <div className="text-lg font-semibold text-foreground">
+          <div className="font-heading text-[24px] font-semibold leading-tight tracking-[-0.02em] tabular-nums text-foreground">
             ₹{selectedPlan ? totalAmount : (startingPrice(library.plans)?.amount ?? 0)}
             {!selectedPlan && startingPrice(library.plans) && <span className="text-sm font-medium text-muted-foreground font-sans"> / {startingPrice(library.plans)!.unit}</span>}
           </div>
@@ -1502,32 +1521,33 @@ export function LibraryClient({
         {!selectedPlan ? (
           <button 
             onClick={() => scrollToSection('plans-section', 'start')} 
-            className="bg-primary text-primary-foreground font-semibold px-6 py-3 rounded-xl hover:opacity-90 shadow-lg"
+            className="bg-primary text-primary-foreground font-semibold px-6 py-3 rounded-xl hover:bg-primary/90 transition-colors"
           >
-            Select Plan
+            Choose a plan
           </button>
         ) : (!isFlexible && !selectedSeat) ? (
           <button 
             onClick={() => {
               scrollToSection('seat-section', 'start');
               import('react-hot-toast').then(({ default: toast }) => {
-                toast("Please select a seat first", { icon: "💺" });
+                toast("Pick a seat to continue");
               });
             }} 
-            className="bg-primary text-primary-foreground font-semibold px-6 py-3 rounded-xl hover:opacity-90 shadow-lg"
+            className="bg-primary text-primary-foreground font-semibold px-6 py-3 rounded-xl hover:bg-primary/90 transition-colors"
           >
-            Select Seat
+            Choose a seat
           </button>
         ) : (
           <button 
             onClick={() => setShowPaymentSheet(true)}
             disabled={isProcessing || dynamicState.isLoading || dynamicState.hasError}
-            className="bg-primary text-primary-foreground font-semibold px-6 py-3 rounded-xl hover:opacity-90 shadow-lg flex items-center gap-2 disabled:opacity-50"
+            className="bg-primary text-primary-foreground font-semibold px-6 py-3 rounded-xl hover:bg-primary/90 transition-colors flex items-center gap-2 disabled:opacity-50"
           >
             {isProcessing ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-            {isProcessing ? "Processing..." : "Book Now"}
+            {isProcessing ? "Processing…" : `Book for ₹${totalAmount.toFixed(0)}`}
           </button>
         )}
+        </div>
       </div>
 
     </div>
