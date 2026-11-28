@@ -4,7 +4,7 @@ import { plural } from "@/lib/format";
 
 import { useState } from "react"
 import { toast } from "react-hot-toast"
-import { Plus, Edit2, Trash2, Tag, CalendarClock, CheckSquare, Square, Clock, Filter } from "lucide-react"
+import { Plus, Edit2, Trash2, CalendarClock, CheckSquare, Square, Clock, Filter } from "lucide-react"
 import { deletePlan, editPlan, batchAddPlans } from "@/app/actions/plan-actions"
 import {
   Dialog,
@@ -281,13 +281,13 @@ export function PlansClient({ initialPlans }: { initialPlans: Plan[] }) {
     <>
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
         <div>
-          <h1 className="text-3xl font-heading font-semibold text-foreground">Manage Plans</h1>
-          <p className="text-muted-foreground mt-1">Configure bulk pricing and access rules.</p>
+          <h1 className="text-3xl font-heading font-semibold text-foreground">Plans &amp; prices</h1>
+          <p className="text-muted-foreground mt-1">What students can buy at your library.</p>
         </div>
         
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
           <DialogTrigger onClick={openAdd} className="bg-primary text-primary-foreground font-semibold px-4 py-2.5 rounded-lg text-sm hover:opacity-90 transition-opacity flex items-center gap-2 shadow-sm cursor-pointer">
-            <Plus className="w-4 h-4" /> Add Plans (Bulk)
+            <Plus className="w-4 h-4" /> Add plans
           </DialogTrigger>
           <DialogContent className="sm:max-w-[800px] max-h-[90vh] overflow-y-auto">
             <DialogHeader>
@@ -579,74 +579,54 @@ export function PlansClient({ initialPlans }: { initialPlans: Plan[] }) {
         )}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
         {filteredPlans.length === 0 && (
           <div className="col-span-full p-8 text-center text-muted-foreground bg-card border border-border rounded-xl">
             {initialPlans.length === 0 ? "No plans found in the database." : "No plans match the selected filters."}
           </div>
         )}
         
-        {filteredPlans.map(plan => (
-          <div key={plan.id} className="bg-card rounded-2xl border border-border shadow-sm flex flex-col relative overflow-hidden group">
-            <div className={`absolute top-0 w-full h-1 ${plan.type === 'FIXED' ? 'bg-primary' : 'bg-warning'}`} />
-            
+        {filteredPlans.map((plan, i) => {
+          const finalPrice = Math.round(plan.price * (1 - (plan.discount || 0) / 100));
+          const months = plan.validityDays >= 28 ? Math.max(1, Math.round(plan.validityDays / 30)) : 0;
+          const shownPrice = months ? Math.round(finalPrice / months) : finalPrice;
+          return (
+          <article
+            key={plan.id}
+            className="bg-card rounded-xl border border-border shadow-sm flex flex-col rise-in hover:border-foreground/20 transition-colors"
+            style={{ ['--rise-delay' as string]: `${Math.min(i, 8) * 40}ms` }}
+          >
             <div className="p-6 flex-1 flex flex-col">
-              <div className="flex justify-between items-start mb-4">
-                <div>
-                  <span className={`text-xs font-semibold px-2 py-1 rounded mb-2 inline-block ${plan.type === 'FIXED' ? ' text-primary' : ' text-amber-700'}`}>
-                    {plan.type}
+              <h3 className="text-[17px] font-semibold text-foreground line-clamp-2">{plan.name}</h3>
+              <p className="mt-1 text-[14px] text-muted-foreground">
+                {plan.type === 'FIXED' ? 'Own seat' : 'Any free seat'} · {plan.durationHours ? `${plural(plan.durationHours, "hour")} a day` : 'Full day'}
+              </p>
+
+              <div className="mt-6">
+                <p className="font-heading text-[44px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-foreground">
+                  ₹{shownPrice.toLocaleString('en-IN')}
+                  <span className="ml-1 text-[16px] font-medium tracking-normal text-muted-foreground">
+                    {months ? '/ month' : `for ${plural(plan.validityDays, "day")}`}
                   </span>
-                  <h3 className="text-xl font-semibold text-foreground line-clamp-2">{plan.name}</h3>
-                </div>
-                <div className="flex flex-col items-end">
-                  <div className="flex items-baseline gap-1">
-                    <span className="text-2xl font-semibold text-foreground">
-                      ₹{plan.validityDays < 30 ? Math.round(plan.price * (1 - (plan.discount || 0) / 100)) : Math.round((plan.price * (1 - (plan.discount || 0) / 100)) / Math.max(1, Math.round(plan.validityDays / 30)))}
-                    </span>
-                    {plan.validityDays >= 30 && <span className="text-sm font-semibold text-muted-foreground">/mo</span>}
-                  </div>
-                  {plan.validityDays >= 30 && (
-                    <div className="text-xs font-semibold text-muted-foreground flex items-center gap-2">
-                      <span>Total ₹{Math.round(plan.price * (1 - (plan.discount || 0) / 100))}</span>
-                      {(plan.discount || 0) > 0 && (
-                        <span className="line-through opacity-60">₹{plan.price}</span>
-                      )}
-                    </div>
-                  )}
-                  {plan.validityDays < 30 && (plan.discount || 0) > 0 && (
-                    <div className="text-xs font-semibold text-muted-foreground line-through opacity-60">
-                      ₹{plan.price}
-                    </div>
-                  )}
-                </div>
-              </div>
-              
-              <div className="space-y-3 mb-6 mt-auto">
-                <div className="flex items-center text-sm text-foreground">
-                  <CalendarClock className="w-4 h-4 text-muted-foreground mr-2" />
-                  <span className="font-medium text-muted-foreground mr-1">Validity:</span> {plural(plan.validityDays, "day")}
-                </div>
-                <div className="flex items-center text-sm text-foreground">
-                  <Clock className="w-4 h-4 text-muted-foreground mr-2" />
-                  <span className="font-medium text-muted-foreground mr-1">Access:</span> {plan.durationHours ? `${plan.durationHours} Hours / Day` : 'Full Day'}
-                </div>
-                <div className="flex items-center text-sm text-foreground">
-                  <Tag className="w-4 h-4 text-muted-foreground mr-2" />
-                  <span className="font-medium text-muted-foreground mr-1">Discounts:</span> {plan.discount ? `${plan.discount}%` : 'None'}
-                </div>
+                </p>
+                <p className="mt-2 text-[14px] text-muted-foreground">
+                  {months > 1 ? `₹${finalPrice.toLocaleString('en-IN')} for ${plural(months, "month")}` : months === 1 ? `Valid for ${plural(plan.validityDays, "day")}` : 'One-time pass'}
+                  {(plan.discount || 0) > 0 && <> · <span className="text-emerald-700">{plan.discount}% off</span> <span className="line-through">₹{plan.price.toLocaleString('en-IN')}</span></>}
+                </p>
               </div>
             </div>
-            
-            <div className="border-t border-border grid grid-cols-2 divide-x divide-border">
-              <button onClick={() => openEdit(plan)} className="flex items-center justify-center gap-2 p-3 text-sm font-medium text-foreground hover:bg-muted transition-colors cursor-pointer">
+
+            <div className="flex items-center gap-2 border-t border-border p-3">
+              <button onClick={() => openEdit(plan)} className="flex h-10 flex-1 items-center justify-center gap-2 rounded-lg border border-border text-sm font-medium text-foreground hover:bg-muted transition-colors cursor-pointer">
                 <Edit2 className="w-4 h-4" /> Edit
               </button>
-              <button onClick={() => handleDelete(plan.id)} className="flex items-center justify-center gap-2 p-3 text-sm font-medium text-destructive hover:bg-destructive/10 transition-colors">
-                <Trash2 className="w-4 h-4" /> Delete
+              <button onClick={() => handleDelete(plan.id)} aria-label={`Delete ${plan.name}`} title="Delete plan" className="flex h-10 w-10 items-center justify-center rounded-lg text-muted-foreground hover:text-red-700 hover:bg-muted transition-colors">
+                <Trash2 className="w-4 h-4" />
               </button>
             </div>
-          </div>
-        ))}
+          </article>
+          );
+        })}
       </div>
     </>
   )

@@ -422,7 +422,20 @@ export default function SeatsManagerPage() {
   };
 
   if (isLoading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-muted-foreground" /></div>;
+    // Placeholder shaped like the real page: title, figures and a seat grid.
+    return (
+      <div className="max-w-7xl mx-auto space-y-6" aria-busy="true" aria-label="Loading seats">
+        <div className="h-9 w-56 rounded-md bg-muted animate-pulse" />
+        <div className="grid grid-cols-3 gap-4 max-w-xl">
+          {[0, 1, 2].map((i) => <div key={i} className="h-20 rounded-xl bg-muted animate-pulse" />)}
+        </div>
+        <div className="rounded-xl border border-border bg-card p-6">
+          <div className="mx-auto grid w-fit grid-cols-8 gap-3">
+            {Array.from({ length: 40 }).map((_, i) => <div key={i} className="h-11 w-11 rounded-lg bg-muted animate-pulse" />)}
+          </div>
+        </div>
+      </div>
+    );
   }
 
   const selectedSeat = seats.find(s => s.id === selectedSeatId);
@@ -431,31 +444,31 @@ export default function SeatsManagerPage() {
     <div className="max-w-7xl mx-auto space-y-6 pb-20">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-3xl font-heading font-semibold text-foreground">Seat Plan & Lockers</h1>
-          <p className="text-muted-foreground mt-1">Design your library layout and manage locker pricing.</p>
+          <h1 className="text-3xl font-heading font-semibold text-foreground">Seats &amp; lockers</h1>
+          <p className="text-muted-foreground mt-1">See which seats are taken, and arrange your room.</p>
         </div>
         <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
-          <div className="flex p-1 bg-muted/50 rounded-xl border border-border shadow-inner">
+          <div className="flex gap-1 rounded-full bg-slate-50 p-1.5 shadow-inner">
             <button 
               onClick={() => setViewMode('LIVE')}
-              className={`px-4 sm:px-5 py-2 rounded-lg text-sm font-semibold transition-all ${viewMode === 'LIVE' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
+              className={`px-4 sm:px-5 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all ${viewMode === 'LIVE' ? 'bg-white text-foreground shadow-sm ring-1 ring-slate-200/50' : 'text-slate-500 hover:text-slate-800'}`}
             >
-              Live Seats
+              Seats now
             </button>
             <button 
               onClick={() => {
                 setViewMode('LOCKERS');
                 void fetchLockerData();
               }}
-              className={`px-4 sm:px-5 py-2 rounded-lg text-sm font-semibold transition-all ${viewMode === 'LOCKERS' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
+              className={`px-4 sm:px-5 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all ${viewMode === 'LOCKERS' ? 'bg-white text-foreground shadow-sm ring-1 ring-slate-200/50' : 'text-slate-500 hover:text-slate-800'}`}
             >
-              Locker Chart
+              Lockers
             </button>
             <button 
               onClick={() => setViewMode('EDIT')}
-              className={`px-4 sm:px-5 py-2 rounded-lg text-sm font-semibold transition-all ${viewMode === 'EDIT' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
+              className={`px-4 sm:px-5 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all ${viewMode === 'EDIT' ? 'bg-white text-foreground shadow-sm ring-1 ring-slate-200/50' : 'text-slate-500 hover:text-slate-800'}`}
             >
-              Edit Layout
+              Edit layout
             </button>
           </div>
           {viewMode === 'LIVE' && (
@@ -467,7 +480,7 @@ export default function SeatsManagerPage() {
               title="Sync live seats availability"
             >
               <RefreshCw className={`w-4 h-4 ${isRefreshingSeats ? 'animate-spin text-primary' : 'text-muted-foreground'}`} />
-              <span>{isRefreshingSeats ? "Syncing..." : "Sync Seats"}</span>
+              <span>{isRefreshingSeats ? "Refreshing…" : "Refresh"}</span>
             </button>
           )}
           {viewMode === 'LOCKERS' && (
@@ -479,7 +492,7 @@ export default function SeatsManagerPage() {
               title="Sync locker occupancy"
             >
               <RefreshCw className={`w-4 h-4 ${isLoadingLockers ? 'animate-spin text-primary' : 'text-muted-foreground'}`} />
-              <span>{isLoadingLockers ? "Syncing..." : "Sync Lockers"}</span>
+              <span>{isLoadingLockers ? "Refreshing…" : "Refresh"}</span>
             </button>
           )}
         </div>
@@ -500,15 +513,27 @@ export default function SeatsManagerPage() {
             <option value="NUMERIC">Numeric (1, 2, 3)</option>
           </select>
           <button onClick={handleReset} className="bg-card text-foreground border border-border font-semibold px-4 py-2 rounded-lg text-sm hover:bg-muted transition-colors flex items-center gap-2">
-            <Undo2 className="w-4 h-4" /> Reset Grid
+            <Undo2 className="w-4 h-4" /> Reset
           </button>
           <button onClick={handleSave} disabled={isSaving} className="bg-primary text-primary-foreground font-semibold px-4 py-2 rounded-lg text-sm hover:opacity-90 transition-opacity flex items-center gap-2 disabled:opacity-50">
             {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} 
-            {isSaving ? 'Saving...' : 'Save Layout & Lockers'}
+            {isSaving ? 'Saving…' : 'Save layout'}
           </button>
         </div>
         )}
       </div>
+
+      {viewMode === 'LIVE' && (() => {
+        const reservable = seats.filter((st) => st.type === 'NORMAL' || st.type === 'PREMIUM');
+        const taken = reservable.filter((st) => realtimeOccupiedSeatIds.includes(st.databaseId || st.id)).length;
+        return (
+          <dl className="grid grid-cols-3 gap-4 max-w-2xl rise-in">
+            <div><dt className="text-[13px] text-muted-foreground">Seats</dt><dd className="font-heading text-[40px] font-semibold leading-none tracking-[-0.03em] tabular-nums">{reservable.length}</dd></div>
+            <div><dt className="text-[13px] text-muted-foreground">Taken</dt><dd className="font-heading text-[40px] font-semibold leading-none tracking-[-0.03em] tabular-nums">{taken}</dd></div>
+            <div><dt className="text-[13px] text-muted-foreground">Free</dt><dd className="font-heading text-[40px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-emerald-700">{Math.max(0, reservable.length - taken)}</dd></div>
+          </dl>
+        );
+      })()}
 
       {viewMode === 'EDIT' ? (
       <>
@@ -518,7 +543,7 @@ export default function SeatsManagerPage() {
         <div className="lg:col-span-1 space-y-6 sticky top-24 self-start">
           
           {/* Seat Properties Panel */}
-          <div className="bg-card p-6 rounded-2xl border border-border shadow-sm">
+          <div className="bg-card p-6 rounded-xl border border-border shadow-sm">
             <h2 className="font-semibold text-foreground mb-4">Selected Seat</h2>
             
             {selectedSeat ? (
@@ -658,7 +683,7 @@ export default function SeatsManagerPage() {
           </div>
 
           {/* Grid Dimensions Panel */}
-          <div className="bg-card p-6 rounded-2xl border border-border shadow-sm">
+          <div className="bg-card p-6 rounded-xl border border-border shadow-sm">
             <h2 className="font-semibold text-foreground mb-4">Grid Dimensions</h2>
             <div className="space-y-4">
               <div>
