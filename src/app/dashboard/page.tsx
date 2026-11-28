@@ -456,9 +456,32 @@ export default async function LibrarianDashboardPage() {
     }))
   ].sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()).slice(0, 50);
 
+  // Seat grid on Today: the layout plus seats with a running booking (same rule
+  // as the "seats booked" figure). This shows booked seats, not who is inside.
+  const [seatLayout, bookedSeatRows] = await Promise.all([
+    prisma.seat.findMany({
+      where: { libraryId: library.id },
+      select: { id: true, name: true, type: true, gridX: true, gridY: true, hasLocker: true },
+    }),
+    prisma.booking.findMany({
+      where: {
+        libraryId: library.id,
+        status: 'CONFIRMED',
+        isPaused: false,
+        seatId: { not: null },
+        startTime: { lte: now },
+        endTime: { gte: now },
+      },
+      select: { seatId: true },
+    }),
+  ]);
+  const bookedSeatIds = bookedSeatRows.map((b) => b.seatId).filter((id): id is string => !!id);
+
   return (
     <DashboardOverviewClient 
       library={library}
+      seatLayout={seatLayout}
+      bookedSeatIds={bookedSeatIds}
       studentCount={studentCount}
       occupancyPercentage={occupancyPercentage}
       bookedSeats={bookedSeats}

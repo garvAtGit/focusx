@@ -2,6 +2,9 @@
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import Link from "next/link";
+import { NeedsAttention } from "./NeedsAttention";
+import { CountUp } from "@/components/ui/count-up";
+import LiveSeatMap from "@/components/LiveSeatMap";
 import { 
   UserCheck, LayoutGrid, Timer, BellRing, 
   TrendingUp, ArrowUpRight, ArrowDownRight, ArrowRight,
@@ -25,6 +28,8 @@ const supabase = createClient(supabaseUrl, supabaseKey);
 
 export function DashboardOverviewClient({
   library,
+  seatLayout = [],
+  bookedSeatIds = [],
   studentCount,
   occupancyPercentage,
   bookedSeats,
@@ -302,46 +307,94 @@ export function DashboardOverviewClient({
 
   return (
     <div className="w-full space-y-8 font-sans pb-10">
-      {/* Page Title & Actions */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-[28px] font-semibold text-slate-900 tracking-tight leading-none">Today</h1>
-          <p className="text-sm text-slate-500 mt-2">{new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })} at {library.name}</p>
-        </div>
-        <div className="flex items-center gap-3">
-          <Link href="/dashboard/students" className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors">
-            + New booking
-          </Link>
-        </div>
-      </div>
+      {/* Today header: one bold brand-blue band, the library's own photo
+          behind a dark wash, and the three numbers that matter right now. */}
+      <section className="relative overflow-hidden rounded-2xl bg-primary text-primary-foreground rise-in">
+        {library.photos?.[0] ? (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={library.photos?.[0]} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover" />
+            <div className="absolute inset-0 bg-gradient-to-r from-slate-950/85 via-slate-950/70 to-slate-950/40" />
+          </>
+        ) : null}
+        <div className="relative px-6 py-7 sm:px-8 sm:py-8">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <p className="text-[14px] text-white/80">
+                {new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}
+              </p>
+              <h1 className="mt-1 font-heading text-[32px] sm:text-[40px] font-semibold leading-[1.05] tracking-[-0.03em] text-white">
+                {(() => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; })()}, {library.name}
+              </h1>
+            </div>
+            <Link href="/dashboard/students" className="inline-flex h-10 items-center gap-2 self-start rounded-lg bg-white px-4 text-[14px] font-semibold text-slate-900 hover:bg-white/90 transition-colors">
+              + New booking
+            </Link>
+          </div>
 
-      {/* Needs attention today: only what the owner should act on */}
-      {(() => {
-        const items = [
-          { count: pendingApprovals.length, label: pendingApprovals.length === 1 ? "booking request waiting for approval" : "booking requests waiting for approval", href: "/dashboard/approvals" },
-          { count: expiringCount, label: expiringCount === 1 ? "plan ends in the next 3 days" : "plans end in the next 3 days", href: "/dashboard/students?filter=expiring" },
-          { count: pendingQueries, label: pendingQueries === 1 ? "new query in the last 7 days" : "new queries in the last 7 days", href: "/dashboard/queries" },
-        ].filter((i) => i.count > 0);
-        return (
-          <section aria-label="Needs attention" className="rounded-xl border border-border bg-card shadow-sm">
-            <div className="px-5 pt-4 pb-2 text-[14px] font-medium text-muted-foreground">Needs attention</div>
-            {items.length === 0 ? (
-              <p className="px-5 pb-4 text-[14px] text-foreground">All clear. Nothing is waiting on you right now.</p>
-            ) : (
-              <ul className="divide-y divide-border">
-                {items.map((i) => (
-                  <li key={i.href}>
-                    <Link href={i.href} className="flex items-center justify-between gap-3 px-5 py-3 text-[14px] text-foreground hover:bg-muted/60 transition-colors">
-                      <span><span className="font-semibold tabular-nums">{i.count}</span> {i.label}</span>
-                      <ArrowRight className="w-4 h-4 text-muted-foreground shrink-0" />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        );
-      })()}
+          <dl className="mt-8 grid grid-cols-3 gap-4 sm:gap-6">
+            <div className="relative" ref={studentsWidgetRef}>
+              <dt className="text-[13px] text-white/75">Inside now</dt>
+              <dd className="mt-1 font-heading text-[36px] sm:text-[56px] font-semibold leading-none tracking-[-0.04em]"><CountUp value={studentsInside.length} /></dd>
+              <button type="button" onClick={() => setShowInside(!showInside)} aria-expanded={showInside} className="mt-2 text-[13px] text-white/85 underline-offset-4 hover:underline">
+                Who&rsquo;s inside &rarr;
+              </button>
+          {showInside && (
+            <div className="absolute top-full left-0 mt-2 text-foreground w-64 bg-card border border-border rounded-xl shadow-lg p-3 z-50 flex flex-col gap-2 max-h-96 overflow-y-auto">
+              <div className="flex justify-between items-center mb-2 px-2">
+                <span className="text-[13px] font-medium text-muted-foreground">Inside now</span>
+                <button onClick={() => setShowInside(false)} aria-label="Close" className="text-slate-400 hover:text-slate-900"><MoreHorizontal className="w-4 h-4" /></button>
+              </div>
+              {studentsInside.length === 0 && <div className="text-sm text-slate-500 text-center py-4">No one inside</div>}
+              {studentsInside.map((student: any) => (
+                <Link key={student.id} href={`/dashboard/students?search=${student.phone}`} className="flex items-center gap-3 w-full p-2 rounded-2xl hover:bg-slate-50 transition-colors text-left group">
+                  <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center font-semibold text-slate-600 border border-slate-200 shrink-0">
+                     {student.name.substring(0, 2).toUpperCase()}
+                  </div>
+                  <div>
+                    <div className="text-sm font-semibold text-slate-900 group-hover:text-primary transition-colors line-clamp-1">{student.name}</div>
+                    <div className="text-xs font-semibold text-slate-400">View Profile &rarr;</div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
+
+            </div>
+            <div>
+              <dt className="text-[13px] text-white/75">Seats booked</dt>
+              <dd className="mt-1 font-heading text-[36px] sm:text-[56px] font-semibold leading-none tracking-[-0.04em]"><CountUp value={bookedSeats} /><span className="text-[16px] sm:text-[24px] text-white/70 tracking-normal"> / {totalSeats}</span></dd>
+              <Link href="/dashboard/seats" className="mt-2 inline-block text-[13px] text-white/85 underline-offset-4 hover:underline">{occupancyPercentage}% of seats &rarr;</Link>
+            </div>
+            <div>
+              <dt className="text-[13px] text-white/75">Active students</dt>
+              <dd className="mt-1 font-heading text-[36px] sm:text-[56px] font-semibold leading-none tracking-[-0.04em]"><CountUp value={studentCount} /></dd>
+              <Link href="/dashboard/students" className="mt-2 inline-block text-[13px] text-white/85 underline-offset-4 hover:underline">All students &rarr;</Link>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <NeedsAttention
+        items={[
+          { key: 'approvals', count: pendingApprovals.length, label: pendingApprovals.length === 1 ? 'booking request waiting for approval' : 'booking requests waiting for approval', href: '/dashboard/approvals' },
+          { key: 'expiring', count: expiringCount, label: expiringCount === 1 ? 'plan ends in the next 3 days' : 'plans end in the next 3 days', href: '/dashboard/students?filter=expiring' },
+          { key: 'queries', count: pendingQueries, label: pendingQueries === 1 ? 'new query in the last 7 days' : 'new queries in the last 7 days', href: '/dashboard/queries' },
+        ]}
+      />
+
+      {/* Seat grid: which seats have a running booking right now */}
+      {seatLayout?.length > 0 && (
+        <section aria-label="Seats booked" className="rounded-xl border border-border bg-card shadow-sm rise-in" style={{ ['--rise-delay' as string]: '60ms' }}>
+          <div className="flex items-center justify-between px-5 pt-4">
+            <h2 className="text-[17px] font-semibold text-foreground tracking-tight">Seats</h2>
+            <Link href="/dashboard/seats" className="text-[13px] font-medium text-muted-foreground hover:text-foreground">Manage seats &rarr;</Link>
+          </div>
+          <div className="px-3 pb-4">
+            <LiveSeatMap library={{ seats: seatLayout }} occupiedSeatIds={bookedSeatIds} compactMode />
+          </div>
+        </section>
+      )}
 
       {/* Unassigned RFID Quick Assignment Banner */}
       {unassignedRfidLogs.length > 0 && (
@@ -370,125 +423,19 @@ export function DashboardOverviewClient({
         </div>
       )}
 
-      {/* Top Metric Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 relative">
-        
-        {/* 1. Students Inside */}
-        <div className="relative z-20" ref={studentsWidgetRef}>
-          <button
-            type="button"
-            aria-expanded={showInside}
-            className="bg-card p-5 rounded-xl border border-border shadow-sm hover:border-foreground/20 transition-colors group flex flex-col justify-between h-full w-full text-left cursor-pointer"
-            onClick={() => setShowInside(!showInside)}
-          >
-            <div className="flex justify-between items-start mb-4">
-              <span className="text-[14px] font-medium text-muted-foreground">Inside now</span>
-              <UserCheck className="w-4 h-4 text-primary" />
-            </div>
-            <div className="text-4xl font-semibold text-foreground tracking-tight tabular-nums">{studentsInside.length}</div>
-            <div className="mt-3 flex items-center gap-3">
-              <div className="flex -space-x-2 overflow-hidden">
-                 {studentsInside.slice(0, 4).map((student: any) => (
-                   <div key={student.id} className="inline-flex h-7 w-7 rounded-full ring-2 ring-card bg-muted items-center justify-center font-medium text-xs overflow-hidden text-muted-foreground">
-                     {student.name.substring(0, 2).toUpperCase()}
-                   </div>
-                 ))}
-                 {studentsInside.length > 4 && (
-                   <div className="inline-flex items-center justify-center h-7 w-7 rounded-full ring-2 ring-card bg-foreground text-xs font-medium text-background">
-                     +{studentsInside.length - 4}
-                   </div>
-                 )}
-              </div>
-              <span className="text-[13px] text-muted-foreground group-hover:text-foreground transition-colors">See who &rarr;</span>
-            </div>
-          </button>
-
-          {showInside && (
-            <div className="absolute top-full left-0 mt-2 w-64 bg-card border border-border rounded-xl shadow-lg p-3 z-50 flex flex-col gap-2 max-h-96 overflow-y-auto">
-              <div className="flex justify-between items-center mb-2 px-2">
-                <span className="text-[13px] font-medium text-muted-foreground">Inside now</span>
-                <button onClick={() => setShowInside(false)} aria-label="Close" className="text-slate-400 hover:text-slate-900"><MoreHorizontal className="w-4 h-4" /></button>
-              </div>
-              {studentsInside.length === 0 && <div className="text-sm text-slate-500 text-center py-4">No one inside</div>}
-              {studentsInside.map((student: any) => (
-                <Link key={student.id} href={`/dashboard/students?search=${student.phone}`} className="flex items-center gap-3 w-full p-2 rounded-2xl hover:bg-slate-50 transition-colors text-left group">
-                  <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center font-semibold text-slate-600 border border-slate-200 shrink-0">
-                     {student.name.substring(0, 2).toUpperCase()}
-                  </div>
-                  <div>
-                    <div className="text-sm font-semibold text-slate-900 group-hover:text-primary transition-colors line-clamp-1">{student.name}</div>
-                    <div className="text-xs font-semibold text-slate-400">View Profile &rarr;</div>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* 2. Active Students */}
-        <Link href="/dashboard/students" className="bg-card p-5 rounded-xl border border-border shadow-sm hover:border-foreground/20 transition-colors group flex flex-col justify-between h-full">
-          <div className="flex justify-between items-start mb-4">
-            <span className="text-[14px] font-medium text-muted-foreground">Active students</span>
-            <Users className="w-4 h-4 text-muted-foreground" />
-          </div>
-          <div className="mt-auto">
-            <div className="text-4xl font-semibold text-foreground tracking-tight tabular-nums">{studentCount}</div>
-            <div className="mt-3 text-[13px] text-muted-foreground">Current count</div>
-          </div>
-        </Link>
-
-        {/* 3. Seat Occupancy */}
-        <Link href="/dashboard/seats" className="bg-card p-5 rounded-xl border border-border shadow-sm hover:border-foreground/20 transition-colors group flex flex-col justify-between h-full">
-          <div className="flex justify-between items-start mb-4">
-            <span className="text-[14px] font-medium text-muted-foreground">Seats booked</span>
-            <LayoutGrid className="w-4 h-4 text-muted-foreground" />
-          </div>
-          <div>
-            <div className="text-4xl font-semibold text-foreground tracking-tight tabular-nums">{occupancyPercentage}%</div>
-            <div className="mt-3 w-full bg-muted rounded-full h-1.5 overflow-hidden">
-              <div className="bg-primary h-1.5 rounded-full" style={{ width: `${occupancyPercentage}%` }}></div>
-            </div>
-            <div className="mt-2 text-[13px] text-muted-foreground tabular-nums">
-              {bookedSeats} of {totalSeats} seats
-            </div>
-          </div>
-        </Link>
-
-        {/* 4. Expiring Soon */}
-        <Link href="/dashboard/students?filter=expiring" className="bg-card p-5 rounded-xl border border-border shadow-sm hover:border-foreground/20 transition-colors group flex flex-col justify-between h-full">
-          <div className="flex justify-between items-start mb-4">
-            <span className="text-[14px] font-medium text-muted-foreground">Plans ending soon</span>
-            <Timer className="w-4 h-4 text-amber-600" />
-          </div>
-          <div>
-            <div className="text-4xl font-semibold text-foreground tracking-tight tabular-nums">{expiringCount}</div>
-            <div className="mt-3 text-[13px] text-muted-foreground">In the next 3 days</div>
-          </div>
-        </Link>
-
-        {/* 5. New Queries */}
-        <Link href="/dashboard/queries" className="bg-card p-5 rounded-xl border border-border shadow-sm hover:border-foreground/20 transition-colors group flex flex-col justify-between h-full">
-          <div className="flex justify-between items-start mb-4">
-            <span className="text-[14px] font-medium text-muted-foreground">New queries</span>
-            <BellRing className="w-4 h-4 text-muted-foreground" />
-          </div>
-          <div>
-            <div className="text-4xl font-semibold text-foreground tracking-tight tabular-nums">{pendingQueries}</div>
-            <div className="mt-3 text-[13px] text-muted-foreground">Reviews and complaints, last 7 days</div>
-          </div>
-        </Link>
-      </div>
-
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 mt-6 items-start">
          
          <div className="xl:col-span-2 flex flex-col gap-6">
             
             {/* Admissions Chart */}
-            <div className="bg-white border border-slate-200/60 rounded-2xl shadow-sm overflow-hidden">
-                <div className="p-8 border-b border-slate-100 flex flex-col md:flex-row justify-between items-start md:items-center bg-slate-50/50 gap-4">
+            <div className="bg-card border border-border rounded-xl shadow-sm overflow-hidden rise-in">
+                <div className="px-6 pt-5 pb-3 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                   <div>
-                    <h2 className="text-xl font-semibold text-slate-900 tracking-tight">Admissions Chart</h2>
-                    <p className="text-[13px] font-semibold text-slate-500 mt-1">Bookings (New & Renewals)</p>
+                    <h2 className="text-[17px] font-semibold text-foreground tracking-tight">Admissions</h2>
+                    <p className="mt-1 flex items-center gap-4 text-[13px] text-muted-foreground">
+                      <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-primary" aria-hidden="true" />New</span>
+                      <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-slate-400" aria-hidden="true" />Renewals</span>
+                    </p>
                   </div>
                   <div className="flex flex-col sm:flex-row gap-3">
                     <select
@@ -524,7 +471,12 @@ export function DashboardOverviewClient({
                     )}
                   </div>
                 </div>
-                <div className="p-6 h-[350px] w-full relative">
+                <div className="px-4 pb-5 h-[320px] w-full relative">
+                  {!isLoadingChart && activeChartData.every((d: any) => !d.enrollments && !d.renewals) && (
+                    <div className="absolute inset-0 z-10 flex items-center justify-center">
+                      <p className="rounded-lg bg-card px-4 py-2 text-[14px] text-muted-foreground">No bookings in this period</p>
+                    </div>
+                  )}
                   {isLoadingChart && (
                     <div className="absolute inset-0 bg-white/50 backdrop-blur-[1px] flex items-center justify-center z-10">
                       <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
@@ -534,8 +486,8 @@ export function DashboardOverviewClient({
                     <AreaChart data={activeChartData} margin={{ top: 10, right: 0, left: -20, bottom: 0 }}>
                       <defs>
                         <linearGradient id="colorEnrollments" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="var(--color-primary, #3b82f6)" stopOpacity={0.3}/>
-                          <stop offset="95%" stopColor="var(--color-primary, #3b82f6)" stopOpacity={0}/>
+                          <stop offset="0%" stopColor="var(--color-primary)" stopOpacity={0.35}/>
+                          <stop offset="100%" stopColor="var(--color-primary)" stopOpacity={0}/>
                         </linearGradient>
                         <linearGradient id="colorRenewals" x1="0" y1="0" x2="0" y2="1">
                           <stop offset="5%" stopColor="#94a3b8" stopOpacity={0.2}/>
@@ -582,11 +534,11 @@ export function DashboardOverviewClient({
                       <Area 
                         type="monotoneX" 
                         dataKey="enrollments" 
-                        stroke="var(--color-primary, #3b82f6)" 
-                        strokeWidth={3}
+                        stroke="var(--color-primary)" 
+                        strokeWidth={2.5}
                         fillOpacity={1} 
                         fill="url(#colorEnrollments)" 
-                        activeDot={{ r: 6, strokeWidth: 0, fill: 'var(--color-primary, #3b82f6)' }}
+                        activeDot={{ r: 5, strokeWidth: 0, fill: 'var(--color-primary)' }}
                       />
                       <Area 
                         type="monotoneX" 
@@ -602,10 +554,10 @@ export function DashboardOverviewClient({
             </div>
 
             {/* Today's Attendance */}
-            <div className="bg-card border border-slate-200/60 rounded-2xl shadow-sm flex flex-col overflow-hidden">
-                <div className="p-8 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-slate-50/50">
+            <div className="bg-card border border-border rounded-xl shadow-sm rise-in flex flex-col overflow-hidden">
+                <div className="px-6 pt-5 pb-4 border-b border-border flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                    <div>
-                     <h2 className="text-xl font-semibold text-slate-900 tracking-tight">Today&apos;s Attendance</h2>
+                     <h2 className="text-[17px] font-semibold text-foreground tracking-tight">Attendance today</h2>
                      <p className="text-[13px] font-semibold text-slate-500 mt-1">
                        {filteredAttendance.length} {attendanceFilter === 'ALL' ? 'students recorded today' : 'matching filter'}
                      </p>
@@ -819,52 +771,36 @@ export function DashboardOverviewClient({
                 </div>
             </div>
 
-            {/* Transactions */}
-            <div className="bg-card border border-slate-200/60 rounded-2xl shadow-sm flex flex-col min-h-[400px] h-full overflow-hidden">
-               <div className="p-8 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+            {/* Transactions: latest 8, the rest live in Financials */}
+            <div className="bg-card border border-border rounded-xl shadow-sm flex flex-col overflow-hidden rise-in">
+               <div className="px-6 pt-5 pb-4 flex justify-between items-end gap-4">
                   <div>
-                    <h2 className="text-xl font-semibold text-slate-900 tracking-tight">Today&apos;s Transactions</h2>
-                    <p className="text-[13px] font-semibold text-slate-500 mt-1">₹{todaysTransactions.reduce((acc: number, tx: any) => acc + tx.amount, 0).toLocaleString('en-IN')} collected</p>
+                    <h2 className="text-[17px] font-semibold text-foreground tracking-tight">Money in today</h2>
+                    <p className="mt-1 font-heading text-[36px] font-semibold leading-none tracking-[-0.03em] text-foreground"><CountUp value={todaysTransactions.reduce((acc: number, tx: any) => acc + tx.amount, 0)} format={(n) => '₹' + Math.round(n).toLocaleString('en-IN')} /></p>
+                    <p className="mt-1 text-[13px] text-muted-foreground">{todaysTransactions.length === 1 ? '1 payment' : `${todaysTransactions.length} payments`}</p>
                   </div>
-                  <Link href="/dashboard/financials" className="text-sm font-semibold text-primary hover:underline">View All</Link>
+                  <Link href="/dashboard/financials" className="text-[13px] font-medium text-muted-foreground hover:text-foreground">View all &rarr;</Link>
                </div>
-               <div className="flex-1 overflow-x-auto overflow-y-auto p-0">
-                 <table className="w-full text-left border-collapse min-w-[500px]">
-                    <thead className="bg-white sticky top-0">
-                      <tr>
-                        <th className="px-8 py-4 text-xs font-semibold text-slate-400 border-b border-slate-100">Time</th>
-                        <th className="px-8 py-4 text-xs font-semibold text-slate-400 border-b border-slate-100">Details</th>
-                        <th className="px-8 py-4 text-xs font-semibold text-slate-400 border-b border-slate-100 text-right">Amount</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {todaysTransactions.length === 0 && (
-                        <tr><td colSpan={3} className="px-8 py-8 text-center text-sm text-slate-500">No transactions today</td></tr>
-                      )}
-                      {todaysTransactions.map((tx: any) => (
-                        <tr key={tx.id} className="hover:bg-slate-50/50 transition-colors group">
-                          <td className="px-8 py-5">
-                            <div className="text-[13px] font-semibold text-slate-900">{tx.time}</div>
-                          </td>
-                          <td className="px-8 py-5">
-                            <div className="flex items-center gap-4">
-                              <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center shrink-0 border border-slate-200">
-                                {tx.method.toLowerCase().includes('razorpay') ? <CreditCard className="w-5 h-5 text-slate-500" /> : <Wallet className="w-5 h-5 text-slate-500" />}
-                              </div>
-                              <div>
-                                <Link href={`/dashboard/students?search=${tx.phone}`} className="text-[15px] font-semibold text-slate-900 hover:text-primary transition-colors inline-block">{tx.student}</Link>
-                                <div className="text-[13px] font-semibold text-emerald-600 mt-0.5 flex items-center gap-1.5"><div className="w-1.5 h-1.5 rounded-full bg-emerald-500"></div>{tx.method}</div>
-                              </div>
-                            </div>
-                          </td>
-                          <td className="px-8 py-5 text-right">
-                            <div className="text-[15px] font-semibold text-slate-900">₹{tx.amount.toLocaleString('en-IN')}</div>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-               </div>
+               {todaysTransactions.length === 0 ? (
+                 <p className="border-t border-border px-6 py-5 text-[14px] text-muted-foreground">No payments yet today.</p>
+               ) : (
+                 <ul className="border-t border-border divide-y divide-border">
+                   {todaysTransactions.slice(0, 8).map((tx: any) => (
+                     <li key={tx.id} className="flex items-center justify-between gap-4 px-6 py-3 hover:bg-muted/40 transition-colors">
+                       <div className="min-w-0">
+                         <Link href={`/dashboard/students?search=${tx.phone}`} className="block truncate text-[15px] font-medium text-foreground hover:text-primary">{tx.student}</Link>
+                         <p className="text-[13px] text-muted-foreground">{tx.time} · {tx.method}</p>
+                       </div>
+                       <span className="shrink-0 text-[15px] font-semibold tabular-nums text-foreground">₹{tx.amount.toLocaleString('en-IN')}</span>
+                     </li>
+                   ))}
+                 </ul>
+               )}
+               {todaysTransactions.length > 8 && (
+                 <Link href="/dashboard/financials" className="border-t border-border px-6 py-3 text-[14px] font-medium text-primary hover:bg-muted/40">
+                   {`View ${todaysTransactions.length - 8} more in Financials →`}
+                 </Link>
+               )}
             </div>
 
          </div>
@@ -872,220 +808,166 @@ export function DashboardOverviewClient({
          {/* Right Sidebar */}
          <div className="flex flex-col gap-6 h-full">
             
-            {/* Pending Approvals */}
-            <div className="bg-white rounded-2xl shadow-sm border border-slate-200 flex flex-col min-h-[420px] max-h-[500px] overflow-hidden">
-               <div className="px-8 py-6 border-b border-slate-100 flex justify-between items-center bg-white z-10">
-                  <h2 className="text-xl font-semibold text-slate-900 tracking-tight">Pending Approvals</h2>
-                  {pendingApprovals.length > 0 && (
-                    <span className="text-xs font-semibold bg-primary text-white px-3 py-1 rounded-full shadow-sm">{pendingApprovals.length} new</span>
-                  )}
+            {/* Pending approvals: compact rows, one action */}
+            <section className="bg-card rounded-xl shadow-sm border border-border flex flex-col overflow-hidden rise-in">
+               <div className="px-5 pt-4 pb-3 flex justify-between items-center">
+                  <h2 className="text-[17px] font-semibold text-foreground tracking-tight">Approvals</h2>
+                  <Link href="/dashboard/approvals" className="text-[13px] font-medium text-muted-foreground hover:text-foreground">{pendingApprovals.length > 0 ? `${pendingApprovals.length} waiting →` : 'Open →'}</Link>
                </div>
-               <div className="p-6 flex-1 overflow-y-auto bg-slate-50/50">
-                  <div className="space-y-4">
-                    {pendingApprovals.length === 0 && (
-                      <div className="text-sm text-slate-500 text-center py-4">No pending approvals</div>
-                    )}
-                    {pendingApprovals.map((app: any) => (
-                       <div key={app.id} className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm hover:shadow-md hover:border-slate-300 transition-all duration-300 flex flex-col gap-4 group">
-                          <div className="flex gap-4 items-center">
-                            <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center font-semibold text-slate-600 border border-slate-200 shrink-0">
-                                {app.student.substring(0, 2).toUpperCase()}
-                            </div>
-                            <div>
-                              <Link href={`/dashboard/approvals`} className="text-[15px] font-semibold text-slate-900 hover:text-primary transition-colors leading-tight inline-block line-clamp-1">{app.student}</Link>
-                              <div className="text-[13px] font-semibold text-slate-500 mt-0.5 line-clamp-1">{app.plan} &bull; {app.time}</div>
-                            </div>
-                          </div>
-                          <div className="grid grid-cols-1 gap-2 w-full">
-                             <Link href="/dashboard/approvals" className="w-full text-center px-4 py-2 text-[14px] font-medium bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors">Review</Link>
-                          </div>
-                       </div>
-                    ))}
-                  </div>
-               </div>
-            </div>
-
-            {/* Live Access Feed */}
-            <div className="bg-white border border-slate-200/60 rounded-2xl shadow-sm flex flex-col min-h-[400px] max-h-[500px] overflow-hidden">
-                <div className="p-8 border-b border-slate-100 flex justify-between items-center bg-slate-50/50 shrink-0">
-                  <h2 className="text-xl font-semibold text-slate-900 tracking-tight flex items-center gap-3">
-                    <span className="relative flex h-3 w-3">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                      <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
-                    </span>
-                    Live Access
-                  </h2>
-                </div>
-                <div className="p-6 flex-1 overflow-y-auto">
-                  <div className="space-y-4">
-                    {liveAccess.length === 0 && (
-                      <div className="text-sm text-slate-500 text-center py-4">No recent access</div>
-                    )}
-                    {liveAccess.map((log: any, i: number) => (
-                       <div key={log.id} className="flex items-start gap-5 p-4 hover:bg-slate-50/80 rounded-2xl transition-all duration-300 border border-transparent hover:border-slate-100 hover:shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)]">
-                         <div className="relative shrink-0">
-                           <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center font-semibold text-slate-600 border border-slate-200 shrink-0">
-                               {log.name.substring(0, 2).toUpperCase()}
-                           </div>
-                           <div className="absolute -bottom-1 -right-1 p-1 bg-white rounded-full shadow-sm">
-                             <div className={`p-1 rounded-full ${log.action === 'CHECK_IN' ? 'bg-emerald-500' : log.action === 'DENIED' ? 'bg-rose-500' : 'bg-slate-400'} text-white`}>
-                               {log.action === 'CHECK_IN' ? <LogIn className="w-3 h-3" /> : log.action === 'DENIED' ? <XCircle className="w-3 h-3" /> : <LogOut className="w-3 h-3" />}
-                             </div>
-                           </div>
+               {pendingApprovals.length === 0 ? (
+                 <p className="border-t border-border px-5 py-4 text-[14px] text-muted-foreground">No booking requests waiting.</p>
+               ) : (
+                 <ul className="border-t border-border divide-y divide-border max-h-[360px] overflow-y-auto">
+                   {pendingApprovals.map((app: any) => (
+                     <li key={app.id}>
+                       <Link href="/dashboard/approvals" className="flex items-center justify-between gap-3 px-5 py-3 hover:bg-muted/40 transition-colors">
+                         <div className="min-w-0">
+                           <p className="truncate text-[15px] font-medium text-foreground">{app.student}</p>
+                           <p className="truncate text-[13px] text-muted-foreground">{app.plan} · {app.time}</p>
                          </div>
-                         <div className="flex-1 pt-1 flex justify-between items-start">
-                           <div>
-                             <p className="text-[15px] leading-tight">
-                               <Link href={`/dashboard/students?search=${log.phone}`} className="font-semibold text-slate-900 hover:text-primary transition-colors line-clamp-1">{log.name}</Link>
-                             </p>
-                             <div className="flex items-center gap-2 mt-1.5">
-                               <span className="text-xs font-semibold text-slate-400">{log.time}</span>
-                             </div>
-                           </div>
-                           <div className={`px-2.5 py-1 rounded-full text-xs font-semibold shrink-0 ml-2 ${log.action === 'CHECK_IN' ? ' text-emerald-700' : log.action === 'DENIED' ? ' text-rose-700' : ' text-rose-700'}`}>
-                             {log.action === 'CHECK_IN' ? 'CHECK IN' : log.action === 'DENIED' ? 'DENIED' : 'CHECK OUT'}
-                           </div>
-                         </div>
-                       </div>
-                    ))}
-                  </div>
-                </div>
-            </div>
+                         <span className="shrink-0 text-[13px] font-medium text-primary">Review &rarr;</span>
+                       </Link>
+                     </li>
+                   ))}
+                 </ul>
+               )}
+            </section>
 
-            {/* Recent Activity */}
-            <div className="bg-white rounded-2xl shadow-sm border border-slate-200 flex flex-col min-h-[420px] max-h-[500px] overflow-hidden group relative">
-               <div className="px-8 py-6 border-b border-slate-100 flex justify-between items-center bg-white z-10">
-                   <h2 className="text-xl font-semibold text-slate-900 tracking-tight">Recent Bookings</h2>
-                </div>
-               <div className="p-0 flex-1 overflow-y-auto">
-                  <div className="divide-y divide-slate-100">
-                    {recentActivity.length === 0 && (
-                      <div className="p-6 text-sm text-slate-500 text-center">No recent activity</div>
-                    )}
-                    {recentActivity.map((activity: any) => (
-                      <div key={activity.id} className="flex items-center justify-between px-8 py-5 hover:bg-slate-50 transition-all duration-300 cursor-pointer group/item">
-                        <div className="flex items-center gap-4">
-                          <div className="relative shrink-0">
-                            <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center font-semibold text-slate-600 border border-slate-200 shrink-0">
-                                {activity.student.substring(0, 2).toUpperCase()}
-                            </div>
-                            <div className="absolute -bottom-1 -right-1 p-1 bg-white rounded-full shadow-sm">
-                              <div className="p-1 bg-primary text-white rounded-full"><UserPlus className="w-3 h-3" /></div>
-                            </div>
-                          </div>
-                          <div>
-                            <p className="text-[15px] leading-tight"><Link href={`/dashboard/students?search=${activity.phone}`} className="font-semibold text-slate-900 hover:text-primary transition-colors line-clamp-1">{activity.student}</Link> <span className="font-medium text-slate-500">enrolled</span></p>
-                            <p className="text-[13px] font-semibold text-primary mt-1">{activity.plan}</p>
-                          </div>
-                        </div>
-                        <div className="text-xs font-semibold text-slate-400 whitespace-nowrap ml-4">{activity.time}</div>
-                      </div>
-                    ))}
-                  </div>
+            {/* Live access: who came in or went out, newest first */}
+            <section className="bg-card border border-border rounded-xl shadow-sm flex flex-col overflow-hidden rise-in">
+              <div className="px-5 pt-4 pb-3 flex items-center justify-between">
+                <h2 className="text-[17px] font-semibold text-foreground tracking-tight flex items-center gap-2">
+                  <span className="relative flex h-2 w-2" aria-hidden="true">
+                    <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-60"></span>
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-600"></span>
+                  </span>
+                  Door activity
+                </h2>
+                <span className="text-[13px] text-muted-foreground">Today</span>
+              </div>
+              {liveAccess.length === 0 ? (
+                <p className="border-t border-border px-5 py-4 text-[14px] text-muted-foreground">No one has come in or gone out yet today.</p>
+              ) : (
+                <ul className="border-t border-border divide-y divide-border max-h-[420px] overflow-y-auto">
+                  {liveAccess.map((log: any) => (
+                    <li key={log.id} className="flex items-center gap-3 px-5 py-3">
+                      <span className="w-14 shrink-0 text-[13px] tabular-nums text-muted-foreground">{log.time}</span>
+                      <Link href={`/dashboard/students?search=${log.phone}`} className="min-w-0 flex-1 truncate text-[15px] font-medium text-foreground hover:text-primary">{log.name}</Link>
+                      <span className={`shrink-0 text-[13px] font-medium ${log.action === 'CHECK_IN' ? 'text-emerald-700' : log.action === 'DENIED' ? 'text-red-700' : 'text-muted-foreground'}`}>
+                        {log.action === 'CHECK_IN' ? 'Came in' : log.action === 'DENIED' ? 'Denied' : 'Went out'}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+
+            {/* Recent bookings */}
+            <section className="bg-card rounded-xl shadow-sm border border-border flex flex-col overflow-hidden rise-in">
+               <div className="px-5 pt-4 pb-3 flex justify-between items-center">
+                   <h2 className="text-[17px] font-semibold text-foreground tracking-tight">Recent bookings</h2>
+                   <Link href="/dashboard/students" className="text-[13px] font-medium text-muted-foreground hover:text-foreground">Students &rarr;</Link>
                </div>
-            </div>
+               {recentActivity.length === 0 ? (
+                 <p className="border-t border-border px-5 py-4 text-[14px] text-muted-foreground">No bookings yet.</p>
+               ) : (
+                 <ul className="border-t border-border divide-y divide-border max-h-[420px] overflow-y-auto">
+                   {recentActivity.map((activity: any) => (
+                     <li key={activity.id} className="flex items-center justify-between gap-3 px-5 py-3">
+                       <div className="min-w-0">
+                         <Link href={`/dashboard/students?search=${activity.phone}`} className="block truncate text-[15px] font-medium text-foreground hover:text-primary">{activity.student}</Link>
+                         <p className="truncate text-[13px] text-muted-foreground">{activity.plan}</p>
+                       </div>
+                       <span className="shrink-0 text-[13px] text-muted-foreground">{activity.time}</span>
+                     </li>
+                   ))}
+                 </ul>
+               )}
+            </section>
          </div>
 
       </div>
 
-      {/* Hardware Status & Live Activity Log */}
+      {/* Door readers and the full entry log */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Hardware Status */}
-        <div className="bg-card rounded-2xl border border-border shadow-sm p-6 lg:col-span-1 flex flex-col">
-          <h2 className="text-xl font-semibold text-foreground mb-4">Hardware Relays</h2>
-          <div className="space-y-4 flex-1">
-            {relays.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No relays configured for this library yet.</p>
-            ) : (
-              relays.map((relay: any) => {
+        <section className="bg-card rounded-xl border border-border shadow-sm flex flex-col overflow-hidden rise-in">
+          <div className="px-5 pt-4 pb-3 flex items-center justify-between">
+            <h2 className="text-[17px] font-semibold text-foreground tracking-tight">Door readers</h2>
+            <Link href="/dashboard/hardware" className="text-[13px] font-medium text-muted-foreground hover:text-foreground">Manage &rarr;</Link>
+          </div>
+          {relays.length === 0 ? (
+            <div className="border-t border-border px-5 py-4">
+              <p className="text-[14px] text-muted-foreground">No door reader is linked to this library yet.</p>
+              <Link href="/dashboard/hardware" className="mt-2 inline-block text-[14px] font-medium text-primary hover:underline">Link a door reader &rarr;</Link>
+            </div>
+          ) : (
+            <ul className="border-t border-border divide-y divide-border">
+              {relays.map((relay: any) => {
                 const isOffline = relay.status !== 'ONLINE';
                 const lastActive = Math.max(
                   relay.lastSeenAt ? new Date(relay.lastSeenAt).getTime() : 0,
                   relay.lastSync ? new Date(relay.lastSync).getTime() : 0
                 );
                 return (
-                  <div key={relay.id} className="p-4 border border-border rounded-xl flex items-center justify-between">
-                    <div>
-                      <p className="font-semibold text-sm text-foreground">Relay {relay.id.substring(0,6)}</p>
-                      <p className="text-xs text-muted-foreground mt-1">Tag: <span className="font-mono">{relay.nfcTagId}</span></p>
-                      <p className="text-xs text-muted-foreground mt-1">
-                        {!isOffline ? (
-                          <span className="text-success font-semibold flex items-center gap-1">
-                            <span className="w-1.5 h-1.5 rounded-full bg-success inline-block"></span> Live
-                          </span>
-                        ) : (
-                          `Last Seen: ${lastActive > 0 ? new Date(lastActive).toLocaleTimeString() : "Never"}`
-                        )}
+                  <li key={relay.id} className="flex items-center justify-between gap-3 px-5 py-3">
+                    <div className="min-w-0">
+                      <p className="text-[15px] font-medium text-foreground">Reader {relay.nfcTagId || relay.id.substring(0, 6)}</p>
+                      <p className="text-[13px] text-muted-foreground">
+                        {isOffline ? `Last seen ${lastActive > 0 ? new Date(lastActive).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : 'never'}` : 'Working now'}
                       </p>
                     </div>
-                    <div className="flex flex-col items-end">
-                      <span className="flex items-center gap-1.5 text-xs font-semibold uppercase">
-                        <span className={`w-2 h-2 rounded-full ${isOffline ? 'bg-destructive' : 'bg-success'}`} />
-                        <span className={isOffline ? 'text-destructive' : 'text-success'}>{isOffline ? 'OFFLINE' : 'ONLINE'}</span>
-                      </span>
-                    </div>
-                  </div>
-                )
-              })
-            )}
-          </div>
-        </div>
+                    <span className={`flex shrink-0 items-center gap-1.5 text-[13px] font-medium ${isOffline ? 'text-red-700' : 'text-emerald-700'}`}>
+                      <span className={`h-2 w-2 rounded-full ${isOffline ? 'bg-red-600' : 'bg-emerald-600'}`} aria-hidden="true" />
+                      {isOffline ? 'Offline' : 'Online'}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
 
-        {/* Live Activity Log */}
-        <div className="bg-card rounded-2xl border border-border shadow-sm lg:col-span-2 overflow-hidden flex flex-col h-[400px]">
-          <div className="p-4 md:p-6 border-b border-border bg-muted/20">
-            <h2 className="text-xl font-semibold text-foreground">Live Activity Log</h2>
+        <section className="bg-card rounded-xl border border-border shadow-sm lg:col-span-2 overflow-hidden flex flex-col rise-in" style={{ ['--rise-delay' as string]: '60ms' }}>
+          <div className="px-5 pt-4 pb-3 flex items-center justify-between">
+            <h2 className="text-[17px] font-semibold text-foreground tracking-tight">Entry log</h2>
+            <span className="text-[13px] text-muted-foreground">{logs.length === 1 ? '1 entry today' : `${logs.length} entries today`}</span>
           </div>
-          <div className="flex-1 overflow-y-auto">
-            {logs.length === 0 ? (
-              <div className="p-6 text-center text-muted-foreground text-sm">No recent activity</div>
-            ) : (
-              <table className="w-full text-left border-collapse">
-                <thead className="sticky top-0 bg-card border-b border-border z-10">
-                  <tr>
-                    <th className="p-4 text-xs font-semibold text-muted-foreground">Time</th>
-                    <th className="p-4 text-xs font-semibold text-muted-foreground">Student</th>
-                    <th className="p-4 text-xs font-semibold text-muted-foreground">Event</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {logs.map((log: any) => (
-                    <tr key={log.id} className="hover:bg-muted/30 transition-colors">
-                      <td className="p-4 text-sm text-muted-foreground">
-                        {new Date(log.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                        {log.isOfflineSync && <span className="block text-xs text-warning mt-0.5">Synced Offline</span>}
-                      </td>
-                      <td className="p-4 cursor-pointer hover:bg-muted/50 transition-colors" onClick={() => log.studentId && setProfileStudentId(log.studentId)}>
-                        <p className="font-medium text-sm text-foreground hover:underline">{log.student?.name || 'Unknown'}</p>
-                        {log.student?.uniqueId && <p className="text-xs font-mono text-muted-foreground">{log.student.uniqueId}</p>}
-                      </td>
-                      <td className="p-4">
-                        <span className={`text-xs font-semibold px-2 py-1 rounded ${
- log.status === 'CHECK_IN' ? ' text-green-700' : ' text-red-700'
- }`}>
-                          {log.status.replace('_', ' ')}
-                        </span>
-                        {log.reason && (log.status === 'DENIED') && (
-                          <span className="block mt-1 text-xs text-muted-foreground">
-                            {log.reason}
-                          </span>
-                        )}
-                        {log.reason?.startsWith("Unregistered RFID") && !/^Unregistered RFID:\s*0+$/i.test(log.reason) && (
-                          <button 
-                            onClick={() => setRfidTagToAssign(log.reason?.replace("Unregistered RFID:", "").trim() ?? null)}
-                            className="mt-1 block text-xs bg-primary text-primary-foreground font-semibold px-2 py-1 rounded-md hover:opacity-90"
-                          >
-                            Assign RFID
-                          </button>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-          </div>
-        </div>
+          {logs.length === 0 ? (
+            <p className="border-t border-border px-5 py-4 text-[14px] text-muted-foreground">No entries yet today. Scans at the door and the web scanner show up here.</p>
+          ) : (
+            <ul className="border-t border-border divide-y divide-border max-h-[420px] overflow-y-auto">
+              {logs.map((log: any) => (
+                <li key={log.id} className="flex items-start gap-3 px-5 py-3">
+                  <span className="w-14 shrink-0 pt-0.5 text-[13px] tabular-nums text-muted-foreground">
+                    {new Date(log.timestamp).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <button
+                      type="button"
+                      onClick={() => log.studentId && setProfileStudentId(log.studentId)}
+                      className="block max-w-full truncate text-left text-[15px] font-medium text-foreground hover:text-primary"
+                    >
+                      {log.student?.name || 'Unknown card or student'}
+                    </button>
+                    {log.reason && log.status === 'DENIED' && <p className="text-[13px] text-muted-foreground">{log.reason}</p>}
+                    {log.isOfflineSync && <p className="text-[13px] text-amber-700">Saved while the reader was offline</p>}
+                    {log.reason?.startsWith("Unregistered RFID") && !/^Unregistered RFID:\s*0+$/i.test(log.reason) && (
+                      <button
+                        onClick={() => setRfidTagToAssign(log.reason?.replace("Unregistered RFID:", "").trim() ?? null)}
+                        className="mt-1 text-[13px] font-medium text-primary hover:underline"
+                      >
+                        Assign this card to a student &rarr;
+                      </button>
+                    )}
+                  </div>
+                  <span className={`shrink-0 text-[13px] font-medium ${log.status === 'CHECK_IN' ? 'text-emerald-700' : log.status === 'DENIED' ? 'text-red-700' : 'text-muted-foreground'}`}>
+                    {log.status === 'CHECK_IN' ? 'Came in' : log.status === 'DENIED' ? 'Denied' : log.status === 'CHECK_OUT' ? 'Went out' : log.status.replace('_', ' ').toLowerCase()}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       </div>
 
       <StudentProfileModal 
