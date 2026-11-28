@@ -360,10 +360,10 @@ export default function LibrarianNotificationsView({
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-heading font-semibold text-foreground">
-            Student Notifications
+            Notifications
           </h1>
-          <p className="text-muted-foreground mt-1 text-sm">
-            Send instant alerts, operational announcements, and attendance notifications to students.
+          <p className="text-muted-foreground mt-1 text-[15px]">
+            Send a message to your students&rsquo; phones.
           </p>
         </div>
 
@@ -384,49 +384,42 @@ export default function LibrarianNotificationsView({
                 ))}
               </select>
             </div>
-          ) : (
-            selectedLib && (
-              <div className="flex items-center gap-2 bg-muted px-3 py-1.5 rounded-xl text-xs font-semibold text-muted-foreground">
-                <Building2 className="w-3.5 h-3.5 text-primary" />
-                <span>{selectedLib.name}</span>
-              </div>
-            )
-          )}
+          ) : null}
 
           {/* Tab Selector */}
-          <div className="flex items-center gap-1.5 bg-muted p-1 rounded-xl">
+          <div className="flex items-center gap-1 rounded-full bg-slate-50 p-1.5 shadow-inner">
             <button
               onClick={() => setActiveTab('compose')}
-              className={`px-3 py-1.5 rounded-lg font-medium text-xs transition-all ${
+              className={`px-4 py-2 rounded-full font-semibold text-sm transition-all ${
                 activeTab === 'compose'
-                  ? 'bg-card text-foreground shadow-xs'
-                  : 'text-muted-foreground hover:text-foreground'
+                  ? 'bg-white text-foreground shadow-sm ring-1 ring-slate-200/50'
+                  : 'text-slate-500 hover:text-slate-800'
               }`}
             >
-              Compose
+              New message
             </button>
             <button
               onClick={() => {
                 setActiveTab('history');
                 refreshHistory();
               }}
-              className={`px-3 py-1.5 rounded-lg font-medium text-xs transition-all flex items-center gap-1 ${
+              className={`px-4 py-2 rounded-full font-semibold text-sm transition-all flex items-center gap-1.5 ${
                 activeTab === 'history'
-                  ? 'bg-card text-foreground shadow-xs'
-                  : 'text-muted-foreground hover:text-foreground'
+                  ? 'bg-white text-foreground shadow-sm ring-1 ring-slate-200/50'
+                  : 'text-slate-500 hover:text-slate-800'
               }`}
             >
-              <Clock className="w-3.5 h-3.5" /> History
+              Sent
             </button>
             <button
               onClick={() => setActiveTab('settings')}
-              className={`px-3 py-1.5 rounded-lg font-medium text-xs transition-all flex items-center gap-1 ${
+              className={`px-4 py-2 rounded-full font-semibold text-sm transition-all flex items-center gap-1.5 ${
                 activeTab === 'settings'
-                  ? 'bg-card text-foreground shadow-xs'
-                  : 'text-muted-foreground hover:text-foreground'
+                  ? 'bg-white text-foreground shadow-sm ring-1 ring-slate-200/50'
+                  : 'text-slate-500 hover:text-slate-800'
               }`}
             >
-              <Smartphone className="w-3.5 h-3.5" /> Push Settings
+              Phone alerts
             </button>
           </div>
         </div>
@@ -458,114 +451,14 @@ export default function LibrarianNotificationsView({
       {/* TAB 1: COMPOSE */}
       {activeTab === 'compose' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          {/* Form Side (7 cols) */}
+          {/* Composer: 1 who, 2 what, 3 when (right column) */}
           <div className="lg:col-span-7 space-y-6">
-            <div className="bg-card border border-border rounded-2xl p-6 shadow-sm space-y-5">
-              <h2 className="text-xl font-semibold flex items-center gap-2 text-foreground">
-                <Send className="w-5 h-5 text-primary" /> Create Notification
-              </h2>
-
-              {/* Title */}
-              <div className="space-y-1.5">
-                <div className="flex justify-between items-center text-sm font-medium">
-                  <label htmlFor="lib-title">Title</label>
-                  <span className={`text-xs ${title.length > 200 ? 'text-destructive' : 'text-muted-foreground'}`}>
-                    {title.length}/200
-                  </span>
-                </div>
-                <input
-                  id="lib-title"
-                  type="text"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder="e.g. Silent Zone Air Conditioning Update"
-                  maxLength={200}
-                  className="w-full px-4 py-2.5 rounded-xl border border-input bg-background focus:outline-none focus:ring-2 focus:ring-primary text-sm"
-                />
-              </div>
-
-              {/* Category */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                {['INFO', 'WARNING', 'SUCCESS', 'EXPIRING'].map((cat) => (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => setType(cat)}
-                    className={`py-2 px-3 rounded-xl border text-xs font-semibold transition-all ${
- type === cat
- ? 'border-primary text-primary'
- : 'border-border bg-background text-muted-foreground hover:bg-muted'
- }`}
-                  >
-                    {cat}
-                  </button>
-                ))}
-              </div>
-
-              {/* Message */}
-              <div className="space-y-1.5">
-                <div className="flex justify-between items-center text-sm font-medium">
-                  <label htmlFor="lib-msg">Message</label>
-                  <span className={`text-xs ${message.length > 2000 ? 'text-destructive' : 'text-muted-foreground'}`}>
-                    {message.length}/2000
-                  </span>
-                </div>
-                <textarea
-                  id="lib-msg"
-                  rows={4}
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Provide essential details to your students clearly..."
-                  maxLength={2000}
-                  className="w-full px-4 py-2.5 rounded-xl border border-input bg-background focus:outline-none focus:ring-2 focus:ring-primary text-sm resize-y"
-                />
-              </div>
-
-              {/* Navigation Action URL */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-1.5">
-                  <label className="text-sm font-medium" htmlFor="lib-action-label">
-                    Action Label (Optional)
-                  </label>
-                  <input
-                    id="lib-action-label"
-                    type="text"
-                    value={actionLabel}
-                    onChange={(e) => setActionLabel(e.target.value)}
-                    placeholder="e.g. Check Desk"
-                    maxLength={60}
-                    className="w-full px-4 py-2 rounded-xl border border-input bg-background focus:outline-none focus:ring-2 focus:ring-primary text-sm"
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-sm font-medium" htmlFor="lib-action-url">
-                    Internal Route (Optional)
-                  </label>
-                  <input
-                    id="lib-action-url"
-                    type="text"
-                    value={actionUrl}
-                    onChange={(e) => setActionUrl(e.target.value)}
-                    placeholder="e.g. /student/dashboard"
-                    maxLength={500}
-                    className="w-full px-4 py-2 rounded-xl border border-input bg-background focus:outline-none focus:ring-2 focus:ring-primary text-sm"
-                  />
-                  {actionUrl && !actionUrl.startsWith('/') && (
-                    <p className="text-xs text-destructive flex items-center gap-1 mt-1">
-                      <AlertTriangle className="w-3.5 h-3.5" /> Must begin with a leading &apos;/&apos;
-                    </p>
-                  )}
-                </div>
-              </div>
-
+            <div className="bg-card border border-border rounded-xl p-6 shadow-sm space-y-5 rise-in">
               {/* Audience Mode */}
-              <div className="space-y-3 pt-2 border-t border-border">
+              <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <label className="text-sm font-semibold flex items-center gap-2">
-                    <Users className="w-4 h-4 text-primary" /> Target Audience
-                  </label>
-                  <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                  <h2 className="text-[17px] font-semibold text-foreground"><span className="mr-2 text-muted-foreground tabular-nums">1</span>Who should get it?</h2>
+                  <div className="hidden">
                     <span className="flex items-center gap-1">
                       <Users className="w-3.5 h-3.5 text-primary" /> Members: {audienceCounts.allStudentsCount}
                     </span>
@@ -579,23 +472,23 @@ export default function LibrarianNotificationsView({
                   {[
                     {
                       id: 'ALL_LIBRARY_STUDENTS',
-                      label: 'All Library Students',
-                      desc: `All ${audienceCounts.allStudentsCount} active booking members`,
+                      label: 'All students',
+                      desc: `${audienceCounts.allStudentsCount} with an active plan`,
                     },
                     {
                       id: 'CURRENTLY_CHECKED_IN',
-                      label: 'Currently Checked-In',
-                      desc: `${audienceCounts.checkedInCount} students presently inside`,
+                      label: 'Students inside now',
+                      desc: `${audienceCounts.checkedInCount} checked in right now`,
                     },
                     {
                       id: 'SELECTED_STUDENTS',
-                      label: 'Select Multiple Students',
-                      desc: 'Choose custom students via search',
+                      label: 'Pick students',
+                      desc: 'Search and choose several',
                     },
                     {
                       id: 'INDIVIDUAL_STUDENT',
-                      label: 'Individual Student',
-                      desc: 'Target one specific student',
+                      label: 'One student',
+                      desc: 'Search for one student',
                     },
                   ].map((aud) => (
                     <button
@@ -620,6 +513,122 @@ export default function LibrarianNotificationsView({
                   ))}
                 </div>
               </div>
+            </div>
+
+            <div className="bg-card border border-border rounded-xl p-6 shadow-sm space-y-5 rise-in" style={{ ['--rise-delay' as string]: '60ms' }}>
+              <h2 className="text-[17px] font-semibold text-foreground"><span className="mr-2 text-muted-foreground tabular-nums">2</span>What do you want to say?</h2>
+              {/* Kind of message */}
+              <div className="space-y-1.5">
+                <span className="text-sm font-medium">Kind</span>
+                <div role="radiogroup" aria-label="Kind of message" className="flex w-full flex-wrap gap-1 rounded-full bg-slate-50 p-1.5 shadow-inner">
+                  {[
+                    { id: 'INFO', label: 'Update' },
+                    { id: 'WARNING', label: 'Important' },
+                    { id: 'SUCCESS', label: 'Good news' },
+                    { id: 'EXPIRING', label: 'Plan ending' },
+                  ].map((cat) => (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={type === cat.id}
+                      onClick={() => setType(cat.id)}
+                      className={`flex-1 rounded-full px-3 py-2 text-sm font-semibold whitespace-nowrap transition-all ${
+                        type === cat.id ? 'bg-white text-foreground shadow-sm ring-1 ring-slate-200/50' : 'text-slate-500 hover:text-slate-800'
+                      }`}
+                    >
+                      {cat.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Title */}
+              <div className="space-y-1.5">
+                <div className="flex justify-between items-center text-sm font-medium">
+                  <label htmlFor="lib-title">Title</label>
+                  <span className={`text-xs ${title.length > 200 ? 'text-destructive' : 'text-muted-foreground'}`}>
+                    {title.length}/200
+                  </span>
+                </div>
+                <input
+                  id="lib-title"
+                  type="text"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="e.g. AC in the silent zone is fixed"
+                  maxLength={200}
+                  className="w-full px-4 py-2.5 rounded-xl border border-input bg-background focus:outline-none focus:ring-2 focus:ring-primary text-sm"
+                />
+              </div>
+
+              {/* Message */}
+              <div className="space-y-1.5">
+                <div className="flex justify-between items-center text-sm font-medium">
+                  <label htmlFor="lib-msg">Message</label>
+                  <span className={`text-xs ${message.length > 2000 ? 'text-destructive' : 'text-muted-foreground'}`}>
+                    {message.length}/2000
+                  </span>
+                </div>
+                <textarea
+                  id="lib-msg"
+                  rows={4}
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  placeholder="Write what students need to know, in one or two short lines."
+                  maxLength={2000}
+                  className="w-full px-4 py-2.5 rounded-xl border border-input bg-background focus:outline-none focus:ring-2 focus:ring-primary text-sm resize-y"
+                />
+              </div>
+
+              {/* Optional button inside the notification */}
+              <details className="group rounded-xl border border-border px-4 py-3">
+                <summary className="cursor-pointer list-none text-sm font-medium text-foreground flex items-center justify-between">
+                  Add a button (optional)
+                  <span className="text-muted-foreground transition-transform group-open:rotate-90">&rsaquo;</span>
+                </summary>
+                <div className="mt-3">
+              {/* Navigation Action URL */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label className="text-sm font-medium" htmlFor="lib-action-label">
+                    Button text
+                  </label>
+                  <input
+                    id="lib-action-label"
+                    type="text"
+                    value={actionLabel}
+                    onChange={(e) => setActionLabel(e.target.value)}
+                    placeholder="e.g. See my seat"
+                    maxLength={60}
+                    className="w-full px-4 py-2 rounded-xl border border-input bg-background focus:outline-none focus:ring-2 focus:ring-primary text-sm"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-sm font-medium" htmlFor="lib-action-url">
+                    Opens page
+                  </label>
+                  <input
+                    id="lib-action-url"
+                    type="text"
+                    value={actionUrl}
+                    onChange={(e) => setActionUrl(e.target.value)}
+                    placeholder="e.g. /student/dashboard"
+                    maxLength={500}
+                    className="w-full px-4 py-2 rounded-xl border border-input bg-background focus:outline-none focus:ring-2 focus:ring-primary text-sm"
+                  />
+                  {actionUrl && !actionUrl.startsWith('/') && (
+                    <p className="text-xs text-destructive flex items-center gap-1 mt-1">
+                      <AlertTriangle className="w-3.5 h-3.5" /> Must begin with a leading &apos;/&apos;
+                    </p>
+                  )}
+                </div>
+              </div>
+
+                </div>
+              </details>
+
             </div>
           </div>
 
@@ -801,23 +810,35 @@ export default function LibrarianNotificationsView({
               </div>
             )}
 
-            {/* Delivery Summary & Action Button */}
-            <div className="bg-card border border-border rounded-2xl p-6 shadow-sm space-y-4">
-              <h3 className="font-semibold text-base flex items-center gap-2">
-                <Info className="w-4 h-4 text-primary" /> Summary
-              </h3>
+            {/* Live preview of what students will see */}
+            <div className="rounded-xl border border-border bg-slate-950 p-5 shadow-sm rise-in">
+              <p className="text-[12px] text-white/60">What students will see</p>
+              <div className="mt-3 rounded-xl bg-white p-4 shadow-lg">
+                <div className="flex items-center gap-2 text-[12px] text-slate-500">
+                  <span className="font-semibold text-slate-900">FocusX</span>
+                  <span>· {selectedLib?.name || 'Your library'} · now</span>
+                </div>
+                <p className="mt-1.5 text-[15px] font-semibold text-slate-900 break-words">{title || 'Your title appears here'}</p>
+                <p className="mt-0.5 text-[14px] text-slate-600 break-words line-clamp-4">{message || 'Your message appears here.'}</p>
+                {actionLabel && <p className="mt-2 text-[14px] font-semibold text-primary">{actionLabel} &rarr;</p>}
+              </div>
+            </div>
+
+            {/* Step 3: when, and send */}
+            <div className="bg-card border border-border rounded-xl p-6 shadow-sm space-y-4 lg:sticky lg:top-6">
+              <h2 className="text-[17px] font-semibold text-foreground"><span className="mr-2 text-muted-foreground tabular-nums">3</span>When should it go?</h2>
 
               <div className="space-y-2 text-xs">
                 <div className="flex justify-between py-1.5 border-b border-border">
-                  <span className="text-muted-foreground">Target Library</span>
+                  <span className="text-muted-foreground">Library</span>
                   <span className="font-semibold">{selectedLib?.name || 'Selected'}</span>
                 </div>
                 <div className="flex justify-between py-1.5 border-b border-border">
                   <span className="text-muted-foreground">Audience</span>
-                  <span className="font-semibold">{audienceMode.replace(/_/g, ' ')}</span>
+                  <span className="font-semibold">{({ ALL_LIBRARY_STUDENTS: 'All students', CURRENTLY_CHECKED_IN: 'Students inside now', SELECTED_STUDENTS: 'Picked students', INDIVIDUAL_STUDENT: 'One student' } as Record<string, string>)[audienceMode] ?? audienceMode}</span>
                 </div>
                 <div className="flex justify-between py-1.5 border-b border-border">
-                  <span className="text-muted-foreground">Estimated Recipients</span>
+                  <span className="text-muted-foreground">Goes to</span>
                   <span className="font-semibold text-primary">
                     {audienceMode === 'ALL_LIBRARY_STUDENTS'
                       ? `${audienceCounts.allStudentsCount} Students`
@@ -830,9 +851,7 @@ export default function LibrarianNotificationsView({
 
               {/* Send Now vs Schedule Later */}
               <div className="pt-2 border-t border-border space-y-3">
-                <label className="text-xs font-semibold text-foreground block">
-                  Dispatch Schedule
-                </label>
+
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
@@ -843,7 +862,7 @@ export default function LibrarianNotificationsView({
                         : 'bg-muted/50 border-border text-muted-foreground hover:bg-muted'
                     }`}
                   >
-                    Send Now
+                    Now
                   </button>
                   <button
                     type="button"
@@ -854,7 +873,7 @@ export default function LibrarianNotificationsView({
                         : 'bg-muted/50 border-border text-muted-foreground hover:bg-muted'
                     }`}
                   >
-                    <Clock className="w-3.5 h-3.5" /> Schedule Later
+                    <Clock className="w-3.5 h-3.5" /> Later
                   </button>
                 </div>
 
@@ -874,9 +893,7 @@ export default function LibrarianNotificationsView({
                       <span>(Saved in UTC)</span>
                     </div>
 
-                    <div className="text-xs text-amber-600 p-2 rounded-lg border mt-1">
-                      <span className="font-semibold">Note:</span> Background worker runs hourly on Vercel (`0 * * * *`). Scheduled notifications dispatch at the earliest cron pass after the selected threshold.
-                    </div>
+                    <p className="text-xs text-muted-foreground">Scheduled messages go out within an hour of the time you pick.</p>
 
                     {scheduledDateTime && (
                       <div className="mt-2 p-2 border rounded-lg text-xs space-y-1">
