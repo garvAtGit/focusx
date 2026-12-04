@@ -19,6 +19,12 @@ export type AttendanceIntent = {
    * opened over Bluetooth at the time).
    */
   isOfflineSync?: boolean;
+  /**
+   * false = record the event against relayId without queueing a door command.
+   * v6 readers do not poll pendingCommand, and a stale command must not open a
+   * door if that relay is later flashed back to firmware that does. Default true.
+   */
+  openDoor?: boolean;
 };
 
 export async function processAttendanceIntent(intent: AttendanceIntent) {
@@ -223,7 +229,7 @@ export async function processAttendanceIntent(intent: AttendanceIntent) {
     }
 
     // Never open a door for an event synced after the fact.
-    if (relayId && !intent.isOfflineSync) {
+    if (relayId && !intent.isOfflineSync && intent.openDoor !== false) {
       const command = txResult.newStatus === "CHECK_IN" ? "open_in" : "open_out";
       try {
         await prisma.relay.update({

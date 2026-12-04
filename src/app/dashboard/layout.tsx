@@ -65,6 +65,7 @@ async function DashboardAuthWrapper({ children }: { children: ReactNode }) {
         '/dashboard/plans',
         '/dashboard/approvals',
         '/dashboard/scanner',
+        '/dashboard/check-in-code',
         '/dashboard/hardware',
         '/dashboard/tickets',
         '/dashboard/staff',
@@ -87,7 +88,7 @@ async function DashboardAuthWrapper({ children }: { children: ReactNode }) {
         resolution.permissions.includes('attendance.view') ||
         resolution.permissions.includes('attendance.manage')
       ) {
-        allowedRoutes.push('/dashboard/scanner');
+        allowedRoutes.push('/dashboard/scanner', '/dashboard/check-in-code');
       }
       if (resolution.permissions.includes('hardware.view')) allowedRoutes.push('/dashboard/hardware');
       if (resolution.permissions.includes('staff.view')) allowedRoutes.push('/dashboard/staff');
@@ -96,7 +97,7 @@ async function DashboardAuthWrapper({ children }: { children: ReactNode }) {
       if (resolution.permissions.includes('rules.view')) allowedRoutes.push('/dashboard/rules');
   } else if (session.role === 'RECEPTIONIST') {
     // Safe fallback for legacy receptionists
-    allowedRoutes.push('/dashboard', '/dashboard/students', '/dashboard/history', '/dashboard/notifications', '/dashboard/queries', '/dashboard/inquiries', '/dashboard/tickets', '/dashboard/approvals', '/dashboard/scanner');
+    allowedRoutes.push('/dashboard', '/dashboard/students', '/dashboard/history', '/dashboard/notifications', '/dashboard/queries', '/dashboard/inquiries', '/dashboard/tickets', '/dashboard/approvals', '/dashboard/scanner', '/dashboard/check-in-code');
   }
 
   const isVisible = (href: string) => allowedRoutes.includes(href);

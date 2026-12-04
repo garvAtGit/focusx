@@ -9,6 +9,7 @@ import { Loader2, ShieldCheck, CalendarDays, Lock, LayoutGrid, RefreshCw, Histor
 import { AttendanceCalendar } from "./AttendanceCalendar"
 import type { Prisma } from "@prisma/client"
 import type { LibrarianStudentBasicDTO } from "@/lib/student-serializer"
+import { isUnpaidRequest } from "@/lib/membership-status"
 
 interface StudentProfileModalProps {
   studentId: string | null;
@@ -110,7 +111,16 @@ export function StudentProfileModal({ studentId, open, onOpenChange, onChangeSea
     }).format(new Date(isoString));
   }
 
-  const currentBooking = profileStudent?.bookings?.[0]; // Assuming bookings are ordered by desc
+  // Bookings arrive newest first. The plan that matters is the running (or
+  // paused) one; failing that, the newest membership. An unpaid request is
+  // shown only when the student has never had a membership here.
+  const currentBooking = useMemo(() => {
+    const all = profileStudent?.bookings ?? [];
+    const nowMs = Date.now();
+    return all.find((b) => b.status === 'CONFIRMED' && (b.isPaused || new Date(b.endTime).getTime() >= nowMs))
+      ?? all.find((b) => !isUnpaidRequest(b))
+      ?? all[0];
+  }, [profileStudent]);
 
   const allLogs = React.useMemo(() => {
     if (!profileStudent) return [];
@@ -265,7 +275,7 @@ export function StudentProfileModal({ studentId, open, onOpenChange, onChangeSea
                               <span className="text-xs font-semibold mt-1 opacity-80">Days</span>
                             </div>
                           ) : currentBooking.status === 'CANCELLED' ? (
-                            <div className="text-sm font-semibold px-4 py-2 rounded-xl bg-card text-rose-700 border border-border">Revoked</div>
+                            <div className="text-sm font-semibold px-4 py-2 rounded-xl bg-card text-rose-700 border border-border">{isUnpaidRequest(currentBooking) ? 'Not paid' : 'Revoked'}</div>
                           ) : currentBooking.isPaused ? (
                             <div className="text-sm font-semibold px-4 py-2 rounded-xl bg-card text-amber-700 border border-border">Paused</div>
                           ) : (

@@ -1349,24 +1349,24 @@ export function LibraryClient({
             <div className="flex flex-col gap-3 pb-6">
               <button
                 onClick={() => {
-                  setPaymentMode("ONLINE");
-                  setShowPaymentSheet(false);
-                  setTimeout(() => handleCheckout("ONLINE"), 100);
-                }}
-                className="w-full py-3.5 px-4 bg-primary text-primary-foreground rounded-xl font-semibold text-base hover:bg-primary/90 transition-colors flex justify-between items-center"
-              >
-                <span>Pay online now</span>
-                <span className="bg-primary-foreground/20 px-2 py-1 rounded text-sm font-semibold tabular-nums">₹{totalAmount.toFixed(0)}</span>
-              </button>
-              <button
-                onClick={() => {
                   setPaymentMode("RECEPTION");
                   setShowPaymentSheet(false);
                   setTimeout(() => handleCheckout("RECEPTION"), 100);
                 }}
-                className="w-full py-3.5 px-4 bg-card text-foreground border border-border rounded-xl font-semibold text-base hover:bg-muted transition-colors flex justify-between items-center"
+                className="w-full py-3.5 px-4 bg-primary text-primary-foreground rounded-xl font-semibold text-base hover:bg-primary/90 transition-colors flex justify-between items-center"
               >
                 <span>Pay at reception (cash or online)</span>
+                <span className="bg-primary-foreground/20 px-2 py-1 rounded text-sm font-semibold tabular-nums">₹{totalAmount.toFixed(0)}</span>
+              </button>
+              <button
+                onClick={() => {
+                  setPaymentMode("ONLINE");
+                  setShowPaymentSheet(false);
+                  setTimeout(() => handleCheckout("ONLINE"), 100);
+                }}
+                className="w-full py-3.5 px-4 bg-card text-foreground border border-border rounded-xl font-semibold text-base hover:bg-muted transition-colors flex justify-between items-center"
+              >
+                <span>Pay online now</span>
               </button>
             </div>
           </SheetContent>

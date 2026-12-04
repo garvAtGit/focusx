@@ -323,13 +323,13 @@ export default function AddLockerModal({
                 type="button"
                 disabled={!selectedLockerId || isSubmitting}
                 onClick={() => handleConfirmLocker("RECEPTION")}
-                className="flex-1 py-3 px-4 rounded-2xl bg-background border border-border hover:bg-muted font-semibold text-xs text-foreground transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5 shadow-sm"
+                className="flex-1 py-3 px-4 rounded-2xl bg-primary text-primary-foreground font-semibold text-xs hover:opacity-90 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5 shadow-md"
               >
                 {isSubmitting ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
                 ) : (
                   <>
-                    <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                    <ShieldCheck className="w-4 h-4" />
                     <span>Pay at Reception {proratedCalculation ? `(₹${proratedCalculation.totalCost})` : ""}</span>
                   </>
                 )}
@@ -339,7 +339,7 @@ export default function AddLockerModal({
                 type="button"
                 disabled={!selectedLockerId || isSubmitting}
                 onClick={() => handleConfirmLocker("ONLINE")}
-                className="flex-1 py-3 px-4 rounded-2xl bg-primary text-primary-foreground font-semibold text-xs hover:opacity-90 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5 shadow-md"
+                className="flex-1 py-3 px-4 rounded-2xl bg-background border border-border hover:bg-muted font-semibold text-xs text-foreground transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5 shadow-sm"
               >
                 {isSubmitting ? (
                   <Loader2 className="w-4 h-4 animate-spin" />

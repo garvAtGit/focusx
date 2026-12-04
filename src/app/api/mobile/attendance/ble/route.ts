@@ -4,6 +4,7 @@ import { adminAuth } from '@/lib/firebase/firebaseAdmin';
 import prisma from "@/lib/prisma";
 import { processAttendanceIntent } from '@/lib/attendance-core';
 import { authFailureResponse } from '@/lib/mobile-request';
+import { resolveRelay } from '@/lib/hardware-resolver';
 
 /** How long an offline check-in may wait on the phone before it is refused. */
 const OFFLINE_MAX_AGE_MS = 12 * 60 * 60 * 1000;
@@ -14,18 +15,40 @@ export async function GET(req: Request) {
     const readerId = url.searchParams.get('readerId');
     if (!readerId) return NextResponse.json({ error: 'Missing readerId' }, { status: 400 });
     
-    const relay = await prisma.relay.findUnique({
-      where: { bleReaderId: readerId },
-      include: { library: { select: { id: true, name: true } } }
-    });
+    const relay = await resolveRelay(readerId, { includeLibrary: true });
 
-    if (!relay) {
+    if (!relay || !relay.library) {
       return NextResponse.json({ error: 'Reader not mapped' }, { status: 404 });
+    }
+
+    // Optional user status if authenticated
+    let isCheckedIn: boolean | undefined = undefined;
+    const authHeader = req.headers.get('Authorization');
+    if (authHeader?.startsWith('Bearer ')) {
+      try {
+        const token = authHeader.split('Bearer ')[1];
+        const decodedToken = await adminAuth?.verifyIdToken(token);
+        if (decodedToken?.uid) {
+          const user = await prisma.user.findUnique({
+            where: { authId: decodedToken.uid },
+            select: { id: true }
+          });
+          if (user) {
+            const lastLog = await prisma.checkinLog.findFirst({
+              where: { studentId: user.id, libraryId: relay.libraryId },
+              orderBy: { timestamp: 'desc' },
+              select: { status: true }
+            });
+            isCheckedIn = lastLog?.status === 'CHECK_IN';
+          }
+        }
+      } catch {}
     }
 
     return NextResponse.json({
       libraryId: relay.library.id,
-      name: relay.library.name
+      name: relay.library.name,
+      ...(isCheckedIn !== undefined ? { isCheckedIn } : {})
     });
   } catch (error) {
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
@@ -75,11 +98,9 @@ export async function POST(req: Request) {
     }
 
     // Resolve Canonical Reader Identity
-    const relay = await prisma.relay.findUnique({
-      where: { bleReaderId: readerId }
-    });
+    const relay = await resolveRelay(readerId, { includeLibrary: true });
 
-    if (!relay) {
+    if (!relay || !relay.libraryId) {
       return NextResponse.json({ 
         error: 'Reader not mapped to any library', 
         code: 'UNKNOWN_READER' 
@@ -99,8 +120,20 @@ export async function POST(req: Request) {
     });
 
     if (!result.success) {
+      // Self-heal: If client is out of sync and attempts an action matching their current state
+      // (e.g. checking out when already checked out, or checking in when already checked in),
+      // acknowledge 200 with the active status so the mobile client can cleanly align its state
+      // instead of looping in a rejection storm.
+      if (result.code === 'ALREADY_CHECKED_IN' || result.code === 'ALREADY_CHECKED_OUT') {
+        return NextResponse.json({
+          success: true,
+          status: result.code === 'ALREADY_CHECKED_IN' ? 'CHECK_IN' : 'CHECK_OUT',
+          message: result.code
+        });
+      }
+
       // Map business failures to 409 Conflict per requirements for state conflicts
-      const status = result.code === 'ALREADY_CHECKED_IN' || result.code === 'ALREADY_CHECKED_OUT' || result.code === 'STALE_OFFLINE_EVENT' ? 409 : 403;
+      const status = result.code === 'STALE_OFFLINE_EVENT' ? 409 : 403;
       return NextResponse.json({ 
         error: result.error, 
         code: result.code 

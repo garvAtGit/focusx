@@ -1,0 +1,28 @@
+# Work log
+
+Every change an AI session (or anyone) makes goes here, newest first: what changed, where, and whether it is live.
+
+## 2026-12-04: Check-in code on the librarian dashboard (Claude)
+- **Added:** a "Check-in code" page under Space in the sidebar, with a rotating 6-digit code plus QR that refreshes every 30 seconds and a full-screen mode.
+  - Staff with attendance access only.
+  - Students type or scan it in the app. Bluetooth check-in is unchanged.
+- **Files:**
+  - `src/app/dashboard/check-in-code/*`
+  - `src/app/api/dashboard/check-in-code/route.ts`
+  - `src/lib/reader-v6/service.ts` and `keys.ts`
+  - nav, layout and permissions registry
+  - `prisma/schema.prisma` (`LibraryDeskCode`)
+  - tests in `tests/reader-v6.test.ts`
+- **Also committed:** the reader v6 server (`src/lib/reader-v6`, `/api/hardware/v6/*`, `/api/admin/readers/v6/*`, `/api/mobile/reader/*`).
+- **Database:** these migrations were applied to production:
+  - `20261129120000_reader_v6`
+  - `20261130120000_reader_v6_ota`
+  - `20261204120000_desk_code`
+
+  `READER_V6_KEK` is set in Vercel.
+- **Live:** deployed from this folder at about 13:20 UTC. Smoke checks passed: health 200, the page loads, and the APIs return 401 when signed out.
+- **Incident:** an earlier deploy at about 11:55 UTC came from a copy without the owner's payment edits. It was rolled back after about 15 minutes, then everything was combined and redeployed. Reception and payment bookings from that window are worth a check.
+- **Owner's work in progress committed in the same change:**
+  - payment and booking changes (`booking-authority.ts`, the Razorpay routes, `membership-status.ts`)
+  - V5 firmware edits, in which the reed (door contact) sensor is **temporarily disabled**
+- **Backup** of the files overwritten when copying: `../dashboard-backup-before-checkin-code-20261204/`.

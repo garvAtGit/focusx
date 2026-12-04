@@ -15,6 +15,7 @@ import {
   Cpu,
   Bell,
   History,
+  KeyRound,
 } from "lucide-react";
 
 export type DashboardNavLink = {
@@ -70,6 +71,7 @@ export const DASHBOARD_NAV: DashboardNavSection[] = [
     label: "Space",
     links: [
       { label: "Seats & lockers", href: "/dashboard/seats", routes: ["/dashboard/seats"], icon: <Grid /> },
+      { label: "Check-in code", href: "/dashboard/check-in-code", routes: ["/dashboard/check-in-code"], icon: <KeyRound /> },
       { label: "Web scanner", href: "/dashboard/scanner", routes: ["/dashboard/scanner"], icon: <ScanLine /> },
       { label: "Hardware", href: "/dashboard/hardware", routes: ["/dashboard/hardware"], icon: <Cpu /> },
       { label: "Automations", href: "/dashboard/rules", routes: ["/dashboard/rules"], icon: <Zap /> },
