@@ -241,23 +241,26 @@ inline bool v4CheckWiegand(int readerNum, char* outHex, size_t maxLen, uint32_t 
   rCount = 0;
   taskEXIT_CRITICAL(&wMux);
 
-  if (count < 8) return false; // Glitch
+  if (count < 8 || bits == 0) return false; // Glitch or line held low / all zeros
 
   uint32_t cardData = 0;
   if (count == 26) {
     cardData = (uint32_t)((bits >> 1) & 0xFFFFFF);
     outDec = (uint32_t)((bits >> 1) & 0xFFFF);
+    if (cardData == 0 || outDec == 0) return false;
     snprintf(outHex, maxLen, "%06X", (unsigned int)cardData);
   } else if (count == 34) {
     cardData = (uint32_t)((bits >> 1) & 0xFFFFFFFF);
     outDec = cardData;
+    if (cardData == 0) return false;
     snprintf(outHex, maxLen, "%08X", (unsigned int)cardData);
   } else {
     cardData = (uint32_t)(bits & 0xFFFFFFFF);
     outDec = cardData;
+    if (cardData == 0) return false;
     snprintf(outHex, maxLen, "%08X", (unsigned int)cardData);
   }
-  return true;
+  return (cardData != 0);
 }
 
 // --- RDM6300 125kHz UART Reader ---
@@ -298,9 +301,10 @@ inline bool v4CheckRDM6300(char* outHex, size_t maxLen) {
 // --- Reed Switch ---
 inline void v4InitReedSwitch() {
   pinMode(PIN_REED, INPUT_PULLUP);
-  Serial.println("[REED] MC-38 contact armed on GPIO 9 (INPUT_PULLUP)");
+  Serial.println("[REED] MC-38 contact armed on GPIO 9 (INPUT_PULLUP) [TEMPORARILY DISABLED]");
 }
 
 inline bool v4IsDoorOpen() {
-  return digitalRead(PIN_REED) == HIGH;
+  // Temporarily disabled per user request: always report door closed (false) to prevent breach alarm
+  return false;
 }

@@ -1,6 +1,7 @@
 import crypto from "crypto"
-import { NextResponse, type NextRequest } from "next/server"
+import { after, NextResponse, type NextRequest } from "next/server"
 import prisma from "@/lib/prisma"
+import { isRecentCheckout, reconcileMobilePayment } from "@/lib/mobile-payment-recovery"
 
 function getAppUrl(req: NextRequest): string {
   const configured = process.env.NEXT_PUBLIC_APP_URL
@@ -62,7 +63,12 @@ export async function GET(req: NextRequest) {
     select: {
       referenceId: true,
       providerLinkId: true,
+      providerOrderId: true,
       status: true,
+      holdExpiresAt: true,
+      expectedAmountPaise: true,
+      currency: true,
+      createdAt: true,
     },
   })
   if (!intent || (intent.providerLinkId && intent.providerLinkId !== linkId)) {
@@ -77,6 +83,13 @@ export async function GET(req: NextRequest) {
       `${appUrl}/student/payment/${encodeURIComponent(intent.referenceId)}`,
       { status: 303 },
     )
+  }
+
+  // Confirm the booking straight after the redirect instead of waiting for
+  // the webhook, using Razorpay's own record of the payment. Best-effort: the
+  // webhook and the status page still confirm it if this fails.
+  if (intent.providerLinkId === linkId && isRecentCheckout(intent.createdAt)) {
+    after(() => reconcileMobilePayment({ ...intent, holdExpiresAt: null }).catch(() => undefined))
   }
 
   return NextResponse.redirect(

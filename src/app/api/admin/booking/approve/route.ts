@@ -15,7 +15,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { bookingId, paymentMethod, amountPaidCashPaise, amountPaidOnlinePaise, amountDuePaise } = await req.json();
+    const { bookingId, paymentMethod, amountPaidCashPaise, amountPaidOnlinePaise, amountDuePaise, startDate } = await req.json();
 
     if (!bookingId || !paymentMethod) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
@@ -46,6 +46,7 @@ export async function POST(req: Request) {
         amountPaidCashPaise: typeof amountPaidCashPaise === 'number' ? amountPaidCashPaise : undefined,
         amountPaidOnlinePaise: typeof amountPaidOnlinePaise === 'number' ? amountPaidOnlinePaise : undefined,
         amountDuePaise: typeof amountDuePaise === 'number' ? amountDuePaise : undefined,
+        startDate: typeof startDate === 'string' && startDate ? startDate : undefined,
       }
     );
     await invalidateLibraryRuntimeCache(updatedBooking.libraryId);

@@ -64,3 +64,35 @@ test('status recovery recognizes account-scoped online and reception idempotency
   assert.ok(lookup.where.idempotencyKey.in.includes('student:key'));assert.ok(lookup.where.idempotencyKey.in.includes('reception:student:key'))
   assert.equal((await response.json()).status,'AWAITING_MANUAL_PAYMENT')
 })
+
+function linkRecovery(linkPayments: unknown[], payment: Record<string, unknown> | null) {
+  const confirms: any[]=[];const cancellations: any[]=[]
+  const module=load('src/lib/mobile-payment-recovery.ts',{
+    './razorpay':{getRazorpayClient:()=>({
+      orders:{fetchPayments:async()=>{throw new Error('orders must not be used for links')}},
+      paymentLink:{fetch:async()=>({status:'paid',payments:linkPayments})},
+      payments:{fetch:async()=>payment},
+    })},
+    './booking-authority':{confirmOnlinePayment:async(input:unknown)=>{confirms.push(input);return {status:'CONFIRMED',booking:{libraryId:'l'}}},cancelBookingIntentByReference:async(...args:unknown[])=>cancellations.push(args)},
+    './library-cache':{invalidateLibraryRuntimeCache:async()=>{}},
+  })
+  return {reconcileMobilePayment: module.reconcileMobilePayment as (intent: unknown) => Promise<void>,confirms,cancellations}
+}
+const linkIntent={...intent,providerOrderId:null,providerLinkId:'plink'}
+test('a paid website link with a lost webhook is confirmed from the provider payment',async()=>{
+  const h=linkRecovery([{payment_id:'pay',status:'captured'}],{id:'pay',status:'captured',amount:10000,currency:'INR',created_at:2000})
+  await h.reconcileMobilePayment(linkIntent)
+  assert.equal(h.confirms.length,1);assert.equal(h.confirms[0].providerLinkId,'plink');assert.equal(h.confirms[0].paymentId,'pay');assert.equal(h.cancellations.length,0)
+})
+test('a website link payment for the wrong amount is not confirmed',async()=>{
+  const h=linkRecovery([{payment_id:'pay',status:'captured'}],{id:'pay',status:'captured',amount:500,currency:'INR',created_at:2000})
+  await assert.rejects(h.reconcileMobilePayment(linkIntent));assert.equal(h.confirms.length,0)
+})
+test('an unpaid website link past its hold is expired',async()=>{
+  const h=linkRecovery([],null);await h.reconcileMobilePayment(linkIntent)
+  assert.equal(h.confirms.length,0);assert.equal(h.cancellations.length,1)
+})
+test('an authorized website link payment is left to settle',async()=>{
+  const h=linkRecovery([{payment_id:'pay',status:'authorized'}],null);await h.reconcileMobilePayment(linkIntent)
+  assert.equal(h.confirms.length,0);assert.equal(h.cancellations.length,0)
+})

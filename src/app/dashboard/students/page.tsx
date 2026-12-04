@@ -6,6 +6,7 @@ import { Prisma } from "@prisma/client";
 import { formatStandardDate, startOfDayIST, getTodayISTDateString } from "@/lib/date-utils";
 import { getActiveLibrary } from "@/lib/dashboard-utils";
 import { getCachedStudentPage, getCachedStudentMetadata } from "@/lib/student-cache";
+import { UNPAID_REQUEST_REASONS } from "@/lib/membership-status";
 
 export default async function StudentsPage(props: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }) {
   const searchParams = await props.searchParams;
@@ -35,6 +36,26 @@ export default async function StudentsPage(props: { searchParams: Promise<{ [key
   const normalizedTab = ["ACTIVE", "PAUSED", "EXPIRING", "INACTIVE", "EXPIRED", "REVOKED", "DUES"].includes(tab)
     ? tab
     : "ACTIVE";
+  // A student's tab follows their memberships, never their unpaid requests: a
+  // request that expired, was rejected or was cancelled leaves the student
+  // exactly where they were (Inactive stays Inactive). Only a staff revoke
+  // puts someone in Revoked. Lists and counts below share these fragments.
+  const unpaidReasons = Prisma.join([...UNPAID_REQUEST_REASONS]);
+  const isMembership = (alias: string) => Prisma.sql`(
+    ${Prisma.raw(alias)}."status" IN ('CONFIRMED', 'COMPLETED')
+    OR (${Prisma.raw(alias)}."status" = 'CANCELLED' AND ${Prisma.raw(alias)}."revokedReason" IS NOT NULL AND ${Prisma.raw(alias)}."revokedReason" NOT IN (${unpaidReasons}))
+  )`;
+  const hasCurrentPlan = Prisma.sql`EXISTS (
+    SELECT 1 FROM "Booking" b2
+    WHERE b2."studentId" = b."studentId" AND b2."libraryId" = ${library.id} AND b2."status" = 'CONFIRMED'
+      AND (b2."endTime" >= ${now} OR b2."isPaused" = true)
+  )`;
+  const latestMembershipIsRevoked = Prisma.sql`COALESCE((
+    SELECT b3."status" = 'CANCELLED' FROM "Booking" b3
+    WHERE b3."studentId" = b."studentId" AND b3."libraryId" = ${library.id} AND ${isMembership("b3")}
+    ORDER BY b3."createdAt" DESC LIMIT 1
+  ), false)`;
+  const endedMembership = Prisma.sql`b."status" IN ('CONFIRMED', 'COMPLETED') AND b."endTime" < ${now} AND NOT ${hasCurrentPlan} AND NOT ${latestMembershipIsRevoked}`;
   const tabPredicate =
     normalizedTab === "PAUSED"
       ? Prisma.sql`b."status" = 'CONFIRMED' AND b."isPaused" = true`
@@ -43,26 +64,11 @@ export default async function StudentsPage(props: { searchParams: Promise<{ [key
         : normalizedTab === "EXPIRING"
           ? Prisma.sql`b."status" = 'CONFIRMED' AND b."endTime" >= ${now} AND b."endTime" <= ${sevenDaysFromNow} AND b."isPaused" = false`
           : normalizedTab === "INACTIVE"
-            ? Prisma.sql`b."status" <> 'CANCELLED' AND b."endTime" < ${now} AND (u."isExpiredLead" IS NULL OR u."isExpiredLead" = false) AND NOT EXISTS (
-                SELECT 1 FROM "Booking" b2 
-                WHERE b2."studentId" = b."studentId" AND b2."status" = 'CONFIRMED' AND b2."endTime" >= ${now} AND b2."libraryId" = ${library.id}
-              ) AND (
-                SELECT b3."status" FROM "Booking" b3 WHERE b3."studentId" = b."studentId" AND b3."libraryId" = ${library.id} ORDER BY b3."createdAt" DESC LIMIT 1
-              ) <> 'CANCELLED'`
+            ? Prisma.sql`${endedMembership} AND (u."isExpiredLead" IS NULL OR u."isExpiredLead" = false)`
             : normalizedTab === "EXPIRED"
-              ? Prisma.sql`b."status" <> 'CANCELLED' AND b."endTime" < ${now} AND u."isExpiredLead" = true AND NOT EXISTS (
-                  SELECT 1 FROM "Booking" b2 
-                  WHERE b2."studentId" = b."studentId" AND b2."status" = 'CONFIRMED' AND b2."endTime" >= ${now} AND b2."libraryId" = ${library.id}
-                ) AND (
-                  SELECT b3."status" FROM "Booking" b3 WHERE b3."studentId" = b."studentId" AND b3."libraryId" = ${library.id} ORDER BY b3."createdAt" DESC LIMIT 1
-                ) <> 'CANCELLED'`
+              ? Prisma.sql`${endedMembership} AND u."isExpiredLead" = true`
               : normalizedTab === "REVOKED"
-                ? Prisma.sql`b."status" = 'CANCELLED' AND NOT EXISTS (
-                    SELECT 1 FROM "Booking" b2 
-                    WHERE b2."studentId" = b."studentId" AND b2."status" = 'CONFIRMED' AND b2."endTime" >= ${now} AND b2."libraryId" = ${library.id}
-                  ) AND (
-                    SELECT b3."status" FROM "Booking" b3 WHERE b3."studentId" = b."studentId" AND b3."libraryId" = ${library.id} ORDER BY b3."createdAt" DESC LIMIT 1
-                  ) = 'CANCELLED'`
+                ? Prisma.sql`b."status" = 'CANCELLED' AND ${isMembership("b")} AND NOT ${hasCurrentPlan} AND ${latestMembershipIsRevoked}`
             : Prisma.sql`b."status" = 'CONFIRMED' AND b."endTime" >= ${now} AND b."isPaused" = false`;
   const searchPredicate = query
     ? Prisma.sql`AND (
@@ -108,13 +114,9 @@ export default async function StudentsPage(props: { searchParams: Promise<{ [key
             BOOL_OR(b."status" = 'CONFIRMED' AND b."isPaused" = true) AS has_paused,
             BOOL_OR(b."status" = 'CONFIRMED' AND b."amountDuePaise" > 0) AS has_dues,
             BOOL_OR(b."status" = 'CONFIRMED' AND b."endTime" >= ${now} AND b."endTime" <= ${sevenDaysFromNow} AND b."isPaused" = false) AS has_expiring,
-            (
-              SELECT b2."status"
-              FROM "Booking" b2
-              WHERE b2."studentId" = b."studentId" AND b2."libraryId" = ${library.id}
-              ORDER BY b2."createdAt" DESC
-              LIMIT 1
-            ) AS latest_status,
+            BOOL_OR(b."status" IN ('CONFIRMED', 'COMPLETED') AND b."endTime" < ${now}) AS has_ended_membership,
+            BOOL_OR(b."status" = 'CANCELLED' AND ${isMembership("b")}) AS has_revocation,
+            BOOL_AND(${latestMembershipIsRevoked}) AS latest_is_revoked,
             BOOL_OR(u."isExpiredLead" = true) AS is_expired_lead
           FROM "Booking" b
           INNER JOIN "User" u ON u."id" = b."studentId"
@@ -127,9 +129,9 @@ export default async function StudentsPage(props: { searchParams: Promise<{ [key
           COUNT(*) FILTER (WHERE has_paused)::int AS "paused",
           COUNT(*) FILTER (WHERE has_dues)::int AS "dues",
           COUNT(*) FILTER (WHERE has_expiring)::int AS "expiring",
-          COUNT(*) FILTER (WHERE NOT has_active AND NOT has_paused AND latest_status <> 'CANCELLED' AND NOT is_expired_lead)::int AS "inactive",
-          COUNT(*) FILTER (WHERE NOT has_active AND NOT has_paused AND latest_status <> 'CANCELLED' AND is_expired_lead)::int AS "expired",
-          COUNT(*) FILTER (WHERE NOT has_active AND NOT has_paused AND latest_status = 'CANCELLED')::int AS "revoked"
+          COUNT(*) FILTER (WHERE NOT has_active AND NOT has_paused AND has_ended_membership AND NOT latest_is_revoked AND NOT is_expired_lead)::int AS "inactive",
+          COUNT(*) FILTER (WHERE NOT has_active AND NOT has_paused AND has_ended_membership AND NOT latest_is_revoked AND is_expired_lead)::int AS "expired",
+          COUNT(*) FILTER (WHERE NOT has_active AND NOT has_paused AND has_revocation AND latest_is_revoked)::int AS "revoked"
         FROM StudentStates
       `),
     ]);

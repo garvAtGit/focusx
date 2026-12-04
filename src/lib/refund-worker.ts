@@ -37,7 +37,15 @@ export type RefundRunSummary = {
 }
 
 function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : "Unknown refund provider error"
+  if (error instanceof Error) return error.message
+  // The Razorpay SDK rejects with a plain object: { statusCode, error: { code, description } }.
+  if (error && typeof error === "object") {
+    const record = error as { statusCode?: unknown; error?: { code?: unknown; description?: unknown } }
+    const parts = [record.error?.code, record.error?.description, record.statusCode]
+      .filter((part) => typeof part === "string" || typeof part === "number")
+    if (parts.length > 0) return parts.join(": ").slice(0, 500)
+  }
+  return "Unknown refund provider error"
 }
 
 async function claimRefunds(limit: number): Promise<ClaimedRefund[]> {

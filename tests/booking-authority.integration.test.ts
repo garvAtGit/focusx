@@ -210,22 +210,21 @@ test(
         }
       }
 
-      const flexibleIntent = await authority.createOnlineBookingIntent({
+      // A new checkout replaces the student's unfinished one instead of being refused.
+      const replacedIntent = await authority.createOnlineBookingIntent({
         studentId: studentB.id,
         libraryId: library.id,
         planId: flexiblePlan.id,
       })
-      await assert.rejects(
-        authority.createOnlineBookingIntent({
-          studentId: studentB.id,
-          libraryId: library.id,
-          planId: flexiblePlan.id,
-          idempotencyKey: crypto.randomUUID(),
-        }),
-        (error: unknown) =>
-          error instanceof authority.BookingAuthorityError
-          && error.code === "BOOKING_IN_PROGRESS",
-      )
+      const flexibleIntent = await authority.createOnlineBookingIntent({
+        studentId: studentB.id,
+        libraryId: library.id,
+        planId: flexiblePlan.id,
+        idempotencyKey: crypto.randomUUID(),
+      })
+      const replaced = await prisma.bookingIntent.findUniqueOrThrow({ where: { id: replacedIntent.id } })
+      assert.equal(replaced.status, BookingIntentStatus.CANCELLED)
+      assert.equal(replaced.failureReason, "SUPERSEDED_BY_NEW_BOOKING")
       const claims = await Promise.all([
         authority.claimPaymentLinkCreation(flexibleIntent.id),
         authority.claimPaymentLinkCreation(flexibleIntent.id),
@@ -237,12 +236,13 @@ test(
         "TEST_CANCELLED",
         BookingIntentStatus.CANCELLED,
       )
+      // A cancelled checkout paid for the wrong amount is refunded.
       const rejectedPaymentId = `pay_refund_${suffix}`
       const rejected = await authority.confirmOnlinePayment({
         referenceId: flexibleIntent.referenceId,
         providerLinkId: `plink_refund_${suffix}`,
         paymentId: rejectedPaymentId,
-        paidAmountPaise: flexibleIntent.expectedAmountPaise,
+        paidAmountPaise: flexibleIntent.expectedAmountPaise + 100,
         paidAt: new Date(),
         currency: "INR",
       })

@@ -188,23 +188,26 @@ export async function revokeBooking(bookingId: string, reason?: string) {
   const now = new Date();
 
   await prisma.$transaction(async (tx) => {
-    // 1. Explicitly cancel the target booking with revocation reason and end it immediately
+    // 1. Explicitly cancel the target booking with revocation reason and end it
+    //    immediately. A plan that already ended keeps its real end date.
     await tx.booking.update({
       where: { id: bookingId },
       data: {
         status: 'CANCELLED',
-        endTime: now,
+        endTime: booking.endTime < now ? booking.endTime : now,
         revokedReason: sanitizedReason,
       },
     });
 
-    // 2. Also cancel any other active confirmed bookings for this student in this library
+    // 2. Also cancel this student's running and upcoming plans in this library.
+    //    Plans that already ended are history and are left untouched.
     await tx.booking.updateMany({
       where: {
         studentId: booking.studentId,
         libraryId: booking.libraryId,
         status: 'CONFIRMED',
         id: { not: bookingId },
+        endTime: { gt: now },
       },
       data: {
         status: 'CANCELLED',

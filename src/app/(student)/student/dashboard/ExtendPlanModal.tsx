@@ -430,19 +430,19 @@ export default function ExtendPlanModal({
                   ) : (
                     <div className="space-y-2 pt-1">
                       <button
-                        onClick={() => handleCheckout("ONLINE")}
+                        onClick={() => handleCheckout("RECEPTION")}
                         disabled={isProcessing}
                         className="w-full py-3.5 px-4 rounded-xl font-semibold transition-all bg-primary hover:bg-primary/90 text-primary-foreground flex justify-center items-center gap-2 shadow-md"
                       >
                         {isProcessing ? <Loader2 className="w-5 h-5 animate-spin" /> : null}
-                        Pay ₹{((preview.amountPaise || 0) / 100).toFixed(0)} Online (UPI / Card)
+                        Pay ₹{((preview.amountPaise || 0) / 100).toFixed(0)} at Reception
                       </button>
                       <button
-                        onClick={() => handleCheckout("RECEPTION")}
+                        onClick={() => handleCheckout("ONLINE")}
                         disabled={isProcessing}
                         className="w-full py-3 px-4 rounded-xl font-semibold transition-all border border-border text-foreground hover:bg-muted text-sm"
                       >
-                        Pay ₹{((preview.amountPaise || 0) / 100).toFixed(0)} at Reception
+                        Pay ₹{((preview.amountPaise || 0) / 100).toFixed(0)} Online (UPI / Card)
                       </button>
                     </div>
                   )}
@@ -478,19 +478,19 @@ export default function ExtendPlanModal({
                   )}
 
                   <button 
-                    onClick={() => handleCheckout("ONLINE")}
+                    onClick={() => handleCheckout("RECEPTION")}
                     disabled={isProcessing || isEvaluating}
                     className="w-full py-4 px-4 rounded-xl font-semibold transition-all border-2 bg-primary/10 border-primary text-primary hover:bg-primary/20 disabled:opacity-50 flex justify-center items-center gap-2"
                   >
                     {isProcessing ? <Loader2 className="w-5 h-5 animate-spin" /> : null}
-                    Pay Online (UPI / Card)
+                    Pay at Reception
                   </button>
                   <button 
-                    onClick={() => handleCheckout("RECEPTION")}
+                    onClick={() => handleCheckout("ONLINE")}
                     disabled={isProcessing || isEvaluating}
                     className="w-full py-4 px-4 rounded-xl font-semibold transition-all border-2 bg-background border-border text-foreground hover:bg-muted disabled:opacity-50"
                   >
-                    Pay at Reception
+                    Pay Online (UPI / Card)
                   </button>
                   <button 
                     onClick={() => setIsOpen(false)}

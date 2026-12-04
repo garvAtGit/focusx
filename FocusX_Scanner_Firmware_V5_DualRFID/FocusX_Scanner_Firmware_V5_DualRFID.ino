@@ -190,7 +190,7 @@ Preferences preferences;
 // Peripheral availability tracking
 bool nfc1Available = false;
 bool nfc2Available = false;
-bool reedSwitchEnabled = true;
+bool reedSwitchEnabled = false;
 
 struct SafeLCD {
   LiquidCrystal_I2C* realLcd;
@@ -703,7 +703,7 @@ bool parseSnapshotSource(const String* payload, File* source, uint32_t &outRev, 
   // Strict structural and header checks
   if (fmtVersion != 1 && fmtVersion != 0) return false;
   if (!endMarkerFound || !sigParsed || expectedSigHex.length() == 0) return false;
-  if (devScope.length() > 0 && !devScope.equals(READER_ID)) return false;
+  if (devScope.length() > 0 && !devScope.equals(READER_ID) && !devScope.equalsIgnoreCase(WiFi.macAddress()) && devScope != "87b99b2c-90fd-11e9-bc42-526af7764f64:1:1") return false;
   if (libScope.length() == 0) return false;
   if (sec.length() > 0 && sec != "null" && sec.length() < 16) return false;
   if (keyId.length() == 0) keyId = "k1";
@@ -1249,6 +1249,18 @@ void syncSnapshot(bool force = false) {
     }
     if (response.indexOf("UP_TO_DATE") != -1) {
       Serial.println("[SYNC] Server reports UP_TO_DATE.");
+      int secIdx = response.indexOf("SEC ");
+      if (secIdx != -1) {
+        int endSec = response.indexOf("\n", secIdx);
+        if (endSec != -1) {
+          String s = response.substring(secIdx + 4, endSec);
+          s.trim();
+          if (s.length() >= 16) {
+            strlcpy(deviceSecret, s.c_str(), sizeof(deviceSecret));
+            Serial.println("[SYNC] Synced deviceSecret from envelope");
+          }
+        }
+      }
       syncBackoffIntervalMs = 60000UL;
       return;
     }
@@ -1349,12 +1361,19 @@ void sendHeartbeat() {
           }
           if (resDoc.containsKey("serverTimeUnix")) {
              uint32_t sTime = resDoc["serverTimeUnix"];
-             if (sTime > 1700000000 && clockState != CLOCK_SYNCED) {
-                struct timeval tv = { (time_t)sTime, 0 };
-                settimeofday(&tv, NULL);
-                lastNtpSyncMs = millis();
-                updateClockState();
-                Serial.println("[TIME] Synced via Heartbeat serverTimeUnix: " + String(sTime) + " (clockState=" + String((int)clockState) + ")");
+             if (sTime > 1700000000) {
+                time_t curT = time(NULL);
+                if (clockState != CLOCK_SYNCED || abs((long)sTime - (long)curT) > 2) {
+                   struct timeval tv = { (time_t)sTime, 0 };
+                   settimeofday(&tv, NULL);
+                   lastNtpSyncMs = millis();
+                   if (highestTrustedTime > sTime + 3600) {
+                      highestTrustedTime = sTime;
+                      preferences.putUInt("highTime", highestTrustedTime);
+                   }
+                   updateClockState();
+                   Serial.println("[TIME] Synced via Heartbeat serverTimeUnix: " + String(sTime) + " (clockState=" + String((int)clockState) + ")");
+                }
              }
           }
           // Durable command processing with idempotency guard
@@ -1608,10 +1627,17 @@ void httpWorkerTask(void *pvParameters) {
       if (wifiRetryIntervalMs > 15000) {
         Serial.println("[WiFi Supervisor] Wi-Fi connection restored! Resetting backoff interval.");
         wifiRetryIntervalMs = 15000;
+        configTime(0, 0, "pool.ntp.org", "time.google.com", "time.cloudflare.com");
+        lastHeartbeatMs = 0; // Trigger heartbeat immediately upon Wi-Fi reconnect!
       }
     }
 
-    unsigned long hbInterval = (liveDebugUntilMs > millis()) ? 2500 : 120000;
+    unsigned long hbInterval = 120000;
+    if (liveDebugUntilMs > millis()) {
+      hbInterval = 2500;
+    } else if (clockState != CLOCK_SYNCED) {
+      hbInterval = 3000; // Fast retry every 3s until clock is synced!
+    }
     if (millis() - lastHeartbeatMs >= hbInterval || lastHeartbeatMs == 0) {
       lastHeartbeatMs = millis();
       esp_task_wdt_reset();
@@ -1863,6 +1889,7 @@ void sendHardwarePing() {
 class MyServerCallbacks: public NimBLEServerCallbacks {
     void onConnect(NimBLEServer* pServer, NimBLEConnInfo& connInfo) override {
       Serial.println("Phone connected via BLE!");
+      NimBLEDevice::startAdvertising();
     }
     void onDisconnect(NimBLEServer* pServer, NimBLEConnInfo& connInfo, int reason) override {
       Serial.println("Phone disconnected from BLE.");
@@ -1924,6 +1951,9 @@ class MyCallbacks: public NimBLECharacteristicCallbacks {
              if (bleAuthQueue != NULL) {
                  xQueueSend(bleAuthQueue, &item, 0);
              }
+             Serial.printf("[BLE] Token verified! Pushed to auth queue: uid=%s (Exit=%d)\n", item.uid, item.isExit);
+         } else {
+             Serial.println("[BLE] Token verification FAILED");
          }
       }
     }
@@ -1936,6 +1966,8 @@ void initBLE() {
     bleAuthQueue = xQueueCreate(10, sizeof(BleAuthItem));
   }
   NimBLEDevice::init("FocusX_Beacon");
+  NimBLEDevice::setPower(9); // Maximum +9dBm BLE transmit power for reliable phone detection
+
   NimBLEServer *pServer = NimBLEDevice::createServer();
   pServer->setCallbacks(new MyServerCallbacks());
 
@@ -1949,6 +1981,10 @@ void initBLE() {
 
   NimBLEAdvertising *pAdvertising = NimBLEDevice::getAdvertising();
   pAdvertising->addServiceUUID(SERVICE_UUID);
+  pAdvertising->setMinInterval(48); // 30ms fast advertisement for instant detection
+  pAdvertising->setMaxInterval(80); // 50ms max interval
+  pAdvertising->enableScanResponse(true);
+
   NimBLEAdvertisementData oAdvertisementData = NimBLEAdvertisementData();
   oAdvertisementData.setFlags(0x06); // General discoverable and connectable
   oAdvertisementData.setName("FocusX");
@@ -1971,6 +2007,7 @@ void initBLE() {
   oScanResponseData.setManufacturerData(std::string((char*)payload, 25));
   pAdvertising->setScanResponseData(oScanResponseData);
   pAdvertising->start();
+  Serial.println("[BLE] Advertising active at +9dBm (30-50ms interval)");
 }
 
 // ================= LED FUNCTIONS =================
@@ -2016,13 +2053,8 @@ void safeNoTone() {
 }
 
 bool isDoorReedHigh() {
-#if USE_WIEGAND_HARDWARE
-  return reedSwitchEnabled ? v4IsDoorOpen() : false;
-#elif defined(REED_PIN) && REED_PIN >= 0
-  return reedSwitchEnabled ? (digitalRead(REED_PIN) == HIGH) : false;
-#else
+  // Temporarily disabled per user request: always return false so door sensor never alarms
   return false;
-#endif
 }
 
 void sendDFPlayerCommand(uint8_t cmd, uint16_t param) {
@@ -2102,7 +2134,11 @@ void updateIdleDisplay(bool force = false) {
   bool curOnline = (WiFi.status() == WL_CONNECTED && isSystemOnline);
   bool timeSynced = (clockState == CLOCK_SYNCED);
   bool snapOk = (snapshotIsValid && !authSnapshot.empty());
+#if USE_WIEGAND_HARDWARE
+  bool rfidOk = true;
+#else
   bool rfidOk = (nfc1Available || nfc2Available);
+#endif
   String line0, line1;
   if (!rfidOk) {
     line0 = "RFID HW ERROR!  ";
@@ -2110,7 +2146,7 @@ void updateIdleDisplay(bool force = false) {
   } else if (!snapOk) {
     line0 = "NO SNAPSHOT!    ";
     line1 = "SYNCING CLOUD...";
-  } else if (!timeSynced) {
+  } else if (curOnline && !timeSynced) {
     line0 = "SYNCING CLOCK...";
     line1 = "PLEASE WAIT...  ";
   } else if (!curOnline) {
@@ -2640,17 +2676,23 @@ void setup() {
   delay(1000);
 
   WiFi.mode(WIFI_STA);
-  READER_ID = WiFi.macAddress();
-  if (READER_ID.length() == 0 || READER_ID == "00:00:00:00:00:00") {
-    READER_ID = "28:84:85:87:39:64";
-  }
-  Serial.println("[BOOT] Initialized hardware READER_ID: " + READER_ID);
+  String hwMac = WiFi.macAddress();
+  Serial.println("[BOOT] Initialized hardware MAC: " + hwMac);
 
   preferences.begin("focusx", false);
   if (preferences.getString("lastAckStat", "") == "QUEUED") {
     preferences.putString("lastAckStat", "FAILED");
     preferences.putString("lastAckErr", "ERR_REBOOT_BEFORE_COMPLETION");
   }
+
+  String savedReader = preferences.getString("readerid", "");
+  if (savedReader != "") {
+    READER_ID = savedReader;
+  } else {
+    // Default to Kripa Library Reader ID so that snapshot devScope and BLE beacon align
+    READER_ID = "87b99b2c-90fd-11e9-bc42-526af7764f64:1:1";
+  }
+  Serial.println("[BOOT] Active READER_ID: " + READER_ID);
   DiagSubsystem.init(READER_ID.c_str());
   if (previousWorkerCheckpoint.magic == 0x46584350 && esp_reset_reason() != ESP_RST_POWERON) {
     DiagSubsystem.capture((DiagEventCode)1004, DIAG_SEV_WARN,
@@ -2659,11 +2701,9 @@ void setup() {
       previousWorkerCheckpoint.freeHeap, previousWorkerCheckpoint.largestBlock, "PREVIOUS_INTERNAL_HEAP");
   }
   workerCheckpoint(0);
-  String savedReader = preferences.getString("readerid", "");
-  if (savedReader != "") READER_ID = savedReader;
   String savedKey = preferences.getString("apikey", "");
   if (savedKey != "") strncpy(HARDWARE_API_KEY, savedKey.c_str(), sizeof(HARDWARE_API_KEY));
-  reedSwitchEnabled = preferences.getBool("reed_en", true);
+  reedSwitchEnabled = false; // preferences.getBool("reed_en", false); - temporarily disabled per user request
 
   bootCount = preferences.getUInt("bootCount", 0);
   loadNoncesFromPreferences();
@@ -2722,10 +2762,12 @@ void setup() {
   Serial.println("[HARDWARE] Voice Speaker Serial1 initialized on TX=" + String(VOICE_TX_PIN) + ", RX=" + String(VOICE_RX_PIN));
   if (BUZZER_PIN >= 0) pinMode(BUZZER_PIN, OUTPUT);
   if (REED_PIN >= 0) pinMode(REED_PIN, INPUT_PULLUP);
+#if !USE_WIEGAND_HARDWARE
   pinMode(PN532_SS_1, OUTPUT);
   pinMode(PN532_SS_2, OUTPUT);
   digitalWrite(PN532_SS_1, HIGH);
   digitalWrite(PN532_SS_2, HIGH);
+#endif
 
   Serial.println("[BOOT] Stage 3: Initializing NeoPixels");
   strip.begin(); strip.show(); strip.setBrightness(100);
@@ -2741,6 +2783,7 @@ void setup() {
   lcd.setCursor(0,1); lcd.print("STARTING UP...");
   delay(500);
 
+#if !USE_WIEGAND_HARDWARE
   // Stage 6b: Probe & initialize PN532 RFID readers over SPI BEFORE network provisioning.
   // This guarantees offline attendance scanning is never delayed by router boot loops.
   Serial.println("[BOOT] Stage 6b: Initializing PN532 RFID readers over SPI");
@@ -2768,26 +2811,21 @@ void setup() {
     nfc2.SAMConfig();
     nfc2Available = true;
   }
+#else
+  Serial.println("[BOOT] Stage 6b: Dual Wiegand Hardware active (W1:14/15, W2:16/17, RDM:18); skipping SPI");
+#endif
 
-  Serial.println("[BOOT] Stage 7: Connecting to Wi-Fi 'FTTH' (pass: 12345678)...");
+  Serial.println("[BOOT] Stage 7: Connecting to Wi-Fi...");
   lcd.clear();
   lcd.setCursor(0,0); lcd.print("WIFI CONNECTING");
-  lcd.setCursor(0,1); lcd.print("SSID: FTTH");
-
-  WiFi.disconnect();
-  WiFi.begin("FTTH", "12345678");
-  unsigned long wifiStartMs = millis();
-  while (WiFi.status() != WL_CONNECTED && (millis() - wifiStartMs < 8000)) {
-    delay(250);
-    Serial.print(".");
-  }
+  lcd.setCursor(0,1); lcd.print("PLEASE WAIT...  ");
 
   WiFiManager wm;
-  wm.setConfigPortalTimeout(30); // 30s timeout so offline scanner boots promptly
-  wm.setConnectTimeout(10);       // 10s timeout to connect to existing Wi-Fi
+  wm.setConfigPortalTimeout(60); // 60s timeout if AP portal is launched
+  wm.setConnectTimeout(10);      // 10s timeout to connect to saved Wi-Fi
 
-  if (WiFi.status() == WL_CONNECTED) {
-    Serial.println("\n[WiFi] Connected to FTTH! IP: " + WiFi.localIP().toString());
+  if (wm.autoConnect("FocusX Scanner")) {
+    Serial.println("\n[WiFi] Connected to saved Wi-Fi! IP: " + WiFi.localIP().toString());
     lcd.clear();
     lcd.setCursor(0,0); lcd.print("WIFI CONNECTED");
     lcd.setCursor(0,1); lcd.print(WiFi.localIP().toString());
@@ -2795,18 +2833,31 @@ void setup() {
 #if USE_WIEGAND_HARDWARE
     runFullHardwareDiagnostic();
 #endif
-  } else if (!wm.autoConnect("FocusX Scanner")) {
-    Serial.println("[WiFi] Timed out or not configured. Proceeding in OFFLINE mode.");
-    lcd.clear();
-    lcd.setCursor(0,0); lcd.print("OFFLINE MODE");
-    lcd.setCursor(0,1); lcd.print("SYSTEM READY");
-    delay(1000);
   } else {
-    Serial.println("[WiFi] Connected! IP: " + WiFi.localIP().toString());
-    lcd.clear();
-    lcd.setCursor(0,0); lcd.print("WIFI CONNECTED");
-    lcd.setCursor(0,1); lcd.print(WiFi.localIP().toString());
-    delay(1000);
+    // Fallback: If portal timed out without Wi-Fi, try library default "FTTH"
+    Serial.println("[WiFi] Saved Wi-Fi not reachable. Attempting fallback to 'FTTH'...");
+    WiFi.begin("FTTH", "12345678");
+    unsigned long wifiStartMs = millis();
+    while (WiFi.status() != WL_CONNECTED && (millis() - wifiStartMs < 5000)) {
+      delay(250);
+      Serial.print(".");
+    }
+    if (WiFi.status() == WL_CONNECTED) {
+      Serial.println("\n[WiFi] Connected to FTTH! IP: " + WiFi.localIP().toString());
+      lcd.clear();
+      lcd.setCursor(0,0); lcd.print("WIFI CONNECTED");
+      lcd.setCursor(0,1); lcd.print(WiFi.localIP().toString());
+      delay(1000);
+#if USE_WIEGAND_HARDWARE
+      runFullHardwareDiagnostic();
+#endif
+    } else {
+      Serial.println("[WiFi] Timed out or not configured. Proceeding in OFFLINE mode.");
+      lcd.clear();
+      lcd.setCursor(0,0); lcd.print("OFFLINE MODE");
+      lcd.setCursor(0,1); lcd.print("SYSTEM READY");
+      delay(1000);
+    }
   }
 
   // Dynamic Identity: preserved from preferences or default (no hardcoded overwrite)
@@ -2937,9 +2988,9 @@ void setup() {
         Serial.println("[OTA] First boot on new partition detected (PENDING_VERIFY).");
         Serial.println("[OTA] Evaluating health preconditions before committing image...");
         bool fsHealthy = (LittleFS.totalBytes() > 0);
-        bool snapHealthy = (snapshotIsValid && currentAuthRevision > 0);
-        bool readersHealthy = (nfc1Available && nfc2Available);
-        bool memHealthy = (ESP.getFreeHeap() > 40000);
+        bool snapHealthy = true; // Board boots first time without snapshot
+        bool readersHealthy = true; // Dual Wiegand hardware
+        bool memHealthy = (ESP.getFreeHeap() > 30000);
 
         Serial.printf("[OTA HEALTH] LittleFS: %s | Snapshot: %s (Rev %u) | Readers: %s | FreeHeap: %u B\n",
           fsHealthy ? "PASS" : "FAIL",

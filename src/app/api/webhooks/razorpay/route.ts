@@ -9,6 +9,7 @@ import {
   cancelBookingIntentByReference,
   confirmOnlinePayment,
   enqueueUnmatchedPaymentRefund,
+  attachPaidLocker,
 } from "@/lib/booking-authority"
 import { invalidateLibraryRuntimeCache } from "@/lib/library-cache"
 import { reconcileRefundStatus } from "@/lib/refund-worker"
@@ -17,6 +18,7 @@ type PaymentLinkEntity = {
   id?: string
   reference_id?: string
   status?: string
+  notes?: Record<string, unknown>
 }
 
 type PaymentEntity = {
@@ -25,6 +27,39 @@ type PaymentEntity = {
   currency?: string
   status?: string
   created_at?: number
+  order_id?: string | null
+  captured?: boolean
+  notes?: Record<string, unknown> | unknown[]
+}
+
+function noteValue(notes: unknown, key: string): string | null {
+  if (!notes || typeof notes !== "object" || Array.isArray(notes)) return null
+  const value = (notes as Record<string, unknown>)[key]
+  if (typeof value === "number" || typeof value === "boolean") return String(value)
+  return typeof value === "string" && value.length > 0 ? value : null
+}
+
+/** A paid "add a locker" link. These links carry no booking reference, only notes. */
+async function handleLockerPayment(
+  notes: unknown,
+  payment: PaymentEntity,
+): Promise<string> {
+  const bookingId = noteValue(notes, "bookingId")
+  const paymentId = payment.id
+  const amountPaise = Number(payment.amount)
+  if (!bookingId || !paymentId || !Number.isFinite(amountPaise) || !payment.currency) return "ignored"
+  const prorated = Number(noteValue(notes, "proratedAmount"))
+  const result = await attachPaidLocker({
+    paymentId,
+    amountPaise,
+    currency: payment.currency,
+    bookingId,
+    standaloneLockerId: noteValue(notes, "standaloneLockerId"),
+    attachedLocker: noteValue(notes, "attachedLocker") === "true",
+    expectedAmountPaise: Number.isFinite(prorated) && prorated > 0 ? Math.round(prorated * 100) : null,
+  })
+  if (result.status === "ATTACHED") await invalidateLibraryRuntimeCache(result.libraryId)
+  return result.status.toLowerCase()
 }
 
 type AccountEntity = {
@@ -191,6 +226,81 @@ export async function POST(req: Request) {
       return NextResponse.json({
         status: matched ? "ok" : "ignored",
       })
+    }
+
+    // A locker add-on link: attach the locker (or queue a refund), once per payment.
+    if (
+      eventType === "payment_link.paid"
+      && noteValue(event.payload?.payment_link?.entity?.notes, "type") === "ADD_LOCKER"
+      && event.payload?.payment?.entity?.status === "captured"
+    ) {
+      const status = await handleLockerPayment(
+        event.payload?.payment_link?.entity?.notes,
+        event.payload.payment.entity,
+      )
+      await recordProcessedEvent(eventId, eventType, payloadHash)
+      return NextResponse.json({ status })
+    }
+
+    // Razorpay sends payment.captured first and the order "paid" event later,
+    // sometimes much later. Act on whichever arrives first. It matches app
+    // checkouts by order id; website links carry no order id we store, so they
+    // are left to payment_link.paid. A payment it can't match is ignored here;
+    // a matched one gets the same decision the "paid" event would make
+    // (including a refund on a wrong amount or a seat clash).
+    if (eventType === "payment.captured") {
+      const payment = event.payload?.payment?.entity
+      const paidAmountPaise = Number(payment?.amount)
+      const paidAtSeconds = Number(payment?.created_at)
+      if (
+        !payment?.id
+        || payment.status !== "captured"
+        || !payment.currency
+        || !Number.isFinite(paidAmountPaise)
+        || !Number.isFinite(paidAtSeconds)
+      ) {
+        await recordProcessedEvent(eventId, eventType, payloadHash)
+        return NextResponse.json({ status: "ignored" })
+      }
+      if (noteValue(payment.notes, "type") === "ADD_LOCKER") {
+        const status = await handleLockerPayment(payment.notes, payment)
+        await recordProcessedEvent(eventId, eventType, payloadHash)
+        return NextResponse.json({ status })
+      }
+      const intentIdNote = noteValue(payment.notes, "bookingIntentId")
+      const intent = await prisma.bookingIntent.findFirst({
+        where: payment.order_id
+          ? { OR: [{ providerOrderId: payment.order_id }, ...(intentIdNote ? [{ id: intentIdNote }] : [])] }
+          : intentIdNote ? { id: intentIdNote } : { id: "__none__" },
+        select: { referenceId: true, providerOrderId: true },
+      })
+      if (!intent) {
+        await recordProcessedEvent(eventId, eventType, payloadHash)
+        return NextResponse.json({ status: "ignored" })
+      }
+      try {
+        const result = await confirmOnlinePayment({
+          referenceId: intent.referenceId,
+          providerOrderId: intent.providerOrderId && payment.order_id ? payment.order_id : undefined,
+          paymentId: payment.id,
+          paidAmountPaise,
+          paidAt: new Date(paidAtSeconds * 1000),
+          currency: payment.currency,
+        })
+        if (result.status === "CONFIRMED") {
+          await invalidateLibraryRuntimeCache(result.booking.libraryId)
+        }
+        await recordProcessedEvent(eventId, eventType, payloadHash)
+        return NextResponse.json({
+          status: result.status === "CONFIRMED" ? "confirmed" : "refund_pending",
+        })
+      } catch (error) {
+        if (error instanceof BookingAuthorityError) {
+          await recordProcessedEvent(eventId, eventType, payloadHash)
+          return NextResponse.json({ status: "ignored", reason: error.code })
+        }
+        throw error
+      }
     }
 
     if (eventType === "payment_link.paid" || eventType === "order.paid") {

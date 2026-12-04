@@ -68,6 +68,7 @@ model User {
   bookingIntents              BookingIntent[]
   canvasState                 CanvasState?
   checkins                    CheckinLog[]            @relation("StudentCheckins")
+  readerMemberCredential      ReaderMemberCredential?
   entryLogs                   EntryLog[]
   libraries                   Library[]               @relation("LibrarianLibraries")
   notifications               Notification[]
@@ -142,6 +143,7 @@ model Library {
   staffMemberships    LibraryStaff[]       @relation("LibraryStaffMemberships")
   studentInfoRequests StudentInfoRequest[]
   supportTickets      SupportTicket[]
+  deskCode            LibraryDeskCode?
 
   @@index([librarianId])
   @@index([kycStatus])
@@ -394,6 +396,8 @@ model Relay {
   updatedAt           DateTime              @updatedAt @db.Timestamptz(3)
   logs                CheckinLog[]
   deviceRollouts      OtaDeviceRollout[]
+  v6Credential        ReaderV6Credential?
+  v6Journal           ReaderJournalEntry[]
   library             Library               @relation(fields: [libraryId], references: [id])
 
   @@index([libraryId])
@@ -1096,4 +1100,121 @@ enum TicketStatus {
   RESOLVED
   CLOSED
   BOT_REPLIED // from the support-bot experiment; no ticket uses it
+}
+
+// ---- FocusX reader v6 (focusx-reader-v6/SERVER_CHANGES.md) ----------------------
+// Kept out of Relay on purpose: resolveRelay() caches whole Relay rows for every
+// hardware caller, and none of them should ever carry v6 key material.
+
+/// One per provisioned v6 reader. The reader's root secret is never stored:
+/// only a hash of its API token and the two derived keys, sealed under READER_V6_KEK.
+model ReaderV6Credential {
+  relayId         String    @id
+  libraryId       String
+  apiTokenHash    Bytes     @unique
+  codeKeySealed   Bytes
+  syncKeySealed   Bytes
+  flags           Int       @default(7)
+  rssiMin         Int       @default(-90)
+  /// Bumped on every provisioning: a replaced or re-flashed reader counts seq from 1
+  /// again, and must not collide with (and be dropped as) the old reader's entries.
+  epoch           Int       @default(1)
+  /// Highest journal seq stored for this reader in this epoch (sent back as the ack).
+  ackSeq          BigInt    @default(0)
+  lastHeartbeatAt DateTime? @db.Timestamptz(3)
+  lastHeartbeat   Json?
+  firmware        String?
+  provisionedAt   DateTime  @default(now()) @db.Timestamptz(3)
+  revokedAt       DateTime? @db.Timestamptz(3)
+  /// Firmware version code the reader reports in its heartbeat.
+  firmwareCode    Int?
+  /// Release this reader should install (null = none). Set by a super admin.
+  otaTargetCode   Int?
+  /// Newest release that failed its health check on this reader, and how often.
+  otaFailedCode   Int?
+  otaFailedAttempts Int     @default(0)
+  relay           Relay     @relation(fields: [relayId], references: [id], onDelete: Cascade)
+
+  @@index([libraryId])
+  @@index([otaTargetCode])
+}
+
+/// A signed v6 reader firmware image. The server only verifies signatures (public key
+/// in READER_V6_FW_PUBKEY); the signing key stays offline with the release manager.
+model ReaderFirmwareRelease {
+  versionCode Int       @id
+  version     String
+  size        Int
+  sha256      Bytes
+  signature   Bytes
+  image       Bytes
+  notes       String?
+  createdById String?
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+  yankedAt    DateTime? @db.Timestamptz(3)
+}
+
+/// A member's Bluetooth key. memberNumber never changes or gets reused; the key
+/// rotates when the app asks for a new one (new install, lost phone).
+model ReaderMemberCredential {
+  userId       String   @id
+  memberNumber Int      @unique @default(autoincrement())
+  keySealed    Bytes
+  keyVersion   Int      @default(1)
+  issuedAt     DateTime @default(now()) @db.Timestamptz(3)
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// Every decision a v6 reader uploads, stored once per (relayId, seq).
+model ReaderJournalEntry {
+  id                String    @id @default(uuid())
+  relayId           String
+  epoch             Int
+  seq               BigInt
+  result            Int
+  method            Int
+  memberNumber      Int
+  phoneTime         BigInt
+  readerTime        BigInt
+  clockTrusted      Boolean
+  rssi              Int
+  receivedAt        DateTime  @default(now()) @db.Timestamptz(3)
+  /// null = attendance not processed yet; otherwise the outcome (CHECK_IN, NO_ACTIVE_PLAN, ...).
+  attendanceOutcome String?
+  processedAt       DateTime? @db.Timestamptz(3)
+  relay             Relay     @relation(fields: [relayId], references: [id], onDelete: Cascade)
+
+  @@unique([relayId, epoch, seq])
+  @@index([relayId, attendanceOutcome])
+  @@index([memberNumber, receivedAt])
+}
+
+model DoorCodeFailure {
+  id      String   @id @default(uuid())
+  userId  String
+  relayId String
+  at      DateTime @db.Timestamptz(3)
+
+  @@index([userId, at])
+}
+
+/// A door code step used once per member and reader: the primary key is the atomic gate.
+model DoorCodeClaim {
+  userId    String
+  relayId   String
+  step      BigInt
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@id([userId, relayId, step])
+  @@index([createdAt])
+}
+
+/// Rotating 6-digit check-in code shown on the librarian dashboard (no reader needed).
+/// The key is sealed under READER_V6_KEK and never leaves the server.
+model LibraryDeskCode {
+  libraryId     String   @id
+  codeKeySealed Bytes
+  enabled       Boolean  @default(true)
+  createdAt     DateTime @default(now()) @db.Timestamptz(3)
+  library       Library  @relation(fields: [libraryId], references: [id], onDelete: Cascade)
 }

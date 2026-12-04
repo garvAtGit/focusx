@@ -55,7 +55,7 @@ export function BookingClient({
   const router = useRouter();
   const [selectedPlanId, setSelectedPlanId] = useState<string>(plans[0]?.id || "");
   const [selectedSeatId, setSelectedSeatId] = useState<string | null>(null);
-  const [paymentMethod, setPaymentMethod] = useState<'ONLINE' | 'RECEPTION'>('ONLINE');
+  const [paymentMethod, setPaymentMethod] = useState<'ONLINE' | 'RECEPTION'>('RECEPTION');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const checkoutIdempotencyRef = useRef<{
@@ -244,15 +244,15 @@ export function BookingClient({
             <div className="space-y-2">
               <label className="text-sm font-medium text-foreground">Payment Method</label>
               <div className="grid grid-cols-2 gap-3">
+                <label className={`border rounded-xl p-3 flex flex-col items-center gap-2 cursor-pointer transition-colors relative overflow-hidden ${paymentMethod === 'RECEPTION' ? 'border-primary ' : 'border-border bg-background hover:border-primary/50'}`}>
+                  <input type="radio" name="payment" checked={paymentMethod === 'RECEPTION'} onChange={() => setPaymentMethod('RECEPTION')} className="absolute opacity-0" />
+                  <Wallet className={`w-6 h-6 ${paymentMethod === 'RECEPTION' ? 'text-primary' : 'text-muted-foreground'}`} />
+                  <span className={`text-sm font-semibold ${paymentMethod === 'RECEPTION' ? 'text-primary' : 'text-muted-foreground'}`}>Pay at reception</span>
+                </label>
                 <label className={`border rounded-xl p-3 flex flex-col items-center gap-2 cursor-pointer transition-colors relative overflow-hidden ${paymentMethod === 'ONLINE' ? 'border-primary ' : 'border-border bg-background hover:border-primary/50'}`}>
                   <input type="radio" name="payment" checked={paymentMethod === 'ONLINE'} onChange={() => setPaymentMethod('ONLINE')} className="absolute opacity-0" />
                   <CreditCard className={`w-6 h-6 ${paymentMethod === 'ONLINE' ? 'text-primary' : 'text-muted-foreground'}`} />
                   <span className={`text-sm font-semibold ${paymentMethod === 'ONLINE' ? 'text-primary' : 'text-muted-foreground'}`}>Pay Online</span>
-                </label>
-                <label className={`border rounded-xl p-3 flex flex-col items-center gap-2 cursor-pointer transition-colors relative overflow-hidden ${paymentMethod === 'RECEPTION' ? 'border-primary ' : 'border-border bg-background hover:border-primary/50'}`}>
-                  <input type="radio" name="payment" checked={paymentMethod === 'RECEPTION'} onChange={() => setPaymentMethod('RECEPTION')} className="absolute opacity-0" />
-                  <Wallet className={`w-6 h-6 ${paymentMethod === 'RECEPTION' ? 'text-primary' : 'text-muted-foreground'}`} />
-                  <span className={`text-sm font-semibold ${paymentMethod === 'RECEPTION' ? 'text-primary' : 'text-muted-foreground'}`}>Reception</span>
                 </label>
               </div>
             </div>

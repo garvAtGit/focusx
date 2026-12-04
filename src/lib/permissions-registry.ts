@@ -488,6 +488,7 @@ export const DASHBOARD_NAV_PERMISSIONS: Record<string, string> = {
   '/dashboard/inquiries': 'inquiries.view',
   '/dashboard/approvals': 'approvals.view',
   '/dashboard/scanner': 'attendance.view',
+  '/dashboard/check-in-code': 'attendance.view',
   '/dashboard/financials': 'financials.view',
   '/dashboard/seats': 'seats.view',
   '/dashboard/plans': 'plans.view',

@@ -16,20 +16,12 @@ import { loadBookingFacts } from "@/lib/booking-engine/server/server-fact-loader
 import { evaluateBookingSelection } from "@/lib/booking-engine/evaluate-selection"
 import { endOfDayIST } from "@/lib/date-utils"
 import { invalidateStudentsCache } from "@/lib/student-cache"
+import { isStaffRevocation } from "@/lib/membership-status"
 
 const ONLINE_HOLD_MINUTES = 20
+const SUPERSEDED_BY_DESK = "SUPERSEDED_BY_DESK"
 const MANUAL_HOLD_MINUTES = 24 * 60
 const SERIALIZABLE_RETRIES = 3
-const NON_BLOCKING_CANCELLATION_REASONS = new Set([
-  "PAYMENT_HOLD_EXPIRED",
-  "PAYMENT_LINK_EXPIRED",
-  "PAYMENT_LINK_CANCELLED",
-  "RECEPTION_PAYMENT_REJECTED",
-  "USER_CANCELLED",
-  "ABANDONED_CHECKOUT",
-  "SUPERSEDED_BY_NEW_BOOKING",
-])
-
 type AuthorityTx = Prisma.TransactionClient
 
 export type BookingAuthorityErrorCode =
@@ -116,15 +108,52 @@ export type ConfirmOnlinePaymentResult =
   | { status: "CONFIRMED"; booking: Booking }
   | { status: "REFUND_PENDING"; reason: string }
 
+/** Intent states a captured payment can still turn into a booking. */
+const LATE_PAYABLE_INTENT_STATUSES: ReadonlySet<BookingIntentStatus> = new Set([
+  BookingIntentStatus.HOLDING,
+  BookingIntentStatus.AWAITING_PAYMENT,
+  BookingIntentStatus.EXPIRED,
+  BookingIntentStatus.CANCELLED,
+])
+
+const UNFINISHED_INTENT_STATUSES: ReadonlySet<BookingIntentStatus> = new Set([
+  BookingIntentStatus.HOLDING,
+  BookingIntentStatus.AWAITING_PAYMENT,
+  BookingIntentStatus.AWAITING_MANUAL_PAYMENT,
+])
+
+/** How late a payment may start its plan before the plan's dates move with it. */
+const LATE_START_GRACE_MS = 24 * 60 * 60 * 1000
+
+/**
+ * A payment that arrives more than a day after the plan was due to start
+ * would otherwise cost the student those days. New memberships and renewals
+ * start on the day of payment instead, keeping their full length. Plan
+ * changes keep their dates, because they are tied to the plan they replace.
+ */
+async function shiftLateIntentWindow(
+  tx: AuthorityTx,
+  intent: BookingIntent,
+  paidAt: Date,
+): Promise<BookingIntent> {
+  const isPlanChange = intent.operation === "UPGRADE_PLAN" || intent.operation === "CHANGE_PLAN"
+  if (isPlanChange || paidAt.getTime() - intent.startsAt.getTime() <= LATE_START_GRACE_MS) {
+    return intent
+  }
+  const lengthMs = intent.endsAt.getTime() - intent.startsAt.getTime()
+  const startsAt = paidAt
+  const endsAt = new Date(paidAt.getTime() + lengthMs)
+  await assertNoLeaseConflict(tx, resourcesFor(intent), startsAt, endsAt, intent.id)
+  return tx.bookingIntent.update({
+    where: { id: intent.id },
+    data: { startsAt, endsAt },
+  })
+}
+
 export function cancellationRevokesLibraryAccess(
   booking: Pick<Booking, "status" | "revokedReason">,
 ): boolean {
-  const reason = booking.revokedReason
-  return (
-    booking.status === BookingStatus.CANCELLED
-    && Boolean(reason)
-    && !NON_BLOCKING_CANCELLATION_REASONS.has(reason ?? "")
-  )
+  return isStaffRevocation(booking)
 }
 
 function isSerializationFailure(error: unknown): boolean {
@@ -716,13 +745,11 @@ async function releaseStudentPendingHolds(
   libraryId: string,
   excludeIntentId?: string,
 ): Promise<void> {
-  const unfinished = await tx.bookingIntent.findFirst({ where: {
-    studentId, libraryId,
-    id: excludeIntentId ? { not: excludeIntentId } : undefined,
-    status: { in: [BookingIntentStatus.HOLDING, BookingIntentStatus.AWAITING_PAYMENT, BookingIntentStatus.AWAITING_MANUAL_PAYMENT] },
-    OR: [{ holdExpiresAt: { gt: new Date() } }, { holdExpiresAt: null }],
-  }, select: { id: true } })
-  if (unfinished) throw new BookingAuthorityError('BOOKING_IN_PROGRESS', 'An unfinished checkout exists. Resume or cancel it before starting another.')
+  // A new booking replaces the student's unfinished one here instead of being
+  // refused. Below, every unfinished checkout and unpaid request at this
+  // library is cancelled (SUPERSEDED_BY_NEW_BOOKING). A payment that still
+  // lands on a replaced checkout is accepted only if it clashes with nothing,
+  // otherwise it is refunded.
   const staleIntents = await tx.bookingIntent.findMany({
     where: {
       studentId,
@@ -832,6 +859,9 @@ export async function createOnlineBookingIntent(
       })
       await acquireResources(tx, intent, prepared.resources, holdExpiresAt)
       await assertNoBookingConflict(tx, prepared, prepared.sourceBookingId ?? undefined)
+      return intent
+    }).then(async (intent) => {
+      await cancelSupersededPaymentLinks(input.studentId, input.libraryId).catch(() => undefined)
       return intent
     })
   } catch (error) {
@@ -956,7 +986,9 @@ export async function cancelBookingIntentByReference(
 ): Promise<void> {
   await serializable(async (tx) => {
     const intent = await lockIntent(tx, reference)
-    if (!intent || intent.status === BookingIntentStatus.CONFIRMED) return
+    // Only an unfinished checkout can be cancelled or expired. A confirmed,
+    // refunded or refund-pending checkout keeps its state.
+    if (!intent || !UNFINISHED_INTENT_STATUSES.has(intent.status)) return
 
     await tx.bookingIntent.update({
       where: { id: intent.id },
@@ -1132,11 +1164,18 @@ export async function confirmOnlinePayment(
       return { status: "REFUND_PENDING", reason }
     }
 
-    const payableStatus =
-      intent.status === BookingIntentStatus.HOLDING
-      || intent.status === BookingIntentStatus.AWAITING_PAYMENT
+    // A student who paid gets their plan whenever the booking can still be
+    // honoured. A payment that lands after the hold ran out, after the
+    // checkout was cancelled, or after the webhook was delayed is accepted as
+    // long as the dates have not ended and the seat or locker is still free.
+    // Only a real mismatch or a real clash becomes a refund.
+    const onTime =
+      (intent.status === BookingIntentStatus.HOLDING
+        || intent.status === BookingIntentStatus.AWAITING_PAYMENT)
+      && !(intent.holdExpiresAt && input.paidAt > intent.holdExpiresAt)
+    const lateButHonourable = LATE_PAYABLE_INTENT_STATUSES.has(intent.status)
     let rejectionReason =
-      !payableStatus
+      !lateButHonourable
         ? `INTENT_${intent.status}`
         : intent.source !== BookingIntentSource.RAZORPAY
         ? "INVALID_INTENT_SOURCE"
@@ -1148,14 +1187,23 @@ export async function confirmOnlinePayment(
               ? "CURRENCY_MISMATCH"
               : !amountMatches(input.paidAmountPaise, intent.expectedAmountPaise)
                 ? "AMOUNT_MISMATCH"
-                : intent.holdExpiresAt && input.paidAt > intent.holdExpiresAt
-                  ? "HOLD_EXPIRED"
+                : input.paidAt >= intent.endsAt
+                  ? "BOOKING_WINDOW_ENDED"
                   : null
 
+    let payableIntent = intent
     if (!rejectionReason) {
-      await lockResources(tx, resourcesFor(intent))
-      if (!(await intentOwnsResources(tx, intent))) {
-        rejectionReason = "LEASE_LOST"
+      const resources = resourcesFor(intent)
+      await lockResources(tx, resources)
+      const ownsResources = await intentOwnsResources(tx, intent)
+      if (!onTime || !ownsResources) {
+        try {
+          await assertNoLeaseConflict(tx, resources, intent.startsAt, intent.endsAt, intent.id)
+          payableIntent = await shiftLateIntentWindow(tx, intent, input.paidAt)
+        } catch (error) {
+          if (!(error instanceof BookingAuthorityError)) throw error
+          rejectionReason = error.code
+        }
       }
     }
 
@@ -1171,7 +1219,7 @@ export async function confirmOnlinePayment(
     }
 
     try {
-      const booking = await createConfirmedBookingForIntent(tx, intent, input.paymentId, { amountPaidOnlinePaise: input.paidAmountPaise, amountDuePaise: 0 })
+      const booking = await createConfirmedBookingForIntent(tx, payableIntent, input.paymentId, { amountPaidOnlinePaise: input.paidAmountPaise, amountDuePaise: 0 })
       await tx.bookingIntent.update({
         where: { id: intent.id },
         data: {
@@ -1239,6 +1287,7 @@ async function createManualConfirmedBookingInTransaction(
     return existing
   }
 
+  await supersedeOnlineCheckoutsForDesk(tx, input.studentId, input.libraryId)
   const prepared = await prepareSelection(tx, input)
   const holdExpiresAt = new Date(Date.now() + 5 * 60_000)
   const intent = await createIntentRecord(tx, {
@@ -1271,6 +1320,53 @@ async function createManualConfirmedBookingInTransaction(
   return booking
 }
 
+/**
+ * The desk wins over an unfinished online payment for the same student: staff
+ * are taking the money in person, so the online checkout is cancelled and its
+ * seat hold released. If the student still pays that checkout later, the
+ * payment clashes with the desk booking and is refunded as a duplicate.
+ */
+async function supersedeOnlineCheckoutsForDesk(
+  tx: AuthorityTx,
+  studentId: string,
+  libraryId: string,
+): Promise<void> {
+  const online = await tx.bookingIntent.findMany({
+    where: {
+      studentId,
+      libraryId,
+      source: BookingIntentSource.RAZORPAY,
+      status: { in: [BookingIntentStatus.HOLDING, BookingIntentStatus.AWAITING_PAYMENT] },
+    },
+    select: { id: true },
+  })
+  if (online.length === 0) return
+  const ids = online.map(({ id }) => id)
+  await tx.resourceLease.deleteMany({ where: { intentId: { in: ids } } })
+  await tx.bookingIntent.updateMany({
+    where: { id: { in: ids } },
+    data: { status: BookingIntentStatus.CANCELLED, failureReason: SUPERSEDED_BY_DESK },
+  })
+}
+
+/** Cancels payment links of online checkouts the desk just replaced, so they can't be paid. */
+async function cancelSupersededPaymentLinks(studentId: string, libraryId: string): Promise<void> {
+  const superseded = await prisma.bookingIntent.findMany({
+    where: {
+      studentId,
+      libraryId,
+      failureReason: { in: [SUPERSEDED_BY_DESK, "SUPERSEDED_BY_NEW_BOOKING"] },
+      providerLinkId: { not: null },
+      updatedAt: { gt: new Date(Date.now() - 10 * 60_000) },
+    },
+    select: { providerLinkId: true },
+  })
+  if (superseded.length === 0) return
+  const { getRazorpayClient } = await import("@/lib/razorpay")
+  await Promise.all(superseded.map(({ providerLinkId }) =>
+    getRazorpayClient().paymentLink.cancel(providerLinkId!).catch(() => undefined)))
+}
+
 export { createManualConfirmedBookingInTransaction }
 
 export async function createManualConfirmedBooking(
@@ -1292,6 +1388,8 @@ export async function createManualConfirmedBooking(
     }
     throw error
   }
+
+  await cancelSupersededPaymentLinks(booking.studentId, booking.libraryId).catch(() => undefined)
 
   // Fire BOOKING_CREATED rules non-blocking (don't hold up the caller)
   try {
@@ -1394,6 +1492,9 @@ export async function createPendingReceptionBooking(
         data: { bookingId: booking.id },
       })
       return booking
+    }).then(async (booking) => {
+      await cancelSupersededPaymentLinks(input.studentId, input.libraryId).catch(() => undefined)
+      return booking
     })
   } catch (error) {
     if (scopedIdempotencyKey && isUniqueConstraintFailure(error)) {
@@ -1470,6 +1571,8 @@ export async function confirmPendingReceptionBooking(
     amountPaidCashPaise?: number;
     amountPaidOnlinePaise?: number;
     amountDuePaise?: number;
+    /** Start date chosen by staff when approving (IST day, "YYYY-MM-DD"). */
+    startDate?: string;
   }
 ): Promise<Booking> {
   return serializable(async (tx) => {
@@ -1491,6 +1594,10 @@ export async function confirmPendingReceptionBooking(
       if (!source || source.studentId !== booking.studentId || source.libraryId !== booking.libraryId || source.status !== 'CONFIRMED' || source.isPaused || (source.amountDuePaise ?? 0) > 0 || source.endTime <= booking.startTime) throw new BookingAuthorityError('INVALID_BOOKING_STATE', 'Original plan changed; review this change before collecting payment')
       await tx.booking.update({ where: { id: source.id }, data: { status: 'COMPLETED', endTime: booking.startTime } })
     }
+    const chosenStart = payments?.startDate ? parseApprovalStartDate(payments.startDate) : null
+    if (chosenStart && isPlanChange) {
+      throw new BookingAuthorityError("INVALID_BOOKING_STATE", "A plan change keeps its original dates")
+    }
     const window = isPlanChange
       ? { startsAt: booking.startTime, endsAt: booking.endTime }
       : await bookingWindow(
@@ -1499,10 +1606,37 @@ export async function confirmPendingReceptionBooking(
             studentId: booking.studentId,
             libraryId: booking.libraryId,
             planId: booking.planId,
-            requestedStart: booking.startTime,
+            requestedStart: chosenStart ?? booking.startTime,
           },
           booking.plan.validityDays,
         )
+    const datesChanged = Boolean(chosenStart) && (
+      window.startsAt.getTime() !== booking.startTime.getTime()
+      || window.endsAt.getTime() !== booking.endTime.getTime()
+    )
+    if (datesChanged && window.endsAt.getTime() <= Date.now()) {
+      throw new BookingAuthorityError("INVALID_BOOKING_STATE", "With this start date the plan would already be over. Pick a later date.")
+    }
+    if (datesChanged) {
+      // New dates must not overlap another plan this student already has here.
+      const overlap = await tx.booking.findFirst({
+        where: {
+          id: { not: booking.id },
+          studentId: booking.studentId,
+          libraryId: booking.libraryId,
+          status: BookingStatus.CONFIRMED,
+          startTime: { lt: window.endsAt },
+          endTime: { gt: window.startsAt },
+        },
+        select: { endTime: true },
+      })
+      if (overlap) {
+        throw new BookingAuthorityError(
+          "INVALID_BOOKING_STATE",
+          `This student already has a plan until ${overlap.endTime.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" })}. Pick a start date after that.`,
+        )
+      }
+    }
     await assertNoBookingConflict(
       tx,
       {
@@ -1527,7 +1661,10 @@ export async function confirmPendingReceptionBooking(
       )
     }
     await lockResources(tx, resourcesFor(intent))
-    if (!(await intentOwnsResources(tx, intent))) {
+    if (datesChanged) {
+      // The hold covered the old dates. Check nobody else holds the new ones.
+      await assertNoLeaseConflict(tx, resourcesFor(intent), window.startsAt, window.endsAt, intent.id)
+    } else if (!(await intentOwnsResources(tx, intent))) {
       throw new BookingAuthorityError(
         "RESOURCE_TAKEN",
         "The seat or locker hold is no longer available",
@@ -1574,6 +1711,20 @@ export async function confirmPendingReceptionBooking(
     await tx.resourceLease.deleteMany({ where: { intentId: intent.id } })
     return updated
   })
+}
+
+/** "YYYY-MM-DD" (an IST calendar day) → the start of that day. Bounded to a sane range. */
+function parseApprovalStartDate(value: string): Date {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    throw new BookingAuthorityError("INVALID_BOOKING_STATE", "Start date is not valid")
+  }
+  const startsAt = new Date(`${value}T00:00:00+05:30`)
+  const dayMs = 24 * 60 * 60 * 1000
+  const now = Date.now()
+  if (Number.isNaN(startsAt.getTime()) || startsAt.getTime() < now - 31 * dayMs || startsAt.getTime() > now + 90 * dayMs) {
+    throw new BookingAuthorityError("INVALID_BOOKING_STATE", "Start date must be within the last month or the next 3 months")
+  }
+  return startsAt
 }
 
 export async function cancelPendingReceptionBooking(
@@ -2254,4 +2405,105 @@ export async function expireStaleBookingIntents(limit = 100): Promise<number> {
   }
 
   return count
+}
+
+export type PaidLockerInput = {
+  paymentId: string
+  amountPaise: number
+  currency: string
+  bookingId: string
+  standaloneLockerId: string | null
+  attachedLocker: boolean
+  expectedAmountPaise: number | null
+}
+
+export type PaidLockerResult =
+  | { status: "ATTACHED"; libraryId: string }
+  | { status: "ALREADY_PROCESSED" }
+  | { status: "REFUND_PENDING"; reason: string }
+
+/**
+ * A student paid online to add a locker to a running plan. Attaches the locker
+ * and records the payment, once per payment. If the plan has ended, already has
+ * a locker, or the locker was taken meanwhile, the payment is queued for refund
+ * instead. Never both.
+ */
+export async function attachPaidLocker(input: PaidLockerInput): Promise<PaidLockerResult> {
+  return serializable(async (tx) => {
+    const marker = `locker-payment:${input.paymentId}`
+    const seen = await tx.processedWebhookEvent.findUnique({ where: { id: marker }, select: { id: true } })
+    if (seen) return { status: "ALREADY_PROCESSED" }
+    await tx.processedWebhookEvent.create({
+      data: { id: marker, eventType: "ADD_LOCKER_PAYMENT", payloadHash: input.paymentId },
+    })
+
+    const refund = async (reason: string): Promise<PaidLockerResult> => {
+      await tx.refundTask.upsert({
+        where: { paymentId: input.paymentId },
+        create: {
+          paymentId: input.paymentId,
+          amountPaise: input.amountPaise,
+          currency: input.currency,
+          reason,
+          bookingId: booking?.id ?? null,
+        },
+        update: {},
+      })
+      return { status: "REFUND_PENDING", reason }
+    }
+
+    const booking = await tx.booking.findUnique({
+      where: { id: input.bookingId },
+      include: { seat: { select: { hasLocker: true } } },
+    })
+    const now = new Date()
+    if (!booking || booking.status !== BookingStatus.CONFIRMED || booking.endTime <= now) {
+      return refund("LOCKER_PLAN_NOT_ACTIVE")
+    }
+    if (
+      input.currency !== "INR"
+      || (input.expectedAmountPaise !== null && !amountMatches(input.amountPaise, input.expectedAmountPaise))
+    ) {
+      return refund("LOCKER_AMOUNT_MISMATCH")
+    }
+    if (booking.hasLocker || booking.standaloneLockerId) return refund("LOCKER_ALREADY_ASSIGNED")
+
+    if (input.standaloneLockerId) {
+      await lockResources(tx, [{ type: LeaseResourceType.STANDALONE_LOCKER, id: input.standaloneLockerId }])
+      const locker = await tx.standaloneLocker.findUnique({ where: { id: input.standaloneLockerId } })
+      if (!locker || locker.libraryId !== booking.libraryId) return refund("LOCKER_NOT_FOUND")
+      const [taken, held] = await Promise.all([
+        tx.booking.findFirst({
+          where: {
+            standaloneLockerId: locker.id,
+            status: BookingStatus.CONFIRMED,
+            endTime: { gt: now },
+            id: { not: booking.id },
+          },
+          select: { id: true },
+        }),
+        tx.resourceLease.findFirst({
+          where: {
+            resourceType: LeaseResourceType.STANDALONE_LOCKER,
+            resourceId: locker.id,
+            expiresAt: { gt: now },
+          },
+          select: { intentId: true },
+        }),
+      ])
+      if (taken || held) return refund("LOCKER_TAKEN")
+    } else if (!input.attachedLocker || !booking.seat?.hasLocker) {
+      return refund("LOCKER_NOT_AVAILABLE")
+    }
+
+    await tx.booking.update({
+      where: { id: booking.id },
+      data: {
+        hasLocker: input.standaloneLockerId ? booking.hasLocker : true,
+        standaloneLockerId: input.standaloneLockerId ?? booking.standaloneLockerId,
+        amountPaidOnlinePaise: (booking.amountPaidOnlinePaise ?? 0) + input.amountPaise,
+      },
+    })
+    return { status: "ATTACHED", libraryId: booking.libraryId }
+  })
 }

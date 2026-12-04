@@ -1,6 +1,7 @@
 'use client'
 import { plural, formatDateRange } from "@/lib/format";
 import { formatStandardDate, startOfDayIST, getTodayISTDateString } from "@/lib/date-utils";
+import { isStaffRevocation, isUnpaidRequest } from "@/lib/membership-status";
 import type { Plan, Prisma, Relay, Seat } from "@prisma/client"
 
 import { useState, useEffect, useTransition, useMemo, Fragment } from "react"
@@ -582,11 +583,20 @@ export function StudentsClient({
       continue;
     }
     
+    // A request nobody paid for never decides a student's state.
+    const bIsUnpaid = isUnpaidRequest(b);
+    const exIsUnpaid = isUnpaidRequest(existing);
+    if (exIsUnpaid && !bIsUnpaid) {
+      latestBookingsMap.set(b.studentId, b);
+      continue;
+    }
+    if (bIsUnpaid && !exIsUnpaid) continue;
+
     const bIsActiveConf = b.status === 'CONFIRMED' && new Date(b.endTime) >= now;
     const exIsActiveConf = existing.status === 'CONFIRMED' && new Date(existing.endTime) >= now;
-    
-    const bIsRevoked = b.status === 'CANCELLED';
-    const exIsRevoked = existing.status === 'CANCELLED';
+
+    const bIsRevoked = isStaffRevocation(b);
+    const exIsRevoked = isStaffRevocation(existing);
 
     // Priority 1: Active Confirmed
     if (bIsActiveConf && !exIsActiveConf) {
@@ -620,15 +630,12 @@ export function StudentsClient({
     const sevenDaysFromNow = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
     return b.status === 'CONFIRMED' && end.getTime() >= now.getTime() && end.getTime() <= sevenDaysFromNow.getTime() && !b.isPaused;
   });
-  const inactiveBookings = uniqueSearchedBookings.filter((b) => {
-    const end = startOfDayIST(new Date(b.endTime));
-    return b.status !== 'CANCELLED' && end.getTime() < now.getTime() && !b.student.isExpiredLead;
-  });
-  const expiredBookings = uniqueSearchedBookings.filter((b) => {
-    const end = startOfDayIST(new Date(b.endTime));
-    return b.status !== 'CANCELLED' && end.getTime() < now.getTime() && b.student.isExpiredLead;
-  });
-  const revokedBookings = uniqueSearchedBookings.filter((b) => b.status === 'CANCELLED');
+  const isEndedMembership = (b: BookingWithDetails) =>
+    (b.status === 'CONFIRMED' || b.status === 'COMPLETED') && !b.isPaused
+    && startOfDayIST(new Date(b.endTime)).getTime() < now.getTime();
+  const inactiveBookings = uniqueSearchedBookings.filter((b) => isEndedMembership(b) && !b.student.isExpiredLead);
+  const expiredBookings = uniqueSearchedBookings.filter((b) => isEndedMembership(b) && b.student.isExpiredLead);
+  const revokedBookings = uniqueSearchedBookings.filter((b) => isStaffRevocation(b));
 
   const getFilteredBookings = () => {
     let list: BookingWithDetails[] = [];
@@ -1383,7 +1390,7 @@ export function StudentsClient({
                     const progress = Math.min(100, Math.max(0, ((totalDays - Math.max(0, daysLeft)) / totalDays) * 100));
 
                     let statusBadge = null;
-                    if (isExpired) {
+                    if (isExpired && booking.status !== 'CANCELLED') {
                       statusBadge = <span className="text-xs font-semibold px-2.5 py-1 rounded-full text-red-700">INACTIVE</span>;
                     } else if (booking.status === 'CANCELLED') {
                       statusBadge = (
@@ -1735,7 +1742,7 @@ export function StudentsClient({
                     const assignedSeat = seats.find(s => s.id === booking.seatId);
 
                     let statusBadge = null;
-                    if (isExpired) {
+                    if (isExpired && booking.status !== 'CANCELLED') {
                       statusBadge = <span className="text-xs font-semibold px-2 py-0.5 rounded-full text-red-700 border ">INACTIVE</span>;
                     } else if (booking.status === 'CANCELLED') {
                       statusBadge = (

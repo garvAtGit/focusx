@@ -56,7 +56,7 @@ export function PaymentStatusClient({
       attempts += 1
       try {
         const response = await fetch(
-          `/api/booking-intents/${encodeURIComponent(referenceId)}/status`,
+          `/api/booking-intents/${encodeURIComponent(referenceId)}/status${[2, 8, 20, 39].includes(attempts) ? "?reconcile=1" : ""}`,
           { cache: "no-store" },
         )
         if (!response.ok) return
