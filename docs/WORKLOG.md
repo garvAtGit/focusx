@@ -10,7 +10,7 @@ Every change an AI session (or anyone) makes goes here, newest first: what chang
 - A cloud task ("FocusX ticket handler") will pick up new issues.
   - Small UI or text fixes become pull requests here.
   - Payments, sign-in, database or hardware requests get only a proposal and the label `needs-owner`.
-  - The task's setup is in `docs/AUTOMATION.md` in the tickets repo.
+  - The task's setup is in `AUTOMATION.md` in the tickets repo.
 - **Live:** deployed. Dormant until the token is added.
 
 ## 2026-12-04: Check-in code on the librarian dashboard (Claude)
