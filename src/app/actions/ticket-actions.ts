@@ -3,6 +3,8 @@
 import prisma from '@/lib/prisma';
 import { getSession } from './auth-actions';
 import { revalidatePath } from 'next/cache';
+import { after } from 'next/server';
+import { forwardTicketToAgent } from '@/lib/ticket-agent-bridge';
 import { TicketCategory, TicketPriority, TicketStatus } from '@prisma/client';
 import { clockOnStatusChange, initialDeadlines } from '@/lib/support-sla';
 
@@ -139,6 +141,17 @@ export async function createTicketAction(input: CreateTicketInput) {
         },
       });
     } catch {}
+
+    // Hand the request to the Claude cloud task (private tickets repo) after responding.
+    after(() => forwardTicketToAgent({
+      id: ticket.id,
+      ticketNumber: ticket.ticketNumber,
+      title: ticket.title,
+      description: ticket.description,
+      category: ticket.category,
+      priority: ticket.priority,
+      libraryName: library.name,
+    }));
 
     revalidatePath('/dashboard/tickets');
     revalidatePath('/admin/tickets');
