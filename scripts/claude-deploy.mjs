@@ -6,8 +6,10 @@
  *
  * 1. Refuses unless this is a clean, up-to-date checkout of origin/master.
  * 2. Refuses if the live site (www.focusx.in) may run code that is not in master.
+ *    (Stamp: this script serves /deploy-stamp.json with the commit for its own deploys only;
+ *    Vercel drops custom --meta keys. A stamp file is written for the deploy and then deleted.)
  *    Vercel does not reliably record uncommitted changes, so this script stamps its own
- *    deploys (meta cleanMaster=1). A live deploy without that stamp was made some other
+ *    deploys. A live deploy without that stamp was made some other
  *    way (for example `npx vercel deploy --prod` from a working folder) and may contain
  *    work that a deploy from master would silently remove. The owner can accept one
  *    such deploy after checking it: ALLOW_UNSTAMPED_LIVE=<that deployment id>.
@@ -17,10 +19,12 @@
  * Exit codes: 0 deployed and healthy, 2 refused (nothing changed), 3 rolled back, 1 other error.
  */
 import { execFileSync, spawnSync } from 'node:child_process';
+import { writeFileSync, rmSync } from 'node:fs';
 
 const TEAM = process.env.VERCEL_ORG_ID || 'team_fQQGiU1AeWpL1F0R0rnXAMO6';
 const PROJECT = process.env.VERCEL_PROJECT_ID || 'prj_MO4nUmuNzfLdeG5mAsTvoTXxsqqI';
 const DOMAIN = 'www.focusx.in';
+const STAMP_FILE = 'public/deploy-stamp.json';
 const token = process.env.VERCEL_TOKEN;
 const args = process.argv.slice(2);
 const dryRun = args.includes('--dry-run');
@@ -60,11 +64,19 @@ const live = await vercelApi(`/v13/deployments/${liveId}`);
 const liveSha = live.meta?.githubCommitSha;
 log(`live: ${liveId} (${live.url}), commit ${liveSha ?? 'unknown'}${live.meta?.gitDirty === '1' ? ', made with UNCOMMITTED changes' : ''}`);
 if (live.meta?.gitDirty === '1') refuse('the live site was deployed from a folder with uncommitted changes. Commit that work to master first, or ask the owner.');
-if (live.meta?.cleanMaster !== '1' && process.env.ALLOW_UNSTAMPED_LIVE !== liveId) {
+if (!liveSha) refuse('the live deployment has no commit recorded, so it may contain work that is not in GitHub. Ask the owner.');
+// Vercel drops custom --meta keys, so this script's own deploys serve /deploy-stamp.json instead.
+let stamp = null;
+try {
+  const r = await fetch(`https://${DOMAIN}/deploy-stamp.json?t=${Date.now()}`, { cache: 'no-store', signal: AbortSignal.timeout(15000) });
+  if (r.ok) stamp = await r.json();
+} catch {}
+const stamped = !!stamp && stamp.sha === liveSha;
+log(stamped ? `live was deployed by this script (${stamp.deployedBy}, ${stamp.at}).` : 'live has no matching deploy stamp.');
+if (!stamped && process.env.ALLOW_UNSTAMPED_LIVE !== liveId) {
   refuse(`the live deployment ${liveId} was not made by this script, so it may contain work that is not in master. ` +
     `The owner should check that master has everything that is live, then allow it once with ALLOW_UNSTAMPED_LIVE=${liveId}.`);
 }
-if (!liveSha) refuse('the live deployment has no commit recorded, so it may contain work that is not in GitHub. Ask the owner.');
 const contained = spawnSync('git', ['merge-base', '--is-ancestor', liveSha, head]).status === 0;
 if (!contained) refuse(`the live commit ${liveSha.slice(0, 7)} is not part of master. Deploying would remove it. Ask the owner.`);
 log(`master ${head.slice(0, 7)} contains the live commit; ${git('rev-list', '--count', `${liveSha}..${head}`)} new commit(s) to deploy.`);
@@ -77,8 +89,16 @@ if (dryRun) { log('dry run: stopping before deploy.'); process.exit(0); }
 
 // 4. Deploy.
 const env = { VERCEL_ORG_ID: TEAM, VERCEL_PROJECT_ID: PROJECT };
-const url = run('npx', ['--yes', 'vercel@latest', 'deploy', '--prod', '--yes', '--token', token,
-  '--meta', 'cleanMaster=1', '--meta', `deployedBy=${process.env.DEPLOYED_BY || 'claude-deploy'}`], env).split('\n').pop();
+const deployedBy = process.env.DEPLOYED_BY || 'claude-deploy';
+// The stamp exists only for this deploy, so a later deploy from any working folder has none.
+writeFileSync(STAMP_FILE, JSON.stringify({ sha: head, deployedBy, at: new Date().toISOString() }) + '\n');
+let url;
+try {
+  url = run('npx', ['--yes', 'vercel@latest', 'deploy', '--prod', '--yes', '--token', token,
+    '--meta', `githubCommitSha=${head}`, '--meta', 'githubCommitRef=master'], env).split('\n').pop();
+} finally {
+  rmSync(STAMP_FILE, { force: true });
+}
 log(`deployed: ${url}`);
 
 // 5. Verify, roll back on failure.

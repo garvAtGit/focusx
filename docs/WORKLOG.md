@@ -2,6 +2,11 @@
 
 Every change an AI session (or anyone) makes goes here, newest first: what changed, where, and whether it is live.
 
+## 2026-12-06: Deploy stamp moved to a served file (Claude)
+- Vercel keeps only its own `githubCommit*` meta and silently drops custom keys, so the `cleanMaster=1` stamp never existed and `scripts/claude-deploy.mjs` would have refused every deploy.
+- The script now writes `public/deploy-stamp.json` (`sha`, `deployedBy`, `at`) only for its own deploy, deletes it afterwards (git-ignored), and passes `githubCommitSha`/`githubCommitRef` explicitly. Before deploying it reads `https://www.focusx.in/deploy-stamp.json` and needs its `sha` to match the live commit.
+- Production was redeployed the same way so the next scripted deploy accepts it.
+
 ## 2026-12-06: Quick library onboarding, and admins can add libraries (Claude)
 - **Likely cause of the crash:** `/onboarding` threw "Library Name and Address are required" (production logs, 2 times, latest today). The address box was on a hidden step, so the form could be sent without it. Not reproduced by hand.
 - **Onboarding is now one screen:** library name (required) plus optional amenities. It creates the library and goes straight to `/dashboard`. Address, seats, photos, payments and KYC are filled in later in Settings. Errors are shown on the form, never thrown.
@@ -21,7 +26,7 @@ Every change an AI session (or anyone) makes goes here, newest first: what chang
 - **Not tested against a database** (local Docker was not running); typecheck and production build pass.
 - **Settings no longer forces fields:** seats, manager phone, Google Maps link, address, city, state and PIN code are optional (the location save accepted only full addresses before). Library name and opening hours are still required.
 - Backup of the old files: `../dashboard-backup-onboarding-20261206`.
-- **Live:** not yet; needs a deploy.
+- **Live:** deployed 2026-12-06 from `master` `d170d49` with the Vercel CLI (not through GitHub).
 
 ## 2026-12-06: Same check-in code can check you out (Claude)
 - **Problem:** a code was usable once per student per 30-second step. Scanning the desk QR again to check out, while the same code was still valid (up to about 90 seconds), answered "checked in" again.
