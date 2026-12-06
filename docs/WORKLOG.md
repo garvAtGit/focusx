@@ -2,6 +2,15 @@
 
 Every change an AI session (or anyone) makes goes here, newest first: what changed, where, and whether it is live.
 
+## 2026-12-06: Deploy from the admin page (Claude)
+- **"Deploy it" button** in the admin ticket's Ask Claude panel. A message starting with "deploy" works too.
+  - The dashboard marks the request in the issue comment (`<!-- deploy-request -->`).
+  - `CLAUDE_DEPLOY_ADMIN_IDS`, if set, limits who may deploy.
+- **`scripts/claude-deploy.mjs`:** clean-`master` check, then the live-site check (refuses if production runs uncommitted or non-master code), firmware, typecheck, deploy, health check, automatic rollback.
+- **`scripts/fetch-live-firmware.mjs` and `scripts/firmware-manifest.json`:** reader firmware isn't in Git, so deploys from a Git checkout copy it from the live site and verify the checksum.
+- **Not active until** `VERCEL_TOKEN` is added to the "focusx" cloud environment and its network allows Vercel and www.focusx.in.
+- Git auto-deploy stays off. The CI deploy job is unchanged, and CI is still red because of the old migration chain (`RealtimeOutbox`).
+
 ## 2026-12-06: Ask Claude from the admin ticket page (Claude)
 - **Admin ticket page:** an "Ask Claude" box with quick buttons ("Go ahead with the fix", "Explain simply", "Write a reply for the librarian").
   - Messages are saved as internal notes (`senderRole` `TO_ASSISTANT`) and posted on the ticket's private issue.

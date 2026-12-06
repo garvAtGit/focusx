@@ -41,16 +41,16 @@ export function AskClaudePanel({ ticketId, onSent }: { ticketId: string; onSent:
     };
   }, [waitingUntil, router]);
 
-  const send = async (message: string) => {
+  const send = async (message: string, deploy = false) => {
     const m = message.trim();
     if (!m || sending) return;
     setSending(true);
     try {
-      const res = await askClaudeAction(ticketId, m);
+      const res = await askClaudeAction(ticketId, m, { deploy });
       if (res.success) {
         onSent(res.message);
         setText('');
-        setWaitingUntil(Date.now() + 6 * 60_000);
+        setWaitingUntil(Date.now() + (deploy || /^deploy\b/i.test(m) ? 15 : 6) * 60_000);
         toast.success('Sent to Claude. The reply shows up here in a few minutes.');
       } else {
         toast.error(res.error);
@@ -68,10 +68,26 @@ export function AskClaudePanel({ ticketId, onSent }: { ticketId: string; onSent:
         <Sparkles className="w-3.5 h-3.5" />
         Ask Claude
         <span className="font-normal text-muted-foreground">
-          Only admins see this. Code changes come back as a pull request; nothing goes live until it is merged and deployed.
+          Only admins see this. Code changes come back as a pull request. &quot;Deploy it&quot; merges it and puts it live, then checks the site and rolls back if it breaks.
         </span>
       </div>
       <div className="flex flex-wrap gap-1.5">
+        <button
+          type="button"
+          disabled={sending}
+          onClick={() => {
+            if (
+              window.confirm(
+                'Merge this ticket\'s pull request and put it live on www.focusx.in?\n\nClaude checks the site afterwards and rolls back if it breaks. High-risk changes need you to type "deploy HIGH RISK FX-<number>" instead.',
+              )
+            ) {
+              void send('Deploy: merge the pull request for this ticket and put it live.', true);
+            }
+          }}
+          className="text-xs px-2 py-1 rounded-full border border-emerald-600/40 text-emerald-700 hover:bg-emerald-600/10 disabled:opacity-50 font-semibold"
+        >
+          Deploy it
+        </button>
         {QUICK.map((q) => (
           <button
             key={q}
