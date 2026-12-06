@@ -24,12 +24,14 @@ import {
   HelpCircle,
   CornerDownRight,
   Info,
+  Sparkles,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { addTicketMessageAction, assignTicketAction, updateTicketStatusAction } from '@/app/actions/ticket-actions';
 import { TicketCategory, TicketPriority, TicketStatus } from '@prisma/client';
 import toast from 'react-hot-toast';
+import { AskClaudePanel } from './AskClaudePanel';
 import type { DeadlineState, SlaView } from '@/lib/support-sla';
 
 const DEADLINE_META: Record<DeadlineState, { label: string; className: string }> = {
@@ -206,6 +208,10 @@ export function TicketThreadClient({
     }
   };
   const [messages, setMessages] = useState(ticket.messages);
+  // Pick up messages that arrived on the server (Claude's replies) after router.refresh().
+  useEffect(() => {
+    setMessages(ticket.messages);
+  }, [ticket.messages]);
   const [status, setStatus] = useState<TicketStatus>(ticket.status);
   const [replyText, setReplyText] = useState('');
   const [isSending, setIsSending] = useState(false);
@@ -419,6 +425,36 @@ export function TicketThreadClient({
                 );
               }
 
+              if (msg.senderRole === 'ASSISTANT' || msg.senderRole === 'TO_ASSISTANT') {
+                const fromClaude = msg.senderRole === 'ASSISTANT';
+                const label = !fromClaude
+                  ? `${msg.sender?.name || 'Admin'} → Claude`
+                  : msg.isInternalNote
+                    ? 'Claude (only admins see this)'
+                    : 'FocusX Assistant · automatic reply';
+                return (
+                  <div key={msg.id || index} className="flex gap-3 items-start">
+                    <div className="w-8 h-8 rounded-full shrink-0 flex items-center justify-center bg-violet-600 text-white ring-2 ring-violet-500/30">
+                      <Sparkles className="w-4 h-4" />
+                    </div>
+                    <div className={`flex-1 rounded-xl p-4 text-xs sm:text-sm border shadow-2xs ${
+                      msg.isInternalNote ? 'bg-violet-500/5 border-violet-500/30 border-dashed' : 'bg-violet-500/10 border-violet-500/30'
+                    } text-foreground`}>
+                      <div className="flex items-center justify-between gap-2 pb-1.5 mb-1.5 border-b border-border/40">
+                        <span className="font-semibold text-violet-700">{label}</span>
+                        <span className="text-xs text-muted-foreground">{formatISTDateTime(msg.createdAt)}</span>
+                      </div>
+                      <p className="whitespace-pre-wrap leading-relaxed">{msg.content}</p>
+                      {fromClaude && !msg.isInternalNote && (
+                        <p className="mt-2 text-xs text-muted-foreground">
+                          These are suggestions to try right away. The FocusX team will still look at your ticket.
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                );
+              }
+
               const isSupport = msg.senderRole === 'SUPPORT' || msg.senderRole === 'ADMIN';
               const isMe = msg.senderId === sessionUserId;
 
@@ -529,6 +565,10 @@ export function TicketThreadClient({
               </div>
             )}
           </div>
+
+          {isAdminView && (
+            <AskClaudePanel ticketId={ticket.id} onSent={(m) => setMessages((prev) => [...prev, m])} />
+          )}
         </div>
 
         {/* Right Column: Ticket Metadata Sidebar (1 col) */}
