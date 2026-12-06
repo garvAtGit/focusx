@@ -439,7 +439,7 @@ export async function assignTicketAction(ticketId: string, ownerId: string) {
  * task is started. Claude's answer comes back as an internal note through the
  * GitHub webhook, usually within a few minutes.
  */
-export async function askClaudeAction(ticketId: string, content: string) {
+export async function askClaudeAction(ticketId: string, content: string, opts: { deploy?: boolean } = {}) {
   const session = await getSession();
   if (!session || session.role !== 'ADMIN') {
     return { success: false as const, error: 'Only admins can message Claude.' };
@@ -447,6 +447,16 @@ export async function askClaudeAction(ticketId: string, content: string) {
   const text = content?.trim();
   if (!text) return { success: false as const, error: 'Message cannot be empty.' };
   if (text.length > 4000) return { success: false as const, error: 'Please keep it under 4000 characters.' };
+
+  // A deploy request is the Deploy button, or a message that starts with "deploy".
+  // CLAUDE_DEPLOY_ADMIN_IDS (comma-separated user ids) limits who may deploy; unset = any admin.
+  const deploy = Boolean(opts.deploy) || /^deploy\b/i.test(text);
+  if (deploy) {
+    const allowed = (process.env.CLAUDE_DEPLOY_ADMIN_IDS || '').split(',').map((s) => s.trim()).filter(Boolean);
+    if (allowed.length && !allowed.includes(session.userId)) {
+      return { success: false as const, error: 'Only the owner can ask Claude to deploy.' };
+    }
+  }
 
   const ticket = await prisma.supportTicket.findUnique({
     where: { id: ticketId },
@@ -467,6 +477,7 @@ export async function askClaudeAction(ticketId: string, content: string) {
     },
     admin?.name || 'Admin',
     text,
+    { deploy },
   );
   if (error) return { success: false as const, error };
 

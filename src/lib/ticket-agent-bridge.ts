@@ -24,6 +24,8 @@ export interface TicketForAgent {
 /** Marks comments the dashboard posted, so the webhook never mirrors them back. */
 export const DASHBOARD_MARKER = '<!-- from-dashboard -->';
 export const GO_AHEAD_LABEL = 'go-ahead';
+/** Marks an admin's request to merge and deploy. Only the dashboard adds it, in a comment. */
+export const DEPLOY_MARKER = '<!-- deploy-request -->';
 const MAX_BODY = 6000;
 
 function config() {
@@ -107,7 +109,12 @@ async function findIssue(ticketNumber: number): Promise<number | null> {
  * Sends an admin's message to Claude for this ticket and starts the cloud task.
  * Returns an error string, or null on success.
  */
-export async function askClaudeAboutTicket(t: TicketForAgent, adminName: string, message: string): Promise<string | null> {
+export async function askClaudeAboutTicket(
+  t: TicketForAgent,
+  adminName: string,
+  message: string,
+  opts: { deploy?: boolean } = {},
+): Promise<string | null> {
   if (!config()) return 'Claude is not connected (GITHUB_TICKETS_TOKEN is not set).';
   try {
     let issue = await findIssue(t.ticketNumber);
@@ -116,7 +123,15 @@ export async function askClaudeAboutTicket(t: TicketForAgent, adminName: string,
 
     const comment = await gh(`/issues/${issue}/comments`, {
       method: 'POST',
-      body: { body: `${DASHBOARD_MARKER}\n**Request from ${adminName} (admin, via dashboard):**\n\n${quote(message)}` },
+      body: {
+        body: [
+          DASHBOARD_MARKER,
+          ...(opts.deploy ? [DEPLOY_MARKER] : []),
+          `**${opts.deploy ? 'Deploy request' : 'Request'} from ${adminName} (admin, via dashboard):**`,
+          '',
+          quote(message),
+        ].join('\n'),
+      },
     });
     if (!comment || !comment.ok) return `GitHub refused the message (${comment?.status ?? 'no response'}).`;
 

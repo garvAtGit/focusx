@@ -1,0 +1,10 @@
+{
+  "_note": "Reader firmware in public/firmware/ is not in Git (public repo). Cloud deploys download these files from the live site and check them against these checksums before deploying, so readers can keep updating. When you change a firmware file, deploy from a folder that has it and update this list.",
+  "files": [
+    {
+      "name": "FocusX_Scanner_Firmware_V5_DualRFID.ino.bin",
+      "size": 1308032,
+      "sha256": "41838b98420c497b4958026744b62f1b63140f83b2482898366cbd432a1d7c41"
+    }
+  ]
+}
