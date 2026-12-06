@@ -8,6 +8,9 @@ Every change an AI session (or anyone) makes goes here, newest first: what chang
   - `CLAUDE_DEPLOY_ADMIN_IDS`, if set, limits who may deploy.
 - **`scripts/claude-deploy.mjs`:** clean-`master` check, then the live-site check (refuses if production runs uncommitted or non-master code), firmware, typecheck, deploy, health check, automatic rollback.
 - **`scripts/fetch-live-firmware.mjs` and `scripts/firmware-manifest.json`:** reader firmware isn't in Git, so deploys from a Git checkout copy it from the live site and verify the checksum.
+- **Ticket handler instructions** now include the deploy steps: deploy only for a dashboard comment that starts with the dashboard marker and has the deploy marker on its second line; refuse PRs that touch `prisma/`, `[HIGH RISK]` without the exact phrase, conflicts or a failed typecheck; merge, run the script, report the exit code; never pass `ALLOW_UNSTAMPED_LIVE`.
+- **The script refuses over live deploys it did not make** (stamp `cleanMaster=1`), because Vercel recorded a deploy with uncommitted work as clean.
+- **The Deploy button itself is merged but not live yet:** production runs a deploy made from a working folder with check-in code work that is not on `origin/master`. A deploy from `master` would remove it, so this waits for the owner.
 - **Not active until** `VERCEL_TOKEN` is added to the "focusx" cloud environment and its network allows Vercel and www.focusx.in.
 - Git auto-deploy stays off. The CI deploy job is unchanged, and CI is still red because of the old migration chain (`RealtimeOutbox`).
 
