@@ -135,3 +135,6 @@ firmware_*_build/
 /test-out.txt
 .env.sentry-build-plugin
 
+
+# Written by scripts/claude-deploy.mjs during a deploy only
+public/deploy-stamp.json
