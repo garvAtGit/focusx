@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { approveLibrary, rejectLibrary } from '@/app/actions/admin-actions';
 import toast from 'react-hot-toast';
+import { AddLibraryPanel } from './AddLibraryPanel';
 
 interface LibraryItem {
   id: string;
@@ -109,7 +110,7 @@ export function LibrariesClient({ initialLibraries }: { initialLibraries: Librar
   return (
     <div className="space-y-6 font-sans pb-12">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-200/80">
+      <div className="flex flex-col md:flex-row md:flex-wrap md:items-center justify-between gap-4 pb-6 border-b border-slate-200/80">
         <div>
           <div className="flex items-center gap-2 mb-2">
             <span className="text-[11px] font-black tracking-wider uppercase px-2.5 py-1 rounded-full bg-blue-50 text-[#2781CA] border border-blue-100">
@@ -124,6 +125,7 @@ export function LibrariesClient({ initialLibraries }: { initialLibraries: Librar
             Oversee all registered study spaces, examine passbooks, and approve or edit onboarding profiles.
           </p>
         </div>
+        <AddLibraryPanel />
       </div>
 
       {/* Filter Tabs & Search Bar */}

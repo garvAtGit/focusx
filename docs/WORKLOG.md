@@ -2,6 +2,27 @@
 
 Every change an AI session (or anyone) makes goes here, newest first: what changed, where, and whether it is live.
 
+## 2026-12-06: Quick library onboarding, and admins can add libraries (Claude)
+- **Likely cause of the crash:** `/onboarding` threw "Library Name and Address are required" (production logs, 2 times, latest today). The address box was on a hidden step, so the form could be sent without it. Not reproduced by hand.
+- **Onboarding is now one screen:** library name (required) plus optional amenities. It creates the library and goes straight to `/dashboard`. Address, seats, photos, payments and KYC are filled in later in Settings. Errors are shown on the form, never thrown.
+  - `src/app/onboarding/page.tsx` (server: sends people who already have a library to the dashboard), `OnboardingForm.tsx`, `src/app/actions/onboarding-actions.ts`, `src/lib/library-amenities.ts`.
+- **Admins can add a library before the owner ever logs in:** "Add library" on `/admin/libraries` (name and owner's mobile required; owner name, city, address, amenities optional). Action `addLibraryForOwner` in `admin-actions.ts`.
+  - The owner is matched by phone or created as a `LIBRARIAN` with no login yet. A student account with that number becomes a librarian; admins and staff are never changed.
+  - On their first login with that number, login links to this account (existing phone matching in `syncUserOnSignup`) and they land on the dashboard.
+  - KYC stays `PENDING`; approve as usual to list it publicly.
+- **The bigger bug:** `/dashboard` and 37 other checks only let `LIBRARIAN`/`ADMIN` in, but self-onboarded owners stayed `STUDENT` until KYC approval, so they were bounced to the home page and couldn't save Settings.
+  - Owners now become `LIBRARIAN` as soon as they own a library (`promoteMeIfLibraryOwner` in `onboarding-actions.ts`). It's called on onboarding, on `/onboarding` for existing owners, and after login, so owners stuck before this fix are repaired on their next visit. It only ever changes the signed-in user, and only if they own a library. KYC approval still controls public listing and payouts.
+  - `forgetMySessionCache()` in `auth-actions.ts` clears the caller's cached session so the new role applies immediately.
+- **After login,** anyone who owns a library goes to `/dashboard` (even someone using the partner link).
+- **Tightened, because anyone can now become a librarian:**
+  - `getStudentByPhoneOrAuthId` (add-student lookup) returns date of birth, address and email only to admins, KYC-approved libraries, or for students already booked at the caller's library; otherwise just name and phone.
+  - `getAllStudentsLightweight(explicitLibraryId)` now checks the caller can see that library's students (it trusted any library id before).
+  - Admin "Add library" refuses phone numbers that belong to an admin or receptionist.
+- **Not tested against a database** (local Docker was not running); typecheck and production build pass.
+- **Settings no longer forces fields:** seats, manager phone, Google Maps link, address, city, state and PIN code are optional (the location save accepted only full addresses before). Library name and opening hours are still required.
+- Backup of the old files: `../dashboard-backup-onboarding-20261206`.
+- **Live:** not yet; needs a deploy.
+
 ## 2026-12-06: Same check-in code can check you out (Claude)
 - **Problem:** a code was usable once per student per 30-second step. Scanning the desk QR again to check out, while the same code was still valid (up to about 90 seconds), answered "checked in" again.
 - **Fix:** `src/lib/reader-v6/service.ts` (desk code and reader door code).

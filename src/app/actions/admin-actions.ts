@@ -99,6 +99,108 @@ export async function approveLibrary(libraryId: string) {
   return { success: true };
 }
 
+async function generateFocusXId() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const yearStr = new Date().getFullYear().toString().slice(2, 4);
+  for (;;) {
+    let randomPart = '';
+    for (let i = 0; i < 4; i++) randomPart += chars.charAt(Math.floor(Math.random() * chars.length));
+    const id = `FD-${yearStr}${randomPart}`;
+    if (!(await prisma.user.findUnique({ where: { uniqueId: id }, select: { id: true } }))) return id;
+  }
+}
+
+/**
+ * Admin adds a library for an owner who may never have logged in.
+ * The owner is matched (or created) by phone number. On their first login with that
+ * number, login links to this account (syncUserOnSignup matches by phone) and they
+ * land straight on the dashboard. KYC stays PENDING until approved as usual.
+ */
+export async function addLibraryForOwner(input: {
+  ownerPhone: string;
+  ownerName?: string;
+  libraryName: string;
+  facilities?: string[];
+  address?: string;
+  city?: string;
+}): Promise<{ success: true; libraryId: string; ownerExisted: boolean } | { success: false; error: string }> {
+  await requireAdmin("APPROVE_KYC");
+  const { normaliseIndianPhone, LIBRARY_AMENITIES } = await import("@/lib/library-amenities");
+
+  const phone = normaliseIndianPhone(input.ownerPhone || "");
+  if (!phone) return { success: false, error: "Enter the owner's 10-digit mobile number." };
+  const libraryName = (input.libraryName || "").trim().slice(0, 120);
+  if (!libraryName) return { success: false, error: "Enter the library name." };
+  const ownerName = (input.ownerName || "").trim().slice(0, 80);
+  const known = new Set<string>(LIBRARY_AMENITIES);
+  const facilities = (input.facilities || []).filter((f) => known.has(f));
+  const local = phone.slice(3);
+
+  const clash = await prisma.user.findFirst({
+    where: { OR: [{ phone }, { phone: local }], role: { in: ['ADMIN', 'RECEPTIONIST'] } },
+    select: { role: true },
+  });
+  if (clash) {
+    return {
+      success: false,
+      error: clash.role === 'ADMIN'
+        ? "That number belongs to a FocusX admin. Use the owner's own number."
+        : "That number belongs to a library receptionist. Use the owner's own number, or remove them as staff first.",
+    };
+  }
+
+  const result = await prisma.$transaction(async (tx) => {
+    let owner = await tx.user.findFirst({
+      where: { OR: [{ phone }, { phone: local }] },
+      select: { id: true, role: true, authId: true },
+    });
+    const ownerExisted = !!owner;
+    if (!owner) {
+      const name = ownerName || `${libraryName} owner`;
+      owner = await tx.user.create({
+        data: {
+          phone,
+          name,
+          displayName: name,
+          username: await generateInitialUniqueUsername(name, async (c) => !!(await tx.user.findUnique({ where: { username: c } }))),
+          usernameConfirmed: false,
+          role: 'LIBRARIAN',
+          uniqueId: await generateFocusXId(),
+        },
+        select: { id: true, role: true, authId: true },
+      });
+    } else if (owner.role === 'STUDENT') {
+      // Never downgrade admins or staff; a plain student account becomes a librarian.
+      await tx.user.update({ where: { id: owner.id }, data: { role: 'LIBRARIAN' } });
+    }
+
+    const library = await tx.library.create({
+      data: {
+        librarianId: owner.id,
+        name: libraryName,
+        facilities,
+        address: (input.address || "").trim().slice(0, 500),
+        city: (input.city || "").trim().slice(0, 80) || null,
+        photos: [],
+      },
+      select: { id: true },
+    });
+    return { libraryId: library.id, ownerAuthId: owner.authId, ownerExisted };
+  });
+
+  if (result.ownerAuthId) {
+    try {
+      await redis.del(`usersess:${result.ownerAuthId}`);
+    } catch {}
+  }
+  await clearLibraryCache(result.libraryId);
+  try {
+    revalidatePath('/admin/libraries');
+  } catch {}
+
+  return { success: true, libraryId: result.libraryId, ownerExisted: result.ownerExisted };
+}
+
 export async function rejectLibrary(libraryId: string) {
   await requireAdmin("APPROVE_KYC");
   

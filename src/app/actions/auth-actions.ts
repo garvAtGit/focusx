@@ -199,13 +199,42 @@ export async function getSession(): Promise<SessionData | null> {
   }
 }
 
+/**
+ * Drops the caller's own cached session (memory and Redis) so a role change made
+ * during this request applies on the next page. Only ever affects the caller.
+ */
+export async function forgetMySessionCache(): Promise<void> {
+  const cookie = (await cookies()).get('session')?.value;
+  if (!cookie) return;
+  sessionMemoryCache.delete(cookie);
+  if (!adminAuth) return;
+  try {
+    const decoded = await adminAuth.verifySessionCookie(cookie);
+    await redis.del(`usersess:${decoded.uid}`);
+  } catch {
+    // Cache entry expires on its own within SESSION_CACHE_TTL_SECONDS.
+  }
+}
+
 export async function getPostLoginRedirect(intent?: 'partner'): Promise<string> {
   const session = await getSession();
   if (!session) return '/';
-  if (intent === 'partner') return '/onboarding';
   if (session.role === 'ADMIN') {
     return '/admin';
   }
+  // Library owners (self-onboarded, or added by an admin before their first login)
+  // land on the dashboard whatever their role or intent.
+  if (session.role !== 'RECEPTIONIST') {
+    const owned = await prisma.library.findFirst({ where: { librarianId: session.userId }, select: { id: true } });
+    if (owned) {
+      if (session.role === 'STUDENT') {
+        const { promoteMeIfLibraryOwner } = await import('./onboarding-actions');
+        await promoteMeIfLibraryOwner();
+      }
+      return '/dashboard';
+    }
+  }
+  if (intent === 'partner') return '/onboarding';
   if (session.role === 'LIBRARIAN' || session.role === 'RECEPTIONIST') {
     return '/dashboard';
   }

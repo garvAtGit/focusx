@@ -176,8 +176,8 @@ function GeneralTab({ library }: { library: LibraryRecord }) {
             <Input id="name" name="name" defaultValue={library.name} required />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="seatsAvailable">Seats Available <span className="text-destructive">*</span></Label>
-            <Input id="seatsAvailable" name="seatsAvailable" type="number" defaultValue={library.seatsAvailable || ""} required />
+            <Label htmlFor="seatsAvailable">Seats Available</Label>
+            <Input id="seatsAvailable" name="seatsAvailable" type="number" defaultValue={library.seatsAvailable || ""} />
           </div>
           <div className="space-y-2 md:col-span-2">
             <Label htmlFor="description">Description</Label>
@@ -197,14 +197,13 @@ function GeneralTab({ library }: { library: LibraryRecord }) {
             <Input id="managerName" name="managerName" defaultValue={library.managerName || ""} placeholder="e.g. Rahul Kumar" />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="managerPhone">Manager Phone (10 digits) <span className="text-destructive">*</span></Label>
+            <Label htmlFor="managerPhone">Manager Phone (10 digits)</Label>
             <div className="relative">
               <Phone className="w-4 h-4 absolute left-3 top-3 text-muted-foreground" />
               <Input 
                 id="managerPhone" name="managerPhone" 
                 value={phone} onChange={(e) => setPhone(e.target.value)} 
                 className={`pl-9 ${!isPhoneValid && phone ? 'border-destructive focus-visible:ring-destructive' : phone ? 'border-success' : ''}`}
-                required 
               />
             </div>
             {!isPhoneValid && phone && <p className="text-xs text-destructive mt-1">Must be exactly 10 digits.</p>}
@@ -280,18 +279,17 @@ function LocationTab({ library }: { library: LibraryRecord }) {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="space-y-2 md:col-span-2">
-            <Label htmlFor="address">Full Address <span className="text-destructive">*</span></Label>
-            <Input id="address" name="address" defaultValue={library.address} required />
+            <Label htmlFor="address">Full Address</Label>
+            <Input id="address" name="address" defaultValue={library.address} />
           </div>
           
           <div className="space-y-2">
-            <Label htmlFor="googleMapsUrl">Google Maps Link <span className="text-destructive">*</span></Label>
+            <Label htmlFor="googleMapsUrl">Google Maps Link</Label>
             <Input 
               id="googleMapsUrl" name="googleMapsUrl" 
               value={mapUrl} onChange={(e) => setMapUrl(e.target.value)} 
               placeholder="https://maps.app.goo.gl/..." 
               className={`${!isMapValid && mapUrl ? 'border-destructive focus-visible:ring-destructive' : mapUrl ? 'border-success' : ''}`}
-              required 
             />
             {!isMapValid && mapUrl && <p className="text-xs text-destructive mt-1">Must be a valid Google Maps link.</p>}
           </div>
@@ -301,20 +299,20 @@ function LocationTab({ library }: { library: LibraryRecord }) {
             <Input id="locality" name="locality" defaultValue={library.locality || ""} placeholder="e.g. Mukherjee Nagar" />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="city">City <span className="text-destructive">*</span></Label>
-            <Input id="city" name="city" defaultValue={library.city || ""} required />
+            <Label htmlFor="city">City</Label>
+            <Input id="city" name="city" defaultValue={library.city || ""} />
           </div>
           <div className="space-y-2">
             <Label htmlFor="district">District</Label>
             <Input id="district" name="district" defaultValue={library.district || ""} />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="state">State <span className="text-destructive">*</span></Label>
-            <Input id="state" name="state" defaultValue={library.state || ""} required />
+            <Label htmlFor="state">State</Label>
+            <Input id="state" name="state" defaultValue={library.state || ""} />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="pinCode">PIN Code <span className="text-destructive">*</span></Label>
-            <Input id="pinCode" name="pinCode" defaultValue={library.pinCode || ""} required />
+            <Label htmlFor="pinCode">PIN Code</Label>
+            <Input id="pinCode" name="pinCode" defaultValue={library.pinCode || ""} />
           </div>
         </div>
 
