@@ -2,6 +2,20 @@
 
 Every change an AI session (or anyone) makes goes here, newest first: what changed, where, and whether it is live.
 
+## 2026-12-06: Ask Claude from the admin ticket page (Claude)
+- **Admin ticket page:** an "Ask Claude" box with quick buttons ("Go ahead with the fix", "Explain simply", "Write a reply for the librarian").
+  - Messages are saved as internal notes (`senderRole` `TO_ASSISTANT`) and posted on the ticket's private issue.
+  - The `go-ahead` label is added, which starts the cloud ticket handler.
+  - The page refreshes itself for 6 minutes while Claude works.
+- **Claude's replies come back** through `/api/webhooks/github-tickets`, signed with `TICKET_WEBHOOK_SECRET`. Only comments by `focusxapp` count, and comments the dashboard posted itself are ignored.
+  - The whole comment becomes an admin-only note.
+  - Text between `<!-- librarian-reply -->` markers becomes an automatic reply the librarian sees, and they get a notification.
+  - Neither changes the ticket's status or the response clock.
+- **Ticket handler instructions changed:**
+  - New tickets get a triage note for the admin plus, when useful, quick steps for the librarian. No code changes until an admin says go ahead.
+  - On "go ahead" it opens or updates a pull request. Risky areas are allowed only when an admin explicitly asks, and get a `[HIGH RISK]` title. It still never merges or deploys.
+- **Live:** deployed. The GitHub webhook is set up and a signed ping returns 200.
+
 ## 2026-12-06: Cloud tasks switched on (Claude)
 - `GITHUB_TICKETS_TOKEN` was added in Vercel, and the live build was rebuilt so it takes effect. New tickets now reach `garvAtGit/focusx-tickets`.
 - **"FocusX ticket handler"** (claude.ai/code/routines/trig_015sDenaaQPi7Ne2T3FK81m6)
