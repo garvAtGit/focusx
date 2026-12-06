@@ -201,15 +201,12 @@ export async function updateLocation(formData: FormData) {
     throw new Error(err instanceof Error ? err.message : "Invalid Google Maps URL");
   }
 
-  if (!address || address.trim() === "") throw new Error("Address is required");
-  if (!city || city.trim() === "") throw new Error("City is required");
-  if (!state || state.trim() === "") throw new Error("State is required");
-  if (!pinCode || pinCode.trim() === "") throw new Error("PIN Code is required");
+  // Nothing here is required: owners can fill in the location bit by bit.
 
   await prisma.library.update({
     where: { id },
     data: {
-      address, locality: locality || null, city, district: district || null, state, pinCode, metroStation: metroStation || null, metroDistance, googleMapsUrl
+      address: (address || '').trim(), locality: locality || null, city: city?.trim() || null, district: district || null, state: state?.trim() || null, pinCode: pinCode?.trim() || null, metroStation: metroStation || null, metroDistance, googleMapsUrl
     }
   });
 

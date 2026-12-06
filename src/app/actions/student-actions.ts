@@ -87,6 +87,36 @@ export async function getStudentByPhoneOrAuthId(authId?: string, phone?: string)
 
   if (!student) return null;
 
+  // Full details only for admins, KYC-approved libraries, or students already linked to
+  // the caller's library. Anyone can now become a librarian by creating a library, so an
+  // unapproved librarian only learns that the number exists (to avoid a duplicate account).
+  let fullDetails = session.role === 'ADMIN';
+  if (!fullDetails) {
+    const ownLibraries = await prisma.library.findMany({
+      where: { librarianId: session.userId },
+      select: { id: true, kycStatus: true },
+    });
+    fullDetails = ownLibraries.some((l) => l.kycStatus === 'APPROVED');
+    if (!fullDetails && ownLibraries.length > 0) {
+      const linked = await prisma.booking.findFirst({
+        where: { studentId: student.id, libraryId: { in: ownLibraries.map((l) => l.id) } },
+        select: { id: true },
+      });
+      fullDetails = !!linked;
+    }
+  }
+  if (!fullDetails) {
+    return {
+      name: student.name,
+      email: null,
+      phone: student.phone,
+      dob: "",
+      gender: null,
+      address: null,
+      digilockerVerified: false,
+    };
+  }
+
   return {
     name: student.name,
     email: student.email,
@@ -725,6 +755,9 @@ export async function getAllStudentsLightweight(explicitLibraryId?: string) {
     : await getActiveLibrary(session);
 
   if (!library) return { error: 'Library not found', bookings: [] };
+  if (explicitLibraryId && !(await hasPermission(session, library.id, 'students.view'))) {
+    return { error: 'Unauthorized', bookings: [] };
+  }
 
   try {
     const rawBookings = await prisma.booking.findMany({

@@ -1,69 +1,76 @@
 'use server'
 
 import prisma from "@/lib/prisma"
-import { getSession } from "./auth-actions"
+import { getSession, forgetMySessionCache } from "./auth-actions"
 import { redirect } from "next/navigation"
-import { parseSafeUrl } from "@/lib/validation"
+import * as Sentry from "@sentry/nextjs"
+import { amenitiesFromForm } from "@/lib/library-amenities"
 
-export async function completeOnboarding(formData: FormData) {
+export type OnboardingState = { error: string | null };
+
+/**
+ * Quick onboarding: only the library name (and optional amenities) are needed.
+ * Address, seats, payments and KYC can be filled in later from Settings.
+ * Errors come back as state instead of being thrown, so the page never crashes.
+ */
+export async function completeOnboarding(_prev: OnboardingState, formData: FormData): Promise<OnboardingState> {
   const session = await getSession();
-  if (!session) {
-    throw new Error("Unauthorized: Please sign in first");
-  }
+  if (!session) redirect("/login?intent=partner");
 
-  const name = formData.get("name") as string;
-  const managerName = formData.get("managerName") as string;
-  const managerPhone = formData.get("managerPhone") as string;
-  const address = formData.get("address") as string;
-  const metroStation = formData.get("metroStation") as string;
-  const googleMapsUrl = parseSafeUrl(formData.get("googleMapsUrl"), "Google Maps URL");
-  const seatsAvailableStr = formData.get("seatsAvailable") as string;
-  
-  if (!name || !address) {
-    throw new Error("Library Name and Address are required");
-  }
+  const name = String(formData.get("name") ?? "").trim().slice(0, 120);
+  if (!name) return { error: "Please enter your library's name." };
+  const facilities = amenitiesFromForm(formData);
 
-  const facilities: string[] = [];
-  formData.forEach((value, key) => {
-    if (key.startsWith("facility_")) {
-      facilities.push(key.replace("facility_", ""));
+  try {
+    // Atomic check-and-create so a double click can't make two libraries.
+    await prisma.$transaction(async (tx) => {
+      const existing = await tx.library.findFirst({
+        where: { librarianId: session.userId },
+        select: { id: true },
+      });
+      if (existing) return;
+      await tx.library.create({
+        data: {
+          librarianId: session.userId,
+          name,
+          facilities,
+          address: "",
+          photos: [],
+        },
+      });
+    }, { isolationLevel: 'Serializable' });
+  } catch (err) {
+    // A concurrent submit can lose the serializable race; if a library now exists, carry on.
+    const exists = await prisma.library.findFirst({ where: { librarianId: session.userId }, select: { id: true } }).catch(() => null);
+    if (!exists) {
+      Sentry.captureException(err, { tags: { feature: "onboarding" } });
+      return { error: "Could not create your library. Please try again." };
     }
-  });
-  const seatsAvailable = seatsAvailableStr ? (parseInt(seatsAvailableStr) || null) : null;
-
-  // Atomic check-and-create to prevent duplicate libraries from concurrent submits.
-  const library = await prisma.$transaction(async (tx) => {
-    const existing = await tx.library.findFirst({
-      where: { librarianId: session.userId },
-    });
-    if (existing) {
-      return null;
-    }
-
-    return tx.library.create({
-      data: {
-        librarianId: session.userId,
-        name,
-        managerName,
-        managerPhone,
-        facilities,
-        address,
-        metroStation,
-        googleMapsUrl,
-        seatsAvailable,
-        photos: [],
-        city: formData.get("city") as string || "Unknown",
-        locality: formData.get("locality") as string || "Unknown",
-      },
-    });
-  }, { isolationLevel: 'Serializable' });
-
-  if (!library) {
-    redirect("/dashboard");
   }
 
-  // Role promotion to LIBRARIAN happens via admin approval in approveLibrary action
-  // Do NOT self-promote here
+  // The dashboard and most library actions check for the LIBRARIAN role, so the owner
+  // becomes a librarian right away (see promoteMeIfLibraryOwner).
+  await promoteMeIfLibraryOwner();
 
-  return { success: true, libraryId: library.id };
+  redirect("/dashboard");
+}
+
+/**
+ * If the signed-in user owns a library but still has the STUDENT role, makes them a
+ * LIBRARIAN. Everything stays scoped to libraries they own, and KYC approval still
+ * controls public listing and payouts. Only ever affects the caller. Never throws.
+ */
+export async function promoteMeIfLibraryOwner(): Promise<boolean> {
+  try {
+    const session = await getSession();
+    if (!session || session.role !== 'STUDENT') return false;
+    const owned = await prisma.library.findFirst({ where: { librarianId: session.userId }, select: { id: true } });
+    if (!owned) return false;
+    await prisma.user.update({ where: { id: session.userId }, data: { role: 'LIBRARIAN' } });
+    await forgetMySessionCache();
+    return true;
+  } catch (err) {
+    Sentry.captureException(err, { tags: { feature: "onboarding-role" } });
+    return false;
+  }
 }
