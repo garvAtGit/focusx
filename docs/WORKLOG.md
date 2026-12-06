@@ -2,6 +2,16 @@
 
 Every change an AI session (or anyone) makes goes here, newest first: what changed, where, and whether it is live.
 
+## 2026-12-06: Cloud tasks switched on (Claude)
+- `GITHUB_TICKETS_TOKEN` was added in Vercel, and the live build was rebuilt so it takes effect. New tickets now reach `garvAtGit/focusx-tickets`.
+- **"FocusX ticket handler"** (claude.ai/code/routines/trig_015sDenaaQPi7Ne2T3FK81m6)
+  - Runs on every new issue in the tickets repo, plus a daily sweep at 10:00 IST.
+  - Sonnet. No connectors. Repos: `focusx` and `focusx-tickets`.
+- **"FocusX daily review"** (claude.ai/code/routines/trig_01HJLiGPpD5XnRNkUL3GLZAC)
+  - Runs at 09:00 IST and posts a `daily-report` issue.
+  - Reads through the Vercel and Expo connectors. It is told never to deploy, build, publish or change settings.
+- GitHub user `focusxapp` (the account Claude is linked to) has write access to all 3 repos. The Claude GitHub app is installed on them.
+
 ## 2026-12-04: Tickets can reach a Claude cloud task (Claude)
 - New tickets are copied as issues into the **private** repo `garvAtGit/focusx-tickets`, via `src/lib/ticket-agent-bridge.ts`, called from `createTicketAction` with `after()`.
   - The issue has the ticket number, library name, category and text. Never the creator's phone.
