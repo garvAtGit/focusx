@@ -5,9 +5,12 @@
  *   VERCEL_TOKEN=... node scripts/claude-deploy.mjs [--check-path /dashboard/tickets ...] [--dry-run]
  *
  * 1. Refuses unless this is a clean, up-to-date checkout of origin/master.
- * 2. Refuses if the live site (www.focusx.in) runs code that is not in master:
- *    a deploy made from a folder with uncommitted changes, or from a commit master
- *    does not contain. Deploying now would silently remove that work.
+ * 2. Refuses if the live site (www.focusx.in) may run code that is not in master.
+ *    Vercel does not reliably record uncommitted changes, so this script stamps its own
+ *    deploys (meta cleanMaster=1). A live deploy without that stamp was made some other
+ *    way (for example `npx vercel deploy --prod` from a working folder) and may contain
+ *    work that a deploy from master would silently remove. The owner can accept one
+ *    such deploy after checking it: ALLOW_UNSTAMPED_LIVE=<that deployment id>.
  * 3. Puts reader firmware in place (scripts/fetch-live-firmware.mjs) and typechecks.
  * 4. Deploys with the Vercel CLI, then checks the health endpoint and any --check-path.
  * 5. If a check fails, rolls back to the deployment that was live before.
@@ -57,6 +60,10 @@ const live = await vercelApi(`/v13/deployments/${liveId}`);
 const liveSha = live.meta?.githubCommitSha;
 log(`live: ${liveId} (${live.url}), commit ${liveSha ?? 'unknown'}${live.meta?.gitDirty === '1' ? ', made with UNCOMMITTED changes' : ''}`);
 if (live.meta?.gitDirty === '1') refuse('the live site was deployed from a folder with uncommitted changes. Commit that work to master first, or ask the owner.');
+if (live.meta?.cleanMaster !== '1' && process.env.ALLOW_UNSTAMPED_LIVE !== liveId) {
+  refuse(`the live deployment ${liveId} was not made by this script, so it may contain work that is not in master. ` +
+    `The owner should check that master has everything that is live, then allow it once with ALLOW_UNSTAMPED_LIVE=${liveId}.`);
+}
 if (!liveSha) refuse('the live deployment has no commit recorded, so it may contain work that is not in GitHub. Ask the owner.');
 const contained = spawnSync('git', ['merge-base', '--is-ancestor', liveSha, head]).status === 0;
 if (!contained) refuse(`the live commit ${liveSha.slice(0, 7)} is not part of master. Deploying would remove it. Ask the owner.`);
@@ -70,7 +77,8 @@ if (dryRun) { log('dry run: stopping before deploy.'); process.exit(0); }
 
 // 4. Deploy.
 const env = { VERCEL_ORG_ID: TEAM, VERCEL_PROJECT_ID: PROJECT };
-const url = run('npx', ['--yes', 'vercel@latest', 'deploy', '--prod', '--yes', '--token', token], env).split('\n').pop();
+const url = run('npx', ['--yes', 'vercel@latest', 'deploy', '--prod', '--yes', '--token', token,
+  '--meta', 'cleanMaster=1', '--meta', `deployedBy=${process.env.DEPLOYED_BY || 'claude-deploy'}`], env).split('\n').pop();
 log(`deployed: ${url}`);
 
 // 5. Verify, roll back on failure.

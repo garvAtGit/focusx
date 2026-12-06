@@ -6,7 +6,7 @@ Read this before changing anything. This repository is **public**: never commit 
 - **Production:** www.focusx.in, Vercel project `focusdesk/dashboard`. There is no Git auto-deploy (`vercel.json` turns it off), and GitHub CI is currently red, so it can't deploy either.
 - **Deploy from `master` only, with `node scripts/claude-deploy.mjs`** (needs `VERCEL_TOKEN`). The script:
   - refuses unless the checkout is a clean, current `master`;
-  - refuses if the live site runs code that isn't in `master` (a deploy from a folder with uncommitted changes, or a commit outside master);
+  - refuses if the live deploy was not made by this script (it stamps its own deploys), because Vercel does not reliably record uncommitted changes. After checking that master has everything live, the owner can allow one such deploy with `ALLOW_UNSTAMPED_LIVE=<deployment id>`;
   - puts the reader firmware in place, then typechecks;
   - deploys, then checks `/api/monitoring/health` and any `--check-path`;
   - rolls back automatically if a check fails.
