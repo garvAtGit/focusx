@@ -506,8 +506,12 @@ test("reader endpoints end to end", async t => {
     const log = await prisma.checkinLog.findFirstOrThrow({ where: { eventId: { startsWith: `v6desk:${library.id}:${riya.id}:` } } });
     assert.equal(log.relayId, null);
     assert.deepEqual(await svc.doorCodeCheckIn(riya.id, shown!.reader, shown!.code, t0), { ok: true, status: "CHECK_IN", repeated: true });
+    // The same code scanned again later (not a double scan) checks the member out, once.
+    await prisma.checkinLog.update({ where: { id: log.id }, data: { timestamp: new Date(Date.now() - 20_000) } });
+    assert.deepEqual(await svc.doorCodeCheckIn(riya.id, shown!.reader, shown!.code, t0), { ok: true, status: "CHECK_OUT" }, "same code toggles out");
+    assert.deepEqual(await svc.doorCodeCheckIn(riya.id, shown!.reader, shown!.code, t0), { ok: true, status: "CHECK_OUT", repeated: true }, "double scan is not a new action");
     const next = await svc.currentDeskCode(library.id, t0 + 30_000);
-    assert.deepEqual(await svc.doorCodeCheckIn(riya.id, next!.reader, next!.code, t0 + 30_000), { ok: true, status: "CHECK_OUT" }, "next code toggles out");
+    assert.deepEqual(await svc.doorCodeCheckIn(riya.id, next!.reader, next!.code, t0 + 30_000), { ok: true, status: "CHECK_IN" }, "next code toggles back in");
     // Previous step's code is still accepted (clock skew) but not one two steps old.
     const old = await svc.currentDeskCode(library.id, t0 - 60_000);
     if (old!.code !== shown!.code && old!.code !== next!.code) {
