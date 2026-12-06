@@ -393,25 +393,53 @@ export async function doorCodeCheckIn(userId: string, reader: string, typed: str
     keyed.codeKey.fill(0);
   }
   const eventIdFor = (step: number) => `v6code:${relay.id}:${userId}:${step}`;
-  if (!outcome.ok) {
-    if (outcome.reason === "already_used") {
-      const done = await prisma.checkinLog.findUnique({ where: { eventId: eventIdFor(outcome.step) }, select: { status: true } });
-      if (done) return { ok: true, status: done.status, repeated: true };
-      return { ok: false, reason: "already_used", httpStatus: 403 };
+  const record = async (action: "CHECK_IN" | "CHECK_OUT", eventId: string): Promise<DoorCodeCheckIn> => {
+    const r = await processAttendanceIntent({
+      studentId: userId, libraryId: keyed.libraryId, doorId: relay.id, relayId: relay.id, action, method: "DOOR_CODE_V6",
+      eventId, openDoor: false,
+    });
+    if (!r.success) {
+      const code = (r as { code?: string }).code ?? "REFUSED";
+      return { ok: false, reason: code, httpStatus: code === "NO_ACTIVE_PLAN" ? 403 : 409 };
     }
+    return { ok: true, status: String(r.status) };
+  };
+  if (!outcome.ok) {
+    if (outcome.reason === "already_used") return sameCodeAgain(userId, keyed.libraryId, eventIdFor(outcome.step), record);
     if (outcome.reason === "locked") return { ok: false, reason: "locked", httpStatus: 429, retryAfterMs: outcome.retryAfterMs };
     return { ok: false, reason: outcome.reason, httpStatus: outcome.reason === "malformed" ? 400 : 403 };
   }
-  const action = await nextActionFor(userId, keyed.libraryId);
-  const r = await processAttendanceIntent({
-    studentId: userId, libraryId: keyed.libraryId, doorId: relay.id, relayId: relay.id, action, method: "DOOR_CODE_V6",
-    eventId: eventIdFor(outcome.step), openDoor: false,
+  return record(await nextActionFor(userId, keyed.libraryId), eventIdFor(outcome.step));
+}
+
+/** A second scan this soon after the last one is a double scan, not a new action. */
+const SAME_CODE_REPEAT_MS = 10_000;
+
+/**
+ * The member already used this code step. A student checks in with the code on
+ * the screen and later scans the same code (it stays valid for up to a minute
+ * and a half) to check out. So: a quick repeat or a retried request answers the
+ * last result again; otherwise the same code does the opposite of the member's
+ * current state. Each direction is recorded once per step (its own event id).
+ */
+async function sameCodeAgain(
+  userId: string,
+  libraryId: string,
+  baseEventId: string,
+  record: (action: "CHECK_IN" | "CHECK_OUT", eventId: string) => Promise<DoorCodeCheckIn>,
+): Promise<DoorCodeCheckIn> {
+  const done = await prisma.checkinLog.findUnique({ where: { eventId: baseEventId }, select: { status: true } });
+  if (!done) return { ok: false, reason: "already_used", httpStatus: 403 };
+  const last = await prisma.checkinLog.findFirst({
+    where: { studentId: userId, libraryId },
+    orderBy: { timestamp: "desc" },
+    select: { status: true, timestamp: true },
   });
-  if (!r.success) {
-    const code = (r as { code?: string }).code ?? "REFUSED";
-    return { ok: false, reason: code, httpStatus: code === "NO_ACTIVE_PLAN" ? 403 : 409 };
+  if (!last || Date.now() - last.timestamp.getTime() < SAME_CODE_REPEAT_MS) {
+    return { ok: true, status: last?.status ?? done.status, repeated: true };
   }
-  return { ok: true, status: String(r.status) };
+  const action = last.status === "CHECK_IN" ? "CHECK_OUT" : "CHECK_IN";
+  return record(action, `${baseEventId}:${action}`);
 }
 
 // ---- Desk code (shown on the librarian dashboard, no reader) ---------------------------------
@@ -466,24 +494,22 @@ async function deskCodeCheckIn(userId: string, libraryId: string, typed: string,
     key.fill(0);
   }
   const eventIdFor = (step: number) => `v6desk:${libraryId}:${userId}:${step}`;
-  if (!outcome.ok) {
-    if (outcome.reason === "already_used") {
-      const done = await prisma.checkinLog.findUnique({ where: { eventId: eventIdFor(outcome.step) }, select: { status: true } });
-      if (done) return { ok: true, status: done.status, repeated: true };
-      return { ok: false, reason: "already_used", httpStatus: 403 };
+  const record = async (action: "CHECK_IN" | "CHECK_OUT", eventId: string): Promise<DoorCodeCheckIn> => {
+    const r = await processAttendanceIntent({
+      studentId: userId, libraryId, doorId: readerId, action, method: "DESK_CODE", eventId, openDoor: false,
+    });
+    if (!r.success) {
+      const code = (r as { code?: string }).code ?? "REFUSED";
+      return { ok: false, reason: code, httpStatus: code === "NO_ACTIVE_PLAN" ? 403 : 409 };
     }
+    return { ok: true, status: String(r.status) };
+  };
+  if (!outcome.ok) {
+    if (outcome.reason === "already_used") return sameCodeAgain(userId, libraryId, eventIdFor(outcome.step), record);
     if (outcome.reason === "locked") return { ok: false, reason: "locked", httpStatus: 429, retryAfterMs: outcome.retryAfterMs };
     return { ok: false, reason: outcome.reason, httpStatus: outcome.reason === "malformed" ? 400 : 403 };
   }
-  const action = await nextActionFor(userId, libraryId);
-  const r = await processAttendanceIntent({
-    studentId: userId, libraryId, doorId: readerId, action, method: "DESK_CODE", eventId: eventIdFor(outcome.step), openDoor: false,
-  });
-  if (!r.success) {
-    const code = (r as { code?: string }).code ?? "REFUSED";
-    return { ok: false, reason: code, httpStatus: code === "NO_ACTIVE_PLAN" ? 403 : 409 };
-  }
-  return { ok: true, status: String(r.status) };
+  return record(await nextActionFor(userId, libraryId), eventIdFor(outcome.step));
 }
 
 /** Which way a door-code entry goes: out if the member is inside now, else in. */

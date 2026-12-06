@@ -2,6 +2,15 @@
 
 Every change an AI session (or anyone) makes goes here, newest first: what changed, where, and whether it is live.
 
+## 2026-12-06: Same check-in code can check you out (Claude)
+- **Problem:** a code was usable once per student per 30-second step. Scanning the desk QR again to check out, while the same code was still valid (up to about 90 seconds), answered "checked in" again.
+- **Fix:** `src/lib/reader-v6/service.ts` (desk code and reader door code).
+  - A repeat within 10 seconds of the student's last check-in/out is treated as a double scan and answers the last result again.
+  - Otherwise the same code does the opposite of the student's current state.
+  - Each direction is recorded once per step, with event id `<step id>:CHECK_IN` or `<step id>:CHECK_OUT`.
+- **Tests:** `tests/reader-v6.test.ts` now checks that the same code toggles out and that a double scan does not. The end-to-end part needs a local test database and has not been run.
+- **Live:** deployed 2026-12-06 19:00 IST (`dashboard-7hk0sr4g1`). Uncommitted.
+
 ## 2026-12-06: Deploy from the admin page (Claude)
 - **"Deploy it" button** in the admin ticket's Ask Claude panel. A message starting with "deploy" works too.
   - The dashboard marks the request in the issue comment (`<!-- deploy-request -->`).
@@ -10,7 +19,7 @@ Every change an AI session (or anyone) makes goes here, newest first: what chang
 - **`scripts/fetch-live-firmware.mjs` and `scripts/firmware-manifest.json`:** reader firmware isn't in Git, so deploys from a Git checkout copy it from the live site and verify the checksum.
 - **Ticket handler instructions** now include the deploy steps: deploy only for a dashboard comment that starts with the dashboard marker and has the deploy marker on its second line; refuse PRs that touch `prisma/`, `[HIGH RISK]` without the exact phrase, conflicts or a failed typecheck; merge, run the script, report the exit code; never pass `ALLOW_UNSTAMPED_LIVE`.
 - **The script refuses over live deploys it did not make** (stamp `cleanMaster=1`), because Vercel recorded a deploy with uncommitted work as clean.
-- **The Deploy button itself is merged but not live yet:** production runs a deploy made from a working folder with check-in code work that is not on `origin/master`. A deploy from `master` would remove it, so this waits for the owner.
+- The check-in code work that was live from a working folder is now on `master` too, so deploys from `master` are safe again.
 - **Not active until** `VERCEL_TOKEN` is added to the "focusx" cloud environment and its network allows Vercel and www.focusx.in.
 - Git auto-deploy stays off. The CI deploy job is unchanged, and CI is still red because of the old migration chain (`RealtimeOutbox`).
 
