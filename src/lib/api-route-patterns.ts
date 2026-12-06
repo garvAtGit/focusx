@@ -28,6 +28,7 @@ const patterns = [
   "^/api/cron/process-outbox/?$",
   "^/api/cron/process-refunds/?$",
   "^/api/dashboard/analytics/bookings/?$",
+  "^/api/dashboard/check-in-code/?$",
   "^/api/dashboard/financials/export/?$",
   "^/api/dashboard/students/search/?$",
   "^/api/feedback/?$",
@@ -103,6 +104,7 @@ const patterns = [
   "^/api/username/check/?$",
   "^/api/username/update/?$",
   "^/api/vitals/?$",
+  "^/api/webhooks/github-tickets/?$",
   "^/api/webhooks/razorpay/?$",
   "^/api/winter-arc/pledge/?$"
 ].map(pattern => new RegExp(pattern));

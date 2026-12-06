@@ -4,7 +4,7 @@ import prisma from '@/lib/prisma';
 import { getSession } from './auth-actions';
 import { revalidatePath } from 'next/cache';
 import { after } from 'next/server';
-import { forwardTicketToAgent } from '@/lib/ticket-agent-bridge';
+import { askClaudeAboutTicket, forwardTicketToAgent } from '@/lib/ticket-agent-bridge';
 import { TicketCategory, TicketPriority, TicketStatus } from '@prisma/client';
 import { clockOnStatusChange, initialDeadlines } from '@/lib/support-sla';
 
@@ -431,4 +431,49 @@ export async function assignTicketAction(ticketId: string, ownerId: string) {
   revalidatePath(`/dashboard/tickets/${ticketId}`);
   revalidatePath('/admin/tickets');
   return { success: true };
+}
+
+/**
+ * Admin-only: sends a message to Claude about this ticket (for example "go ahead with
+ * the fix"). It is kept as an internal note, which librarians never see, and the cloud
+ * task is started. Claude's answer comes back as an internal note through the
+ * GitHub webhook, usually within a few minutes.
+ */
+export async function askClaudeAction(ticketId: string, content: string) {
+  const session = await getSession();
+  if (!session || session.role !== 'ADMIN') {
+    return { success: false as const, error: 'Only admins can message Claude.' };
+  }
+  const text = content?.trim();
+  if (!text) return { success: false as const, error: 'Message cannot be empty.' };
+  if (text.length > 4000) return { success: false as const, error: 'Please keep it under 4000 characters.' };
+
+  const ticket = await prisma.supportTicket.findUnique({
+    where: { id: ticketId },
+    include: { library: { select: { name: true } } },
+  });
+  if (!ticket) return { success: false as const, error: 'Support ticket not found.' };
+
+  const admin = await prisma.user.findUnique({ where: { id: session.userId }, select: { name: true } });
+  const error = await askClaudeAboutTicket(
+    {
+      id: ticket.id,
+      ticketNumber: ticket.ticketNumber,
+      title: ticket.title,
+      description: ticket.description,
+      category: ticket.category,
+      priority: ticket.priority,
+      libraryName: ticket.library.name,
+    },
+    admin?.name || 'Admin',
+    text,
+  );
+  if (error) return { success: false as const, error };
+
+  const message = await prisma.ticketMessage.create({
+    data: { ticketId, senderId: session.userId, senderRole: 'TO_ASSISTANT', content: text, isInternalNote: true },
+    include: { sender: { select: { id: true, name: true, role: true, profilePhotoUrl: true } } },
+  });
+  revalidatePath(`/admin/tickets/${ticketId}`);
+  return { success: true as const, message };
 }
