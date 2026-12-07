@@ -529,6 +529,64 @@ test("reader endpoints end to end", async t => {
     assert.equal((await svc.doorCodeCheckIn(riya.id, `desk:${library.id}`, shown!.code, t0)).ok, false);
   }
 
+  // Printed QR (fixed token): toggles in/out, double scans and races record one change,
+  // a check-in left open from an earlier day is closed first, Replace QR kills old copies.
+  {
+    await prisma.libraryDeskCode.update({ where: { libraryId: library.id }, data: { enabled: true } });
+    const reader = `desk:${library.id}`;
+    // Moves all of the member's logs at this library into the past, as if time had passed.
+    const age = (seconds: number) =>
+      prisma.$executeRaw`UPDATE "CheckinLog" SET "timestamp" = "timestamp" - make_interval(secs => ${seconds}) WHERE "studentId" = ${riya.id} AND "libraryId" = ${library.id}`;
+    const latest = () => prisma.checkinLog.findFirstOrThrow({ where: { studentId: riya.id, libraryId: library.id }, orderBy: { timestamp: "desc" } });
+    const posterLogs = () => prisma.checkinLog.count({ where: { studentId: riya.id, eventId: { startsWith: `v6poster:${library.id}:` } } });
+
+    const qr = await svc.currentPosterQr(library.id);
+    assert.ok(qr && /^[A-Za-z0-9_-]{24}$/.test(qr.token) && qr.reader === reader);
+    assert.ok(qr!.url.includes(`/qr/checkin?r=${encodeURIComponent(reader)}&s=${qr!.token}`));
+    assert.equal((await svc.currentPosterQr(library.id))!.token, qr!.token, "fixed until replaced");
+
+    await age(120);
+    const before = (await latest()).status;
+    const flipped = before === "CHECK_IN" ? "CHECK_OUT" : "CHECK_IN";
+    assert.deepEqual(await svc.posterCheckIn(riya.id, reader, qr!.token), { ok: true, status: flipped });
+    assert.deepEqual(await svc.posterCheckIn(riya.id, reader, qr!.token), { ok: true, status: flipped, repeated: true }, "double scan changes nothing");
+    assert.equal(await posterLogs(), 1);
+
+    // Three scans at the same moment: exactly one change, every scan reports the same state.
+    await age(120);
+    const back = flipped === "CHECK_IN" ? "CHECK_OUT" : "CHECK_IN";
+    const burst = await Promise.all([1, 2, 3].map(() => svc.posterCheckIn(riya.id, reader, qr!.token)));
+    for (const r of burst) assert.ok(r.ok && r.status === back, `burst: ${JSON.stringify(r)}`);
+    assert.equal(await posterLogs(), 2, "one change for three simultaneous scans");
+
+    // Make sure the member is inside, then pretend that check-in was yesterday and never closed.
+    await age(120);
+    if ((await latest()).status !== "CHECK_IN") assert.equal((await svc.posterCheckIn(riya.id, reader, qr!.token)).ok, true);
+    assert.equal((await latest()).status, "CHECK_IN");
+    await age(36 * 3600);
+    assert.deepEqual(await svc.posterCheckIn(riya.id, reader, qr!.token), { ok: true, status: "CHECK_IN" }, "next day: arrival, not a check-out");
+    assert.equal(await prisma.checkinLog.count({ where: { eventId: { endsWith: ":STALE_OUT" }, studentId: riya.id } }), 1);
+
+    // Bad input, another library without a plan, Replace QR, switched off.
+    assert.deepEqual(await svc.posterCheckIn(riya.id, reader, "x".repeat(24)), { ok: false, reason: "poster_replaced", httpStatus: 403 });
+    assert.deepEqual(await svc.posterCheckIn(riya.id, reader, "short"), { ok: false, reason: "malformed", httpStatus: 400 });
+    assert.deepEqual(await svc.posterCheckIn(riya.id, "desk:../../x", qr!.token), { ok: false, reason: "unknown_reader", httpStatus: 404 });
+    assert.deepEqual(await svc.posterCheckIn(riya.id, relay.id, qr!.token), { ok: false, reason: "unknown_reader", httpStatus: 404 });
+    const otherQr = await svc.currentPosterQr(otherLibrary.id);
+    const noPlan = await svc.posterCheckIn(riya.id, otherQr!.reader, otherQr!.token);
+    assert.equal(!noPlan.ok && noPlan.reason, "NO_ACTIVE_PLAN");
+    assert.equal((await svc.posterCheckIn(riya.id, otherQr!.reader, qr!.token)).ok, false, "one library's QR doesn't work at another");
+    await svc.replaceDeskKey(library.id);
+    const fresh = await svc.currentPosterQr(library.id);
+    assert.notEqual(fresh!.token, qr!.token);
+    await age(120);
+    assert.deepEqual(await svc.posterCheckIn(riya.id, reader, qr!.token), { ok: false, reason: "poster_replaced", httpStatus: 403 }, "old print stops working");
+    assert.equal((await svc.posterCheckIn(riya.id, reader, fresh!.token)).ok, true);
+    await prisma.libraryDeskCode.update({ where: { libraryId: library.id }, data: { enabled: false } });
+    assert.equal(await svc.currentPosterQr(library.id), null);
+    assert.deepEqual(await svc.posterCheckIn(riya.id, reader, fresh!.token), { ok: false, reason: "unknown_reader", httpStatus: 404 });
+  }
+
   // App routes without a Firebase user: 401, nothing issued.
   const k401 = await keyRoute.POST(new Request(`${base}/api/mobile/reader/key`, { method: "POST" }));
   assert.equal(k401.status, 401);

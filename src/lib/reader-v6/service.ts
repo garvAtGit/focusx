@@ -1,5 +1,7 @@
 // FocusX reader v6: everything that touches the database. Routes stay thin.
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { Prisma } from "@prisma/client";
+import { startOfDayIST } from "@/lib/date-utils";
 import prisma from "@/lib/prisma";
 import { logger } from "@/lib/logger";
 import { processAttendanceIntent } from "@/lib/attendance-core";
@@ -516,6 +518,123 @@ async function deskCodeCheckIn(userId: string, libraryId: string, typed: string,
 export async function nextActionFor(userId: string, libraryId: string): Promise<"CHECK_IN" | "CHECK_OUT"> {
   const last = await prisma.checkinLog.findFirst({ where: { studentId: userId, libraryId }, orderBy: { timestamp: "desc" }, select: { status: true } });
   return last?.status === "CHECK_IN" ? "CHECK_OUT" : "CHECK_IN";
+}
+
+// ---- Printed QR (a fixed QR the library prints and sticks up) --------------------------------
+//
+// For libraries with no screen at the desk. The QR never changes, so it carries a token
+// derived from the library's desk code key: replacing the key (Replace QR) makes every
+// printed copy stop working at once. No location or time check, by the owner's choice.
+// Each scan flips the member's state (in -> out -> in) through processAttendanceIntent,
+// which refuses a check-in while inside and a check-out while outside.
+
+/** A second scan this soon after the member's last check-in or check-out changes nothing. */
+export const POSTER_REPEAT_MS = 60_000;
+const POSTER_TOKEN_RE = /^[A-Za-z0-9_-]{24}$/;
+
+function posterTokenFor(key: Buffer, libraryId: string): string {
+  return createHmac("sha256", key).update(`focusx-printed-qr|v1|${libraryId}`).digest().subarray(0, 18).toString("base64url");
+}
+
+/** The link printed in the QR. Opens the app's check-in screen (or a page that does). */
+export function posterUrl(libraryId: string, token: string): string {
+  const site = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.focusx.in").replace(/\/$/, "");
+  return `${site}/qr/checkin?r=${encodeURIComponent(DESK_PREFIX + libraryId)}&s=${token}`;
+}
+
+/** The library's printed QR link, or null when check-in codes are switched off. */
+export async function currentPosterQr(libraryId: string): Promise<{ url: string; reader: string; token: string } | null> {
+  const key = await deskCodeKey(libraryId, true);
+  if (!key) return null;
+  try {
+    const token = posterTokenFor(key, libraryId);
+    return { url: posterUrl(libraryId, token), reader: DESK_PREFIX + libraryId, token };
+  } finally {
+    key.fill(0);
+  }
+}
+
+/**
+ * New desk code key: every printed QR stops working, and the screen code moves on
+ * to new values (a code being typed at that moment fails once).
+ */
+export async function replaceDeskKey(libraryId: string): Promise<void> {
+  const key = newSecret();
+  try {
+    const codeKeySealed = bytes(seal(key, sealContext.deskCodeKey(libraryId)));
+    await prisma.libraryDeskCode.upsert({ where: { libraryId }, create: { libraryId, codeKeySealed }, update: { codeKeySealed } });
+  } finally {
+    key.fill(0);
+  }
+}
+
+/**
+ * Check in or out by scanning the printed QR. Safe against double scans, retried
+ * requests and two scans at once:
+ * - within POSTER_REPEAT_MS of the last change it answers the current state again;
+ * - the event id is tied to the member's previous log row, so two simultaneous scans
+ *   (or a retry) record at most one change;
+ * - a check-in left open from an earlier day (the midnight auto check-out missed it)
+ *   is closed first, so the scan checks the member in instead of out.
+ */
+export async function posterCheckIn(userId: string, reader: string, token: string, nowMs = Date.now()): Promise<DoorCodeCheckIn> {
+  if (!reader.startsWith(DESK_PREFIX)) return { ok: false, reason: "unknown_reader", httpStatus: 404 };
+  const libraryId = reader.slice(DESK_PREFIX.length);
+  if (!/^[A-Za-z0-9_-]{1,60}$/.test(libraryId)) return { ok: false, reason: "unknown_reader", httpStatus: 404 };
+  if (!POSTER_TOKEN_RE.test(token)) return { ok: false, reason: "malformed", httpStatus: 400 };
+  const key = await deskCodeKey(libraryId, false);
+  if (!key) return { ok: false, reason: "unknown_reader", httpStatus: 404 };
+  let valid: boolean;
+  try {
+    const expected = Buffer.from(posterTokenFor(key, libraryId));
+    const given = Buffer.from(token);
+    valid = expected.length === given.length && timingSafeEqual(expected, given);
+  } finally {
+    key.fill(0);
+  }
+  if (!valid) return { ok: false, reason: "poster_replaced", httpStatus: 403 };
+
+  const latest = () =>
+    prisma.checkinLog.findFirst({
+      where: { studentId: userId, libraryId },
+      orderBy: { timestamp: "desc" },
+      select: { id: true, status: true, timestamp: true },
+    });
+  const record = (action: "CHECK_IN" | "CHECK_OUT", eventId: string) =>
+    processAttendanceIntent({ studentId: userId, libraryId, doorId: reader, action, method: "PRINTED_QR", eventId, openDoor: false });
+
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      let last = await latest();
+      if (last && nowMs - last.timestamp.getTime() < POSTER_REPEAT_MS) {
+        return { ok: true, status: last.status, repeated: true };
+      }
+      // Open check-in from an earlier day: close it, then this scan is an arrival.
+      if (last?.status === "CHECK_IN" && last.timestamp < startOfDayIST(new Date(nowMs))) {
+        const closed = await record("CHECK_OUT", `v6poster:${libraryId}:${userId}:${last.id}:STALE_OUT`);
+        if (!closed.success && (closed as { code?: string }).code !== "ALREADY_CHECKED_OUT") {
+          const code = (closed as { code?: string }).code ?? "REFUSED";
+          return { ok: false, reason: code, httpStatus: code === "NO_ACTIVE_PLAN" ? 403 : 409 };
+        }
+        last = await latest();
+      }
+      const action = last?.status === "CHECK_IN" ? "CHECK_OUT" : "CHECK_IN";
+      const r = await record(action, `v6poster:${libraryId}:${userId}:${last?.id ?? "first"}:${action}`);
+      if (r.success) return { ok: true, status: String(r.status) };
+      const code = (r as { code?: string }).code ?? "REFUSED";
+      // Another scan or another method got there first: report where the member is now.
+      if (code === "ALREADY_CHECKED_IN" || code === "ALREADY_CHECKED_OUT") {
+        const now = await latest();
+        return { ok: true, status: now?.status ?? (code === "ALREADY_CHECKED_IN" ? "CHECK_IN" : "CHECK_OUT"), repeated: true };
+      }
+      return { ok: false, reason: code, httpStatus: code === "NO_ACTIVE_PLAN" ? 403 : 409 };
+    } catch (e) {
+      // Two scans at the same moment: the serializable transaction makes one retry.
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2034" && attempt < 2) continue;
+      throw e;
+    }
+  }
+  return { ok: false, reason: "busy", httpStatus: 409 };
 }
 
 // ---- Firmware releases (super-admin) ---------------------------------------------------------
