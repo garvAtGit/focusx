@@ -12,7 +12,8 @@ Every change an AI session (or anyone) makes goes here, newest first: what chang
   - needs an active plan; desk codes switched off means the QR doesn't work.
 - `/qr/checkin` is a public page for phones that scan with their own camera: an "Open FocusX app" button (`focusx://checkin?…`) and a Play Store link.
 - Tests added to `tests/reader-v6.test.ts` but NOT run (owner said no Docker run). Typecheck passes.
-- Status: branch `static-checkin-qr` in the deploy worktree, not committed, not deployed.
+- Poster: branded one-page A4 design in `src/app/dashboard/check-in-code/poster-html.ts` (#41).
+- **Live 2026-12-08:** master `7e9370b` (#40, #41), deployed with the Vercel CLI and stamped. Health, `/qr/checkin` and `/dashboard/check-in-code` answer 200; the poster API and app route answer 401 signed out. App OTA published to both runtimes.
 
 ## 2026-12-06: Deploy stamp moved to a served file (Claude)
 - Vercel keeps only its own `githubCommit*` meta and silently drops custom keys, so the `cleanMaster=1` stamp never existed and `scripts/claude-deploy.mjs` would have refused every deploy.
