@@ -2,6 +2,18 @@
 
 Every change an AI session (or anyone) makes goes here, newest first: what changed, where, and whether it is live.
 
+## 2026-12-08: Printed check-in QR (Claude)
+- Libraries can print a fixed QR and stick it up, for desks with no screen. Dashboard: "Printed QR" card on `/dashboard/check-in-code` with **Print QR** (A4 poster) and **Replace QR** (every printed copy stops working at once; needs `attendance.manage`).
+- The QR is `https://www.focusx.in/qr/checkin?r=desk:<libraryId>&s=<token>`. The token is an HMAC of the library's desk code key, so no schema change; Replace QR makes a new desk key (the screen code moves on too). No location or time check, by the owner's choice.
+- App posts `{ reader, poster }` to `/api/mobile/reader/door-code`; `posterCheckIn()` in `src/lib/reader-v6/service.ts` flips in/out through `processAttendanceIntent` (method `PRINTED_QR`):
+  - a second scan within 60 s answers the current state, no change;
+  - the event id is tied to the member's previous log row, so simultaneous scans or retries record one change; serialization conflicts retry up to 3 times;
+  - a check-in left open from an earlier IST day is closed first, so the scan is an arrival;
+  - needs an active plan; desk codes switched off means the QR doesn't work.
+- `/qr/checkin` is a public page for phones that scan with their own camera: an "Open FocusX app" button (`focusx://checkin?…`) and a Play Store link.
+- Tests added to `tests/reader-v6.test.ts` but NOT run (owner said no Docker run). Typecheck passes.
+- Status: branch `static-checkin-qr` in the deploy worktree, not committed, not deployed.
+
 ## 2026-12-06: Deploy stamp moved to a served file (Claude)
 - Vercel keeps only its own `githubCommit*` meta and silently drops custom keys, so the `cleanMaster=1` stamp never existed and `scripts/claude-deploy.mjs` would have refused every deploy.
 - The script now writes `public/deploy-stamp.json` (`sha`, `deployedBy`, `at`) only for its own deploy, deletes it afterwards (git-ignored), and passes `githubCommitSha`/`githubCommitRef` explicitly. Before deploying it reads `https://www.focusx.in/deploy-stamp.json` and needs its `sha` to match the live commit.

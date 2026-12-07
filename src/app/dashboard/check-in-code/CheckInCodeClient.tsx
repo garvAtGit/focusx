@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import QRCode from "react-qr-code";
 import { Maximize2, Minimize2, WifiOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PrintableQrCard } from "./PrintableQrCard";
 
 type DeskCode = {
   code: string;
@@ -146,6 +147,8 @@ export function CheckInCodeClient() {
         Bluetooth is off or whose phone can&apos;t find the reader. Each code works once per student, and only for
         students with an active plan.
       </p>
+
+      <PrintableQrCard />
     </div>
   );
 }
