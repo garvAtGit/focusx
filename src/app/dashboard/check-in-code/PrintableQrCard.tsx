@@ -5,10 +5,10 @@ import QRCode from "react-qr-code";
 import { Printer, RefreshCw } from "lucide-react";
 import toast from "react-hot-toast";
 import { Button } from "@/components/ui/button";
+import { posterHtml } from "./poster-html";
 
 type Poster = { url: string; libraryName: string };
 
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 /**
  * A fixed QR the library prints and sticks up, for desks without a screen. Students scan
@@ -45,28 +45,7 @@ export function PrintableQrCard() {
       toast.error("Allow pop-ups for this site to print the QR.");
       return;
     }
-    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Check-in QR - ${esc(poster.libraryName)}</title>
-<style>
-  @page { size: A4; margin: 16mm; }
-  * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #111; text-align: center; }
-  .wrap { display: flex; flex-direction: column; align-items: center; gap: 10mm; padding-top: 10mm; }
-  h1 { font-size: 34pt; margin: 0; }
-  h2 { font-size: 20pt; font-weight: 500; margin: 0; color: #444; }
-  .qr { width: 120mm; height: 120mm; padding: 6mm; border: 1px solid #ddd; border-radius: 6mm; }
-  .qr svg { width: 100%; height: 100%; }
-  ol { text-align: left; font-size: 15pt; line-height: 1.6; margin: 0; padding-left: 8mm; }
-  .foot { font-size: 11pt; color: #666; }
-</style></head><body><div class="wrap">
-  <h1>Check in / Check out</h1>
-  <h2>${esc(poster.libraryName)}</h2>
-  <div class="qr">${svg}</div>
-  <ol>
-    <li>Open the FocusX app and tap <b>Check in with code</b>.</li>
-    <li>Scan this QR when you arrive, and again when you leave.</li>
-  </ol>
-  <p class="foot">No app? Scan with your phone camera to get it. Only students with an active plan can check in.</p>
-</div><script>window.onload = function () { window.focus(); window.print(); };</script></body></html>`);
+    w.document.write(posterHtml(poster.libraryName, svg, window.location.origin));
     w.document.close();
   };
 
