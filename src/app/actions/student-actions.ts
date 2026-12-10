@@ -638,7 +638,11 @@ export async function renewPlan(
     return { error: "Please select a seat for this reserved (fixed-seat) plan." };
   }
 
-  const isPlanChange = operation === 'CHANGE_PLAN' || (newPlanId !== undefined && newPlanId !== booking.planId);
+  // A mid-cycle change only applies to a running booking. When it has ended (inactive
+  // student), a different plan starts a fresh term at full price, the same as a renewal.
+  const now = new Date();
+  const isCurrent = booking.status === 'CONFIRMED' && booking.startTime <= now && booking.endTime > now;
+  const isPlanChange = isCurrent && (operation === 'CHANGE_PLAN' || (newPlanId !== undefined && newPlanId !== booking.planId));
   const effectiveOperation = isPlanChange ? 'CHANGE_PLAN' : 'RENEW';
 
   try {
