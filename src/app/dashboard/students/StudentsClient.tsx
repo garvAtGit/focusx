@@ -706,6 +706,15 @@ export function StudentsClient({
     renewNewExpiryStr = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' }).format(futureEnd);
   }
 
+  // A plan can only be changed mid-cycle while the booking is running. For an expired
+  // (inactive) student, "Choose Another Plan" starts a fresh term on the new plan at full
+  // price, like a renewal (the server refuses a mid-cycle change on an ended booking).
+  const renewIsCurrent = !!renewBookingData
+    && renewBookingData.status === 'CONFIRMED'
+    && new Date(renewBookingData.startTime) <= new Date()
+    && new Date(renewBookingData.endTime) > new Date();
+  const changeIsFreshTerm = renewPlanMode === 'CHANGE' && !!renewBookingData && !renewIsCurrent;
+
   // Plan Change Math (Remaining Days & Proration)
   let changeRemainingDays = 0;
   let changeOldCredit = 0;
@@ -713,7 +722,7 @@ export function StudentsClient({
   let changeNetPayable = 0;
   let changeExcessCredit = 0;
 
-  if (renewBookingData && renewPlanMode === 'CHANGE') {
+  if (renewBookingData && renewPlanMode === 'CHANGE' && !changeIsFreshTerm) {
     const now = new Date();
     const istTime = new Date(now.getTime() + 5.5 * 60 * 60 * 1000);
     istTime.setUTCHours(0, 0, 0, 0);
@@ -2317,7 +2326,7 @@ export function StudentsClient({
             
             {/* Current vs Future State Preview */}
             {renewBookingData && (
-              renewPlanMode === 'CHANGE' ? (
+              renewPlanMode === 'CHANGE' && !changeIsFreshTerm ? (
                 <div className=" dark:bg-primary/40 rounded-xl border border-border dark:border-primary p-4 space-y-2.5">
                   <div className="flex justify-between items-center text-sm">
                     <span className="text-muted-foreground">Current Plan:</span>
@@ -2368,6 +2377,12 @@ export function StudentsClient({
                       <span className="font-medium text-foreground">{formatStandardDate(renewBookingData.endTime)}</span>
                     )}
                   </div>
+                  {changeIsFreshTerm && (
+                    <div className="flex justify-between items-center text-sm">
+                      <span className="text-muted-foreground">New plan:</span>
+                      <span className="font-medium text-foreground">{renewTargetPlan ? renewTargetPlan.name : 'Select a plan below'}</span>
+                    </div>
+                  )}
                   <div className="flex justify-between items-center text-sm pt-1">
                     <span className="font-semibold text-primary">Selecting this extends by:</span>
                     <span className="font-semibold text-primary">+{plural(renewAddedDays, "day")}</span>
@@ -2577,14 +2592,14 @@ export function StudentsClient({
                     renewStartDate,
                     renewHasLocker ?? undefined,
                     renewStandaloneLockerId,
-                    renewPlanMode === 'CHANGE' ? 'CHANGE_PLAN' : 'RENEW'
+                    renewPlanMode === 'CHANGE' && !changeIsFreshTerm ? 'CHANGE_PLAN' : 'RENEW'
                   );
                   if (result?.error) {
                     toast.error(result.error);
                     return;
                   }
                   toast.success(
-                    renewPlanMode === 'CHANGE'
+                    renewPlanMode === 'CHANGE' && !changeIsFreshTerm
                       ? `Success! Plan changed to ${renewTargetPlan?.name} for the remaining ${changeRemainingDays} days.`
                       : `Success! ${renewBookingData?.student?.name || 'Student'}'s plan has been extended to ${renewNewExpiryStr}.`
                   );
@@ -2601,7 +2616,7 @@ export function StudentsClient({
             >
               {renewLoadingMethod === 'CASH' 
                 ? "Processing..." 
-                : renewPlanMode === 'CHANGE' 
+                : renewPlanMode === 'CHANGE' && !changeIsFreshTerm
                 ? `Collect ₹${changeNetPayable} via Cash` 
                 : "Pay via Cash"}
             </Button>
@@ -2631,14 +2646,14 @@ export function StudentsClient({
                     renewStartDate,
                     renewHasLocker ?? undefined,
                     renewStandaloneLockerId,
-                    renewPlanMode === 'CHANGE' ? 'CHANGE_PLAN' : 'RENEW'
+                    renewPlanMode === 'CHANGE' && !changeIsFreshTerm ? 'CHANGE_PLAN' : 'RENEW'
                   );
                   if (result?.error) {
                     toast.error(result.error);
                     return;
                   }
                   toast.success(
-                    renewPlanMode === 'CHANGE'
+                    renewPlanMode === 'CHANGE' && !changeIsFreshTerm
                       ? `Success! Plan changed to ${renewTargetPlan?.name} for the remaining ${changeRemainingDays} days.`
                       : `Success! ${renewBookingData?.student?.name || 'Student'}'s plan has been extended to ${renewNewExpiryStr}.`
                   );
@@ -2656,7 +2671,7 @@ export function StudentsClient({
             >
               {renewLoadingMethod === 'ONLINE' 
                 ? "Processing..." 
-                : renewPlanMode === 'CHANGE' 
+                : renewPlanMode === 'CHANGE' && !changeIsFreshTerm
                 ? `Pay ₹${changeNetPayable} via UPI/Card` 
                 : "Pay via UPI/Card"}
             </Button>

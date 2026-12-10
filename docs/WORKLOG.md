@@ -2,6 +2,11 @@
 
 Every change an AI session (or anyone) makes goes here, newest first: what changed, where, and whether it is live.
 
+## 2026-12-10: "Choose Another Plan" for an inactive student (Claude)
+- Seen in a video from the owner (student Deepak, Inactive tab): Renew Plan, Choose Another Plan worked out a part-month change against a plan that had already ended ("for 1d", unused credit, Amount to Collect ₹0). The server then refuses it ("Only a current booking can be changed").
+- Fix: when the booking is not running (ended, not started, or not CONFIRMED), Choose Another Plan is a fresh term on the new plan at full price, the same as Renew: `StudentsClient.tsx` shows the renew preview (new plan, +days, new expiry) and sends `RENEW` with the new plan; `renewPlan()` in `student-actions.ts` makes the same decision on the server. Running bookings keep the part-month change.
+- Typecheck passes. Not tested against a database. Not deployed.
+
 ## 2026-12-08: Printed check-in QR (Claude)
 - Libraries can print a fixed QR and stick it up, for desks with no screen. Dashboard: "Printed QR" card on `/dashboard/check-in-code` with **Print QR** (A4 poster) and **Replace QR** (every printed copy stops working at once; needs `attendance.manage`).
 - The QR is `https://www.focusx.in/qr/checkin?r=desk:<libraryId>&s=<token>`. The token is an HMAC of the library's desk code key, so no schema change; Replace QR makes a new desk key (the screen code moves on too). No location or time check, by the owner's choice.
