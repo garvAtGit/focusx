@@ -13,7 +13,7 @@ Every change an AI session (or anyone) makes goes here, newest first: what chang
   - `redis.ts`: 1.5 s timeout, and after a failure Redis is skipped for a minute.
   - Busy limits (`api`, `availability`, `mobileUser`, `mobileIp`, hardware) are counted in server memory (`local-limit.ts`) and never call Redis. Login and payment limits use Redis and fall back to memory.
   - `server-state.ts` + table `ServerState`: login codes, sign-outs, push tokens and KYC in progress live in our database, with Redis as the fallback.
-  - **The table does not exist yet.** Its migration is a separate PR that waits for the owner's yes. Until then those four keep using Redis as before; the code runs either way.
+  - **Table created in production 2026-12-13** with the owner's yes (`prisma migrate deploy`, the only pending migration; #47). No redeploy needed: the live code picks it up by itself.
   - Checked with Redis offline, with and without the table. New test: `tests/works-without-redis.test.ts`.
 - **Live 2026-12-13:** master `8c37211` (#45), deployed with the Vercel CLI and stamped. Main pages answer 200; new API routes answer 401 signed out. App OTA published to both runtimes. The old Upstash database is still over its limit; the owner is adding the new one in Vercel, which needs a redeploy.
 
