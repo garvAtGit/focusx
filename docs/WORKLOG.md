@@ -7,6 +7,7 @@ Every change an AI session (or anyone) makes goes here, newest first: what chang
 - New cases still appear in Admin, Bookings, Refunds Queue. A full refund made by hand marks its task completed through the Razorpay webhook (matched by payment and amount).
 - The student's payment page no longer says the refund is automatic.
 - 13 refunds were already FAILED and were not touched.
+- **Live 2026-12-14:** master `4521c4b` (#48), deployed with the Vercel CLI and stamped. `ServerState` is in use (push tokens are being saved).
 
 ## 2026-12-13: Website QR scan, Expired/Inactive, lockers for the app, WhatsApp switch (Claude)
 - **Website check-in scan:** `/student/scan` (camera, or type the 6-digit code), from the dashboard pass card, the Access QR window and `/qr/checkin`. Posts to `/api/student/qr-checkin`, same check-in code as the app. A linked QR waits for a tap. Run in Chrome with a fake camera and mocked API: good, refused, wrong QR, no camera, double tap.
