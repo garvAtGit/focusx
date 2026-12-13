@@ -15,7 +15,7 @@ Every change an AI session (or anyone) makes goes here, newest first: what chang
   - `server-state.ts` + table `ServerState`: login codes, sign-outs, push tokens and KYC in progress live in our database, with Redis as the fallback.
   - **The table does not exist yet.** Its migration is a separate PR that waits for the owner's yes. Until then those four keep using Redis as before; the code runs either way.
   - Checked with Redis offline, with and without the table. New test: `tests/works-without-redis.test.ts`.
-- **Not live yet.**
+- **Live 2026-12-13:** master `8c37211` (#45), deployed with the Vercel CLI and stamped. Main pages answer 200; new API routes answer 401 signed out. App OTA published to both runtimes. The old Upstash database is still over its limit; the owner is adding the new one in Vercel, which needs a redeploy.
 
 ## 2026-12-10: "Choose Another Plan" for an inactive student (Claude)
 - Seen in a video from the owner (student Deepak, Inactive tab): Renew Plan, Choose Another Plan worked out a part-month change against a plan that had already ended ("for 1d", unused credit, Amount to Collect ₹0). The server then refuses it ("Only a current booking can be changed").
