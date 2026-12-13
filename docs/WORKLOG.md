@@ -2,6 +2,12 @@
 
 Every change an AI session (or anyone) makes goes here, newest first: what changed, where, and whether it is live.
 
+## 2026-12-14: Automatic refunds switched off (Claude)
+- Owner's choice: refunds are made by hand in Razorpay. The daily job (`/api/cron/process-refunds`) no longer sends any; it still releases expired holds and reads the status of refunds Razorpay already has. `REFUNDS_AUTOMATIC="true"` turns sending back on.
+- New cases still appear in Admin, Bookings, Refunds Queue. A full refund made by hand marks its task completed through the Razorpay webhook (matched by payment and amount).
+- The student's payment page no longer says the refund is automatic.
+- 13 refunds were already FAILED and were not touched.
+
 ## 2026-12-13: Website QR scan, Expired/Inactive, lockers for the app, WhatsApp switch (Claude)
 - **Website check-in scan:** `/student/scan` (camera, or type the 6-digit code), from the dashboard pass card, the Access QR window and `/qr/checkin`. Posts to `/api/student/qr-checkin`, same check-in code as the app. A linked QR waits for a tap. Run in Chrome with a fake camera and mocked API: good, refused, wrong QR, no camera, double tap.
 - **Expired / Inactive:** students go to Expired because the plan's end date passed. They stay there until staff write a note and press "Mark as Inactive" (owner's rule: never by itself; the server also refuses it without a note). Both lists sort by latest expiry. The daily cron clears the Inactive mark once the student has a running plan, so when that plan ends they show in Expired again.
