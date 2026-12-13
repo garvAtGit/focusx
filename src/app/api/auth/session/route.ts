@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { adminAuth } from '@/lib/firebase/firebaseAdmin';
 import { redis } from '@/lib/redis';
+import { stateDelete } from '@/lib/server-state';
 import * as Sentry from '@sentry/nextjs';
 import { isNextControlFlowError } from '@/lib/sentry-utils';
 
@@ -30,6 +31,9 @@ export async function POST(req: Request) {
     // (otherwise a prior logout would mark this brand-new session as revoked).
     try {
       const decoded = await adminAuth.verifyIdToken(idToken);
+      await stateDelete(`revoked:${decoded.uid}`)
+        .catch(() => stateDelete(`revoked:${decoded.uid}`))
+        .catch((error) => console.error('Clearing the sign-out failed:', error));
       // Must clear revocation flag — if this fails, the new session is DOA
       for (let attempt = 0; attempt < 2; attempt++) {
         try {

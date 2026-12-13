@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getSession } from '@/app/actions/auth-actions';
 import { getCashfreeSignature, getCashfreeBaseUrl } from '@/lib/cashfree';
 import { redis } from '@/lib/redis';
+import { stateSet } from '@/lib/server-state';
 
 // Pending verifications expire after 30 minutes — long enough to complete the
 // DigiLocker flow, short enough to limit replay/guessing windows.
@@ -65,7 +66,9 @@ export async function POST(req: Request) {
     // Bind this verification to the authenticated user server-side. `verify`
     // will ONLY trust this stored id, so a client cannot submit someone else's
     // verification_id to import their identity.
-    await redis.set(`kyc:pending:${session.userId}`, issuedId, { ex: KYC_PENDING_TTL_SECONDS });
+    const pendingKey = `kyc:pending:${session.userId}`;
+    await stateSet(pendingKey, issuedId, KYC_PENDING_TTL_SECONDS)
+      .catch(() => redis.set(pendingKey, issuedId, { ex: KYC_PENDING_TTL_SECONDS }));
 
     return NextResponse.json({ success: true, url: data.url, verification_id: issuedId });
 

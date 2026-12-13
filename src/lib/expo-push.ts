@@ -1,4 +1,5 @@
 import { redis } from './redis';
+import { stateGetMany, stateSet } from './server-state';
 
 export interface ExpoPushMessagePayload {
   title: string;
@@ -17,7 +18,7 @@ export function isValidExpoPushToken(token: unknown): token is string {
 }
 
 /**
- * Registers an Expo push token for a user in Upstash Redis.
+ * Remembers a user's Expo push token in the database (Redis only if that fails).
  * Caches token for 90 days with automatic refresh.
  */
 export async function registerDevicePushToken(
@@ -29,6 +30,9 @@ export async function registerDevicePushToken(
 
   try {
     const TTL_SECONDS = 60 * 60 * 24 * 90; // 90 days
+    const saved = await stateSet(`push_token:${userId}`, token, TTL_SECONDS).then(() => true, () => false);
+    if (saved) return;
+
     // 1. Direct primary lookup: push_token:<userId>
     await redis.set(`push_token:${userId}`, token, { ex: TTL_SECONDS });
 
@@ -61,11 +65,21 @@ export async function getDeviceTokensForUsers(userIds: string[]): Promise<string
   const uniqueUserIds = Array.from(new Set(userIds.filter(Boolean)));
   const tokens = new Set<string>();
 
+  let missing = uniqueUserIds;
+  try {
+    const saved = await stateGetMany(uniqueUserIds.map((id) => `push_token:${id}`));
+    for (const token of saved.values()) if (isValidExpoPushToken(token)) tokens.add(token);
+    missing = uniqueUserIds.filter((id) => !saved.has(`push_token:${id}`));
+  } catch (err) {
+    console.warn('[ExpoPush] Reading tokens from the database failed, trying Redis:', err);
+  }
+
+  // Phones that haven't opened the app since tokens moved to the database.
   try {
     // Pipeline or chunked mget for ultra-fast lookup
     const CHUNK = 50;
-    for (let i = 0; i < uniqueUserIds.length; i += CHUNK) {
-      const slice = uniqueUserIds.slice(i, i + CHUNK);
+    for (let i = 0; i < missing.length; i += CHUNK) {
+      const slice = missing.slice(i, i + CHUNK);
       const keys = slice.map((id) => `push_token:${id}`);
       const results = (await redis.mget(...keys)) as Array<string | null>;
 

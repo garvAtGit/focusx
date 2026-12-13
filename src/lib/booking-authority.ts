@@ -2250,6 +2250,57 @@ export async function changeBookingSeat(
   })
 }
 
+/**
+ * Staff move a student to another locker, or take the locker away. Like a seat change, what
+ * the student pays stays the same. Giving a locker to someone without one is
+ * addLockerToBooking, which charges for the days left.
+ */
+export async function changeBookingLocker(
+  bookingId: string,
+  target: { standaloneLockerId: string } | "SEAT" | null,
+): Promise<Booking> {
+  return serializable(async (tx) => {
+    const booking = await tx.booking.findUnique({
+      where: { id: bookingId },
+      include: { plan: { select: { type: true } }, seat: { select: { hasLocker: true } } },
+    })
+    if (!booking) throw new BookingAuthorityError("BOOKING_NOT_FOUND", "Booking was not found")
+    const now = new Date()
+    if (booking.status !== BookingStatus.CONFIRMED || booking.endTime <= now) {
+      throw new BookingAuthorityError("INVALID_BOOKING_STATE", "Only a current plan can change lockers")
+    }
+    if (!booking.hasLocker && !booking.standaloneLockerId) {
+      throw new BookingAuthorityError("INVALID_BOOKING_STATE", "This plan has no locker to change")
+    }
+    if (target === "SEAT" && (!booking.seat?.hasLocker || booking.plan.type === "FLEXIBLE")) {
+      throw new BookingAuthorityError("INVALID_BOOKING_STATE", "This student's seat has no locker")
+    }
+
+    const standaloneLockerId = target && target !== "SEAT" ? target.standaloneLockerId : null
+    if (standaloneLockerId) {
+      const locker = await tx.standaloneLocker.findFirst({
+        where: { id: standaloneLockerId, libraryId: booking.libraryId },
+        select: { id: true },
+      })
+      if (!locker) throw new BookingAuthorityError("INVALID_BOOKING_STATE", "Locker not found in this library")
+      const startsAt = booking.startTime < now ? now : booking.startTime
+      const resources = resourcesFor({ seatId: null, standaloneLockerId })
+      await lockResources(tx, resources)
+      await assertNoLeaseConflict(tx, resources, startsAt, booking.endTime)
+      await assertNoBookingConflict(
+        tx,
+        { seatId: null, standaloneLockerId, startsAt, endsAt: booking.endTime },
+        booking.id,
+      )
+    }
+
+    return tx.booking.update({
+      where: { id: booking.id },
+      data: { standaloneLockerId, hasLocker: target === "SEAT" },
+    })
+  })
+}
+
 export async function pauseConfirmedBooking(bookingId: string): Promise<Booking> {
   return serializable(async (tx) => {
     const booking = await tx.booking.findUnique({ where: { id: bookingId } })

@@ -48,7 +48,19 @@ export default function LoginPage() {
   const [otp, setOtp] = useState('')
   const [loading, setLoading] = useState(false)
   const [step, setStep] = useState<'PHONE' | 'OTP' | 'NAME'>('PHONE')
-  const [otpChannel, setOtpChannel] = useState<'WHATSAPP' | 'SMS'>('WHATSAPP')
+  const [otpChannel, setOtpChannel] = useState<'WHATSAPP' | 'SMS'>('SMS')
+  // Offered only while the server says WhatsApp codes work; SMS is always there.
+  const [whatsappReady, setWhatsappReady] = useState(false)
+  useEffect(() => {
+    let live = true;
+    fetch('/api/auth/whatsapp-otp/send')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (live && data?.enabled) { setWhatsappReady(true); setOtpChannel('WHATSAPP'); }
+      })
+      .catch(() => {});
+    return () => { live = false; };
+  }, [])
   const [previewOtp, setPreviewOtp] = useState<string | null>(null)
   const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null)
   
@@ -244,7 +256,7 @@ export default function LoginPage() {
         toast.success('Verification code sent via SMS!');
       } catch (error: unknown) {
         console.error(error);
-        toast.error(getErrorMessage(error, 'Failed to send SMS OTP. Try WhatsApp instead.'));
+        toast.error(getErrorMessage(error, 'We couldn’t send the code. Please try again.'));
         if (window.recaptchaVerifier) {
           window.recaptchaVerifier.render().then((widgetId) => {
             window.grecaptcha?.reset(widgetId);
@@ -258,7 +270,7 @@ export default function LoginPage() {
 
   function handleSendOtp(e?: React.FormEvent) {
     if (e) e.preventDefault();
-    return sendOtp(otpChannel);
+    return sendOtp(whatsappReady ? 'WHATSAPP' : 'SMS');
   }
 
   const submittingOtpRef = useRef(false)
@@ -494,20 +506,23 @@ export default function LoginPage() {
                     </div>
                   </div>
 
-                  {/* Primary WhatsApp OTP Button */}
+                  {/* Primary button: WhatsApp when it works, SMS otherwise */}
                   <Button 
                     type="submit" 
                     className="w-full h-12 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl shadow-sm hover:shadow transition-all text-sm flex items-center justify-center gap-2 active:scale-[0.99] disabled:opacity-50 mt-2"
                     disabled={loading || phone.length !== 10}
                   >
-                    {loading && otpChannel === 'WHATSAPP' ? (
+                    {loading && (otpChannel === 'WHATSAPP' || !whatsappReady) ? (
                       <Loader2 className="w-5 h-5 animate-spin" />
-                    ) : (
+                    ) : whatsappReady ? (
                       <WhatsAppIcon className="w-4 h-4 text-white" />
+                    ) : (
+                      <Smartphone className="w-4 h-4 text-white" />
                     )}
-                    <span>{loading && otpChannel === 'WHATSAPP' ? "Sending code..." : "Send OTP via WhatsApp"}</span>
+                    <span>{loading && (otpChannel === 'WHATSAPP' || !whatsappReady) ? "Sending code..." : whatsappReady ? "Send OTP via WhatsApp" : "Send code via SMS"}</span>
                   </Button>
 
+                  {whatsappReady && (<>
                   {/* Divider */}
                   <div className="relative my-3">
                     <div className="absolute inset-0 flex items-center">
@@ -532,6 +547,7 @@ export default function LoginPage() {
                     )}
                     <span>Send code via SMS</span>
                   </button>
+                  </>)}
                 </form>
               </motion.div>
             )}
@@ -615,7 +631,7 @@ export default function LoginPage() {
                     </button>
 
                     {/* Cross-channel fallback */}
-                    <button
+                    {whatsappReady && <button
                       type="button"
                       onClick={() => {
                         const fallbackChannel = otpChannel === 'WHATSAPP' ? 'SMS' : 'WHATSAPP';
@@ -634,7 +650,7 @@ export default function LoginPage() {
                           <WhatsAppIcon className="w-3.5 h-3.5 text-[#25D366]" /> Send via WhatsApp instead
                         </span>
                       )}
-                    </button>
+                    </button>}
                   </div>
                 </form>
               </motion.div>

@@ -1,5 +1,6 @@
 'use client'
 import { plural, formatDateRange } from "@/lib/format";
+import { lockerChargePaise } from "@/lib/locker-pricing";
 import { formatStandardDate, startOfDayIST, getTodayISTDateString } from "@/lib/date-utils";
 import { isStaffRevocation, isUnpaidRequest } from "@/lib/membership-status";
 import type { Plan, Prisma, Relay, Seat } from "@prisma/client"
@@ -12,7 +13,7 @@ import { StudentDetailDrawer, type StudentDrawerData } from "@/components/studen
 import { getAllStudentsLightweight } from "@/app/actions/student-actions"
 import { Search, UserPlus, UserMinus, ChevronDown, CheckCircle2, Filter, PlusCircle, MinusCircle, History, Grid, List, User, Lock, Tag, Pause, PlayCircle, Ban, RefreshCw, MoreHorizontal } from "lucide-react"
 import { addStudentWithBooking, approveReceptionPayment, revokeBooking, assignUniqueIdToStudent, renewPlan, updateCrmNote } from "@/app/actions/student-actions"
-import { pauseBooking, resumeBooking, updateBookingSeat } from "@/app/actions/booking-actions"
+import { pauseBooking, resumeBooking, updateBookingLocker, updateBookingSeat } from "@/app/actions/booking-actions"
 import { generateRFIDCommandQR } from "@/app/actions/hardware-actions"
 import QRCode from "react-qr-code"
 import { initializeApp, getApps } from "firebase/app"
@@ -92,6 +93,9 @@ type BookingWithDetails = Prisma.BookingGetPayload<{
     standaloneLocker: true
   }
 }>
+
+/** The booking whose locker staff are changing. */
+type LockerChange = { id: string; studentName: string; current: string; seatLockerDaily: number | null; daysLeft: number }
 
 type SortMethod = 'LATEST' | 'EXPIRY' | 'DURATION' | 'ALPHABETICAL'
 
@@ -255,6 +259,9 @@ export function StudentsClient({
   const [addingStudent, setAddingStudent] = useState(false)
   
   const [seatChangeBookingId, setSeatChangeBookingId] = useState<string | null>(null)
+  const [lockerChange, setLockerChange] = useState<LockerChange | null>(null)
+  // "" = no locker, "SEAT" = the seat's own locker, otherwise a locker id
+  const [newLocker, setNewLocker] = useState("")
   const [selectedNewSeatId, setSelectedNewSeatId] = useState<string | null>(null)
 
   // Expandable Rows
@@ -524,6 +531,42 @@ export function StudentsClient({
     }
   }
 
+  const canChangeLocker = (b: BookingWithDetails) =>
+    b.status === 'CONFIRMED' && new Date(b.endTime).getTime() > now.getTime()
+    && (standaloneLockers.length > 0 || b.hasLocker || Boolean(b.standaloneLockerId) || Boolean(b.seat?.hasLocker));
+
+  const openLockerChange = (b: BookingWithDetails) => {
+    const current = b.standaloneLockerId || (b.hasLocker ? "SEAT" : "");
+    setNewLocker(current);
+    setLockerChange({
+      id: b.id,
+      studentName: b.student.name || "Student",
+      current,
+      seatLockerDaily: b.plan?.type !== 'FLEXIBLE' && b.seat?.hasLocker ? b.seat.lockerPriceDaily ?? 0 : null,
+      // Same days as the server (add-locker.ts).
+      daysLeft: Math.max(1, Math.ceil((new Date(b.endTime).getTime() - Math.max(Date.now(), new Date(b.startTime).getTime())) / 86_400_000)),
+    });
+  };
+
+  async function handleLockerChange() {
+    if (!lockerChange || loadingId) return;
+    setLoadingId(lockerChange.id);
+    try {
+      const res = await updateBookingLocker(lockerChange.id, newLocker === "" ? null : newLocker === "SEAT" ? "SEAT" : { standaloneLockerId: newLocker });
+      if (res.error) {
+        toast.error(res.error);
+        return;
+      }
+      toast.success("addedToDues" in res && res.addedToDues !== undefined ? `Locker added. ₹${res.addedToDues} added to dues.` : "Locker updated successfully");
+      setLockerChange(null);
+      refreshData();
+    } catch (error: unknown) {
+      toast.error(getErrorMessage(error, "Failed to update locker"));
+    } finally {
+      setLoadingId(null);
+    }
+  }
+
   async function handleSeatChange() {
     if (!seatChangeBookingId) return;
     setLoadingId(seatChangeBookingId);
@@ -653,6 +696,8 @@ export function StudentsClient({
 
     return [...list].sort((a, b) => {
       if (sortMethod === 'ALPHABETICAL') return (a.student.name || '').localeCompare(b.student.name || '');
+      // Ended plans: latest expiry on top. Elsewhere: latest booking on top.
+      if (sortMethod === 'LATEST' && (activeTab === 'INACTIVE' || activeTab === 'EXPIRED')) return new Date(b.endTime).getTime() - new Date(a.endTime).getTime();
       if (sortMethod === 'LATEST') return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
       if (sortMethod === 'EXPIRY') return new Date(a.endTime).getTime() - new Date(b.endTime).getTime();
       if (sortMethod === 'DURATION') {
@@ -1613,6 +1658,15 @@ export function StudentsClient({
                                     Change Seat
                                   </DropdownMenuItem>
 
+                                  {canChangeLocker(booking) && (
+                                    <DropdownMenuItem
+                                      onClick={() => openLockerChange(booking)}
+                                      className="cursor-pointer px-2 py-2 text-sm font-semibold rounded-lg hover:bg-slate-100 text-slate-700 focus:bg-slate-100 focus:text-slate-900"
+                                    >
+                                      {booking.hasLocker || booking.standaloneLockerId ? "Change Locker" : "Add Locker"}
+                                    </DropdownMenuItem>
+                                  )}
+
                                   {(booking.status === 'CONFIRMED' || booking.status === 'COMPLETED' || booking.status === 'CANCELLED') && (
                                     <DropdownMenuItem onClick={() => {
                                         setRenewModalBookingId(booking.id);
@@ -1858,6 +1912,15 @@ export function StudentsClient({
                                 >
                                   Change Seat
                                 </DropdownMenuItem>
+
+                                {canChangeLocker(booking) && (
+                                  <DropdownMenuItem
+                                    onClick={() => openLockerChange(booking)}
+                                    className="cursor-pointer px-2 py-2 text-sm font-semibold rounded-lg hover:bg-slate-100 text-slate-700 focus:bg-slate-100 focus:text-slate-900"
+                                  >
+                                    {booking.hasLocker || booking.standaloneLockerId ? "Change Locker" : "Add Locker"}
+                                  </DropdownMenuItem>
+                                )}
 
                                 {(booking.status === 'CONFIRMED' || booking.status === 'COMPLETED' || booking.status === 'CANCELLED') && (
                                   <DropdownMenuItem onClick={() => {
@@ -2142,6 +2205,53 @@ export function StudentsClient({
         </DialogContent>
       </Dialog>
 
+      <Dialog open={!!lockerChange} onOpenChange={(open) => !open && setLockerChange(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{lockerChange?.current ? "Change Locker" : "Add Locker"}</DialogTitle>
+            <DialogDescription>{lockerChange?.studentName}</DialogDescription>
+          </DialogHeader>
+          {lockerChange && (() => {
+            const days = lockerChange.daysLeft;
+            const picked = standaloneLockers.find((l) => l.id === newLocker);
+            const charge = picked ? lockerChargePaise(picked.price, days) / 100 : Math.round((lockerChange.seatLockerDaily ?? 0) * days);
+            return (
+              <div className="py-4 space-y-4">
+                <Label htmlFor="new-locker">Locker</Label>
+                <select
+                  id="new-locker"
+                  value={newLocker}
+                  onChange={(e) => setNewLocker(e.target.value)}
+                  className="w-full text-sm rounded-lg border border-border bg-background p-2.5 focus:outline-none focus:ring-2 focus:ring-primary/50 text-foreground font-medium"
+                >
+                  <option value="">No locker</option>
+                  {(lockerChange.seatLockerDaily !== null || lockerChange.current === "SEAT") && <option value="SEAT">Locker at their seat</option>}
+                  {[...standaloneLockers].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })).map((l) => {
+                    const taken = occupiedStandaloneLockerIds.includes(l.id) && l.id !== lockerChange.current;
+                    return (
+                      <option key={l.id} value={l.id} disabled={taken}>
+                        {l.name} (₹{l.price}/month){l.id === lockerChange.current ? " (Current)" : taken ? " (Occupied)" : ""}
+                      </option>
+                    );
+                  })}
+                </select>
+                <p className="text-xs text-muted-foreground">
+                  {!lockerChange.current
+                    ? newLocker ? `₹${charge} for the ${days} ${days === 1 ? "day" : "days"} left will be added to their dues.` : "Choose a locker to see the price."
+                    : newLocker ? "What the student pays doesn't change." : "The locker becomes free for others. Nothing is refunded."}
+                </p>
+              </div>
+            );
+          })()}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setLockerChange(null)}>Cancel</Button>
+            <Button onClick={handleLockerChange} disabled={!!loadingId || newLocker === lockerChange?.current}>
+              {loadingId === lockerChange?.id ? "Updating..." : lockerChange?.current ? "Update Locker" : "Add Locker"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       {/* Approve Payment Modal */}
       <Dialog open={!!paymentApprovalId} onOpenChange={(open) => !open && setPaymentApprovalId(null)}>
         <DialogContent>
@@ -2215,6 +2325,10 @@ export function StudentsClient({
         onChangeSeat={(bookingId, seatId) => {
           setSeatChangeBookingId(bookingId);
           setSelectedNewSeatId(seatId);
+        }}
+        lockerChangeFor={(bookingId) => {
+          const booking = bookings.find((b) => b.id === bookingId);
+          return booking && canChangeLocker(booking) ? () => openLockerChange(booking) : undefined;
         }}
         onRenewPlan={(bookingId, planId, seatId, hasLocker, standaloneLockerId) => {
           setRenewModalBookingId(bookingId);

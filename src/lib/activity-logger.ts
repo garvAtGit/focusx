@@ -12,6 +12,7 @@ export interface LogActivityParams {
     | "STUDENT_ADDED"
     | "PLAN_CHANGED"
     | "SEAT_CHANGED"
+    | "LOCKER_CHANGED"
     | "MEMBERSHIP_PAUSED"
     | "MEMBERSHIP_RESUMED"
     | "RFID_ASSIGNED"

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "react-hot-toast";
 import { addLockerToExistingBookingAction } from "@/app/actions/booking-actions";
 import Link from "next/link";
+import { lockerChargePaise } from "@/lib/locker-pricing";
 
 interface StandaloneLockerItem {
   id: string;
@@ -92,12 +93,11 @@ export default function AddLockerModal({
 
   const proratedCalculation = useMemo(() => {
     if (!selectedLocker) return null;
-    const dailyRate = selectedLocker.price;
-    const totalCost = Math.round(dailyRate * remainingDays);
     return {
-      dailyRate,
+      monthlyRate: selectedLocker.price,
       remainingDays,
-      totalCost,
+      // Same sum as the server: lockers are priced per 30 days.
+      totalCost: lockerChargePaise(selectedLocker.price, remainingDays) / 100,
     };
   }, [selectedLocker, remainingDays]);
 
@@ -220,8 +220,7 @@ export default function AddLockerModal({
                     {sortedLockers.map((locker) => {
                       const isOccupied = occupiedLockerIds.includes(locker.id);
                       const isSelected = selectedLockerId === locker.id;
-                      const dailyRate = locker.price;
-                      const lockerTotal = Math.round(dailyRate * remainingDays);
+                      const lockerTotal = lockerChargePaise(locker.price, remainingDays) / 100;
 
                       return (
                         <button
@@ -256,7 +255,7 @@ export default function AddLockerModal({
 
                           <div className="mt-2">
                             <p className="text-xs font-semibold text-foreground">
-                              ₹{dailyRate}/day
+                              ₹{locker.price}/month
                             </p>
                             <p className="text-xs text-muted-foreground">
                               Total: ₹{lockerTotal} for {remainingDays}d
@@ -275,7 +274,7 @@ export default function AddLockerModal({
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-muted-foreground">Daily Locker Price:</span>
                     <span className="font-semibold text-foreground">
-                      ₹{proratedCalculation.dailyRate}/day
+                      ₹{proratedCalculation.monthlyRate}/month
                     </span>
                   </div>
                   <div className="flex items-center justify-between text-xs">
@@ -289,7 +288,7 @@ export default function AddLockerModal({
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-muted-foreground">Calculation:</span>
                     <span className="font-medium text-foreground">
-                      ₹{proratedCalculation.dailyRate}/day × {proratedCalculation.remainingDays} days
+                      ₹{proratedCalculation.monthlyRate}/month for {proratedCalculation.remainingDays} days
                     </span>
                   </div>
                   <div className="pt-2 border-t border-amber-500/20 flex items-center justify-between">

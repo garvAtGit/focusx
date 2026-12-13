@@ -1,4 +1,4 @@
-import { redis } from "@/lib/redis";
+import { LocalLimit } from "@/lib/local-limit";
 
 export interface HardwareRateLimitResult {
   success: boolean;
@@ -7,58 +7,20 @@ export interface HardwareRateLimitResult {
   resetMs: number;
 }
 
+const limits = new Map<string, LocalLimit>();
+
 /**
- * Sliding Window Rate Limiter for ESP32 Door Controllers & Readers
- * Implements Alex Xu (System Design Interview Ch 4, pp. 51-68)
- *
- * Defaults: Max 12 requests per 5-second window per reader/device.
- * Guarantees that looping, misconfigured, or bouncing ESP32 hardware
- * cannot starve the Supabase connection pool or DOS the API.
- *
- * Circuit Breaker: Fails open if Redis is unreachable or times out,
- * ensuring physical door entry is never locked out due to monitoring blips.
+ * Stops a looping or misconfigured door controller from flooding the API.
+ * Counted in memory: readers call all day, and this alone cost four Redis commands per call.
  */
 export async function checkHardwareRateLimit(
   identifier: string,
   maxRequests = 12,
   windowMs = 5000
 ): Promise<HardwareRateLimitResult> {
-  const now = Date.now();
-  const clearBefore = now - windowMs;
-  const key = `ratelimit:hardware:${identifier}`;
-
-  try {
-    // Upstash pipeline for atomic sliding window
-    const pipe = redis.pipeline();
-    pipe.zremrangebyscore(key, 0, clearBefore);
-    pipe.zadd(key, { score: now, member: `${now}:${Math.random().toString(36).slice(2, 8)}` });
-    pipe.zcard(key);
-    pipe.pexpire(key, windowMs);
-
-    const timeoutPromise = new Promise<never>((_, reject) =>
-      setTimeout(() => reject(new Error("Redis rate-limiter timeout")), 1200)
-    );
-
-    const results = (await Promise.race([pipe.exec(), timeoutPromise])) as [number, number, number, number];
-    const currentCount = typeof results[2] === "number" ? results[2] : 1;
-
-    const remaining = Math.max(0, maxRequests - currentCount);
-    const success = currentCount <= maxRequests;
-
-    return {
-      success,
-      limit: maxRequests,
-      remaining,
-      resetMs: windowMs,
-    };
-  } catch (error) {
-    // Fail-open circuit breaker (availability over strict throttling)
-    console.warn(`[HardwareRateLimiter] Failing open for identifier: ${identifier}`, error);
-    return {
-      success: true,
-      limit: maxRequests,
-      remaining: 1,
-      resetMs: windowMs,
-    };
-  }
+  const kind = `${maxRequests}/${windowMs}`;
+  let limit = limits.get(kind);
+  if (!limit) limits.set(kind, (limit = new LocalLimit(maxRequests, windowMs)));
+  const { success, remaining } = limit.check(identifier);
+  return { success, limit: maxRequests, remaining, resetMs: windowMs };
 }

@@ -2,6 +2,21 @@
 
 Every change an AI session (or anyone) makes goes here, newest first: what changed, where, and whether it is live.
 
+## 2026-12-13: Website QR scan, Expired/Inactive, lockers for the app, WhatsApp switch (Claude)
+- **Website check-in scan:** `/student/scan` (camera, or type the 6-digit code), from the dashboard pass card, the Access QR window and `/qr/checkin`. Posts to `/api/student/qr-checkin`, same check-in code as the app. A linked QR waits for a tap. Run in Chrome with a fake camera and mocked API: good, refused, wrong QR, no camera, double tap.
+- **Expired / Inactive:** students go to Expired because the plan's end date passed. They stay there until staff write a note and press "Mark as Inactive" (owner's rule: never by itself; the server also refuses it without a note). Both lists sort by latest expiry. The daily cron clears the Inactive mark once the student has a running plan, so when that plan ends they show in Expired again.
+- **Change Locker** in the student menu and profile window, beside Change Seat: another locker, the seat's own locker, or none. No charge or refund, like a seat change (`changeBookingLocker` in `booking-authority.ts`, action `updateBookingLocker`). A student with no locker gets **Add Locker**, and the price for the days left goes on their dues. Logged as `LOCKER_CHANGED`. Adding a locker now needs `bookings.edit` at that library; before, any librarian account passed.
+- **Lockers:** add-to-running-plan moved from the server action to `src/lib/add-locker.ts`, shared with `/api/mobile/bookings/[id]/locker` (GET options, POST add). Free lockers for new bookings: `/api/mobile/library/[id]/lockers`. Reception adds are now Serializable, so one locker can't go to two students. A standalone locker no longer also sets `hasLocker`. App payments come back to the public page `/qr/locker-paid`. The website's Add Locker window treated the monthly price as a daily one; it now shows what the server charges. Run on a throwaway in-memory Postgres; no real payment made.
+- **WhatsApp login codes:** every send in production fails: Meta answers `133010 Account not registered`. Upstash is also over its 500,000 request limit. New switch `WHATSAPP_OTP_ENABLED` (unset = SMS only on website and app). App routes: `/api/mobile/auth/whatsapp-otp/send|verify`. Wrong tries are counted atomically.
+- Website library page shows how many plans there are.
+- **Works without Upstash:** its quota ran out, which stopped push tokens, KYC and login codes and switched every rate limit off.
+  - `redis.ts`: 1.5 s timeout, and after a failure Redis is skipped for a minute.
+  - Busy limits (`api`, `availability`, `mobileUser`, `mobileIp`, hardware) are counted in server memory (`local-limit.ts`) and never call Redis. Login and payment limits use Redis and fall back to memory.
+  - `server-state.ts` + table `ServerState`: login codes, sign-outs, push tokens and KYC in progress live in our database, with Redis as the fallback.
+  - **The table does not exist yet.** Its migration is a separate PR that waits for the owner's yes. Until then those four keep using Redis as before; the code runs either way.
+  - Checked with Redis offline, with and without the table. New test: `tests/works-without-redis.test.ts`.
+- **Not live yet.**
+
 ## 2026-12-10: "Choose Another Plan" for an inactive student (Claude)
 - Seen in a video from the owner (student Deepak, Inactive tab): Renew Plan, Choose Another Plan worked out a part-month change against a plan that had already ended ("for 1d", unused credit, Amount to Collect ₹0). The server then refuses it ("Only a current booking can be changed").
 - Fix: when the booking is not running (ended, not started, or not CONFIRMED), Choose Another Plan is a fresh term on the new plan at full price, the same as Renew: `StudentsClient.tsx` shows the renew preview (new plan, +days, new expiry) and sends `RENEW` with the new plan; `renewPlan()` in `student-actions.ts` makes the same decision on the server. Running bookings keep the part-month change.

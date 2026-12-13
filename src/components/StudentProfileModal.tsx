@@ -16,6 +16,8 @@ interface StudentProfileModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onChangeSeat?: (bookingId: string, currentSeatId: string) => void;
+  /** Undefined for a booking whose locker can't be changed. */
+  lockerChangeFor?: (bookingId: string) => (() => void) | undefined;
   onRenewPlan?: (bookingId: string, planId: string, seatId: string, hasLocker: boolean, standaloneLockerId: string | null) => void;
 }
 
@@ -26,7 +28,7 @@ type ProfileStudent = LibrarianStudentBasicDTO & {
   [key: string]: any;
 };
 
-export function StudentProfileModal({ studentId, open, onOpenChange, onChangeSeat, onRenewPlan }: StudentProfileModalProps) {
+export function StudentProfileModal({ studentId, open, onOpenChange, onChangeSeat, lockerChangeFor, onRenewPlan }: StudentProfileModalProps) {
   const [profileStudent, setProfileStudent] = useState<ProfileStudent | null>(null);
   const [loading, setLoading] = useState(false);
   const [collectingDuesId, setCollectingDuesId] = useState<string | null>(null);
@@ -466,6 +468,17 @@ export function StudentProfileModal({ studentId, open, onOpenChange, onChangeSea
                     className="flex items-center justify-center gap-2 py-2.5 px-4 bg-slate-50 text-slate-600 rounded-[14px] text-sm font-semibold hover:bg-slate-100 transition-colors shadow-sm"
                   >
                     <LayoutGrid className="w-4 h-4" /> Change Seat
+                  </button>
+                )}
+                {currentBooking && lockerChangeFor?.(currentBooking.id) && (
+                  <button
+                    onClick={() => {
+                      lockerChangeFor(currentBooking.id)?.();
+                      onOpenChange(false);
+                    }}
+                    className="flex items-center justify-center gap-2 py-2.5 px-4 bg-slate-50 text-slate-600 rounded-[14px] text-sm font-semibold hover:bg-slate-100 transition-colors shadow-sm"
+                  >
+                    <Lock className="w-4 h-4" /> {currentBooking.hasLocker || currentBooking.standaloneLockerId ? "Change Locker" : "Add Locker"}
                   </button>
                 )}
               </div>

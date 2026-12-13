@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getSession } from '@/app/actions/auth-actions';
 import prisma from '@/lib/prisma';
 import { redis } from '@/lib/redis';
+import { stateDelete, stateGet } from '@/lib/server-state';
 import { getCashfreeSignature, getCashfreeBaseUrl, isCashfreeSuccess } from '@/lib/cashfree';
 import { uploadImage } from '@/lib/imagekit';
 
@@ -16,7 +17,7 @@ export async function POST(req: Request) {
     const { verification_id: clientId } = await req.json().catch(() => ({}));
 
     const pendingKey = `kyc:pending:${session.userId}`;
-    const pendingRaw = await redis.get(pendingKey);
+    const pendingRaw = (await stateGet(pendingKey).catch(() => null)) ?? (await redis.get(pendingKey).catch(() => null));
     const verification_id = typeof pendingRaw === 'string' ? pendingRaw : null;
 
     if (!verification_id) {
@@ -167,7 +168,8 @@ export async function POST(req: Request) {
 
     // Consume the pending key FIRST so it's single-use even if the DB update fails.
     // If the DB update fails, the user can re-initiate KYC (a new pending key is created).
-    await redis.del(pendingKey);
+    const consumed = await Promise.allSettled([stateDelete(pendingKey), redis.del(pendingKey)]);
+    if (consumed.every((r) => r.status === 'rejected')) throw new Error('Could not close the pending KYC');
 
     await prisma.user.update({
       where: { id: session.userId },

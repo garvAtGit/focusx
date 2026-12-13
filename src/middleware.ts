@@ -176,6 +176,11 @@ export async function middleware(request: NextRequest) {
         rateLimiters.mobileIp.limit(ip),
         uid ? userLimiter.limit(`uid:${uid}`) : Promise.resolve(null),
       ]);
+      // Login codes: no signed-in user to count, so count the address, as /api/auth does.
+      if (request.method === 'POST' && pathname.startsWith('/api/mobile/auth/')) {
+        const codes = await rateLimiters.sensitive.limit(ip);
+        if (!codes.success) return tooManyRequests(codes.limit, codes.remaining, codes.reset);
+      }
       if (!flood.success) return tooManyRequests(flood.limit, flood.remaining, flood.reset);
       if (user && !user.success) return tooManyRequests(user.limit, user.remaining, user.reset);
     } catch (e) {

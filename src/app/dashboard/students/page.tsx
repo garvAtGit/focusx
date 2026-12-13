@@ -56,6 +56,11 @@ export default async function StudentsPage(props: { searchParams: Promise<{ [key
     ORDER BY b3."createdAt" DESC LIMIT 1
   ), false)`;
   const endedMembership = Prisma.sql`b."status" IN ('CONFIRMED', 'COMPLETED') AND b."endTime" < ${now} AND NOT ${hasCurrentPlan} AND NOT ${latestMembershipIsRevoked}`;
+  // Ended plans stay in the "Expired" tab (value INACTIVE) until staff add a note and press
+  // "Mark as Inactive", which moves them to the "Inactive" tab (value EXPIRED). Never by itself.
+  const markedInactive = Prisma.sql`u."isExpiredLead" IS TRUE`;
+  // Ended plans: whoever ended most recently comes first. Other tabs: newest booking first.
+  const orderColumn = normalizedTab === "INACTIVE" || normalizedTab === "EXPIRED" ? Prisma.sql`"endTime"` : Prisma.sql`"createdAt"`;
   const tabPredicate =
     normalizedTab === "PAUSED"
       ? Prisma.sql`b."status" = 'CONFIRMED' AND b."isPaused" = true`
@@ -64,9 +69,9 @@ export default async function StudentsPage(props: { searchParams: Promise<{ [key
         : normalizedTab === "EXPIRING"
           ? Prisma.sql`b."status" = 'CONFIRMED' AND b."endTime" >= ${now} AND b."endTime" <= ${sevenDaysFromNow} AND b."isPaused" = false`
           : normalizedTab === "INACTIVE"
-            ? Prisma.sql`${endedMembership} AND (u."isExpiredLead" IS NULL OR u."isExpiredLead" = false)`
+            ? Prisma.sql`${endedMembership} AND NOT (${markedInactive})`
             : normalizedTab === "EXPIRED"
-              ? Prisma.sql`${endedMembership} AND u."isExpiredLead" = true`
+              ? Prisma.sql`${endedMembership} AND ${markedInactive}`
               : normalizedTab === "REVOKED"
                 ? Prisma.sql`b."status" = 'CANCELLED' AND ${isMembership("b")} AND NOT ${hasCurrentPlan} AND ${latestMembershipIsRevoked}`
             : Prisma.sql`b."status" = 'CONFIRMED' AND b."endTime" >= ${now} AND b."isPaused" = false`;
@@ -80,21 +85,22 @@ export default async function StudentsPage(props: { searchParams: Promise<{ [key
 
   const fetchView = async () => {
     const [pagedIds, countRows] = await Promise.all([
-      prisma.$queryRaw<Array<{ id: string; createdAt: Date }>>(Prisma.sql`
-        SELECT candidate."id", candidate."createdAt"
+      prisma.$queryRaw<Array<{ id: string }>>(Prisma.sql`
+        SELECT candidate."id"
         FROM (
           SELECT DISTINCT ON (b."studentId")
             b."id",
             b."createdAt",
+            b."endTime",
             b."studentId"
           FROM "Booking" b
           INNER JOIN "User" u ON u."id" = b."studentId"
           WHERE b."libraryId" = ${library.id}
             AND ${tabPredicate}
             ${searchPredicate}
-          ORDER BY b."studentId", b."createdAt" DESC
+          ORDER BY b."studentId", b.${orderColumn} DESC
         ) candidate
-        ORDER BY candidate."createdAt" DESC
+        ORDER BY candidate.${orderColumn} DESC, candidate."id"
         LIMIT ${PAGE_SIZE}
         OFFSET ${(page - 1) * PAGE_SIZE}
       `),
@@ -117,7 +123,7 @@ export default async function StudentsPage(props: { searchParams: Promise<{ [key
             BOOL_OR(b."status" IN ('CONFIRMED', 'COMPLETED') AND b."endTime" < ${now}) AS has_ended_membership,
             BOOL_OR(b."status" = 'CANCELLED' AND ${isMembership("b")}) AS has_revocation,
             BOOL_AND(${latestMembershipIsRevoked}) AS latest_is_revoked,
-            BOOL_OR(u."isExpiredLead" = true) AS is_expired_lead
+            BOOL_OR(${markedInactive}) AS is_marked_inactive
           FROM "Booking" b
           INNER JOIN "User" u ON u."id" = b."studentId"
           WHERE b."libraryId" = ${library.id}
@@ -129,8 +135,8 @@ export default async function StudentsPage(props: { searchParams: Promise<{ [key
           COUNT(*) FILTER (WHERE has_paused)::int AS "paused",
           COUNT(*) FILTER (WHERE has_dues)::int AS "dues",
           COUNT(*) FILTER (WHERE has_expiring)::int AS "expiring",
-          COUNT(*) FILTER (WHERE NOT has_active AND NOT has_paused AND has_ended_membership AND NOT latest_is_revoked AND NOT is_expired_lead)::int AS "inactive",
-          COUNT(*) FILTER (WHERE NOT has_active AND NOT has_paused AND has_ended_membership AND NOT latest_is_revoked AND is_expired_lead)::int AS "expired",
+          COUNT(*) FILTER (WHERE NOT has_active AND NOT has_paused AND has_ended_membership AND NOT latest_is_revoked AND NOT is_marked_inactive)::int AS "inactive",
+          COUNT(*) FILTER (WHERE NOT has_active AND NOT has_paused AND has_ended_membership AND NOT latest_is_revoked AND is_marked_inactive)::int AS "expired",
           COUNT(*) FILTER (WHERE NOT has_active AND NOT has_paused AND has_revocation AND latest_is_revoked)::int AS "revoked"
         FROM StudentStates
       `),
