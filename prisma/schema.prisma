@@ -1218,3 +1218,13 @@ model LibraryDeskCode {
   createdAt     DateTime @default(now()) @db.Timestamptz(3)
   library       Library  @relation(fields: [libraryId], references: [id], onDelete: Cascade)
 }
+
+/// Short-lived server state that must not depend on Redis. Use src/lib/server-state.ts.
+model ServerState {
+  key       String   @id
+  value     String
+  hits      Int      @default(0)
+  expiresAt DateTime @db.Timestamptz(3)
+
+  @@index([expiresAt])
+}
