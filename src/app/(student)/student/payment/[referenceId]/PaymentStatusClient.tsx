@@ -100,7 +100,7 @@ export function PaymentStatusClient({
         {refunding
           ? status === "REFUNDED"
             ? "Refund completed"
-            : "Refund initiated"
+            : "Refund pending"
           : failed
             ? "Payment could not be confirmed"
             : status === "CONFIRMED"
@@ -109,7 +109,9 @@ export function PaymentStatusClient({
       </h1>
       <p className="mt-3 text-sm leading-6 text-muted-foreground">
         {refunding
-          ? "The payment could not safely reserve the selected resource. Your refund is tracked and will be retried automatically."
+          ? status === "REFUNDED"
+            ? "Your booking could not be made, so your payment was refunded."
+            : "Your booking could not be made. The FocusX team will refund this payment."
           : failed
             ? reason || "The checkout expired or was cancelled. No booking was created."
             : "Razorpay is notifying us securely. Keep this page open; confirmation normally takes only a few seconds."}

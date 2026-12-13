@@ -5,6 +5,14 @@ import {
   getRazorpayClient,
 } from "@/lib/razorpay"
 
+/**
+ * Off by the owner's choice: refunds are made by hand in Razorpay. Set
+ * REFUNDS_AUTOMATIC="true" to let the daily job send them again.
+ */
+export function automaticRefundsEnabled(): boolean {
+  return process.env.REFUNDS_AUTOMATIC === "true"
+}
+
 const MAX_ATTEMPTS = 5
 const LOCK_TIMEOUT_MINUTES = 10
 const PROVIDER_POLL_MINUTES = 5
@@ -49,6 +57,8 @@ function errorMessage(error: unknown): string {
 }
 
 async function claimRefunds(limit: number): Promise<ClaimedRefund[]> {
+  // When off, only refunds Razorpay already has are picked up, to read their status.
+  const allowed = automaticRefundsEnabled() ? Prisma.empty : Prisma.sql`AND "providerRefundId" IS NOT NULL`
   return prisma.$transaction(async (tx) => {
     const tasks = await tx.$queryRaw<ClaimedRefund[]>(Prisma.sql`
       SELECT
@@ -72,6 +82,7 @@ async function claimRefunds(limit: number): Promise<ClaimedRefund[]> {
           )
         )
         AND "nextAttemptAt" <= CURRENT_TIMESTAMP
+        ${allowed}
       ORDER BY "nextAttemptAt" ASC, "createdAt" ASC
       FOR UPDATE SKIP LOCKED
       LIMIT ${limit}
@@ -207,6 +218,8 @@ export async function reconcileRefundStatus(input: {
   return prisma.$transaction(async (tx) => {
     const selectors: Prisma.RefundTaskWhereInput[] = [
       { providerRefundId: input.providerRefundId },
+      // Made by hand in Razorpay: it knows the payment but not our task.
+      { paymentId: input.paymentId, providerRefundId: null },
     ]
     if (input.refundTaskId) selectors.push({ id: input.refundTaskId })
 

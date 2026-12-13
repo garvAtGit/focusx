@@ -309,7 +309,7 @@ export function BookingsClient({
             Global Bookings, Transactions & Ledger
           </h1>
           <p className="text-sm font-medium text-slate-500 mt-2">
-            Audit platform booking intents, Razorpay payment orders, failed transactions, and auto-refund tasks.
+            Audit platform booking intents, Razorpay payment orders, failed transactions, and refunds. Refunds are made by hand in Razorpay.
           </p>
         </div>
       </div>
