@@ -542,7 +542,7 @@ export default async function StudentDashboardPage({
                         <div className="flex gap-3 sm:flex-col items-center sm:items-center justify-center sm:justify-center shrink-0 border-t sm:border-t-0 sm:border-l border-border pt-5 sm:pt-0 sm:pl-5 w-full sm:w-[140px]">
                           {/* Seat display removed as per user request */}
 
-                          {booking.hasLocker && (
+                          {(booking.hasLocker || booking.standaloneLocker) && (
                             <div className="bg-transparent border border-border px-5 py-3 rounded-xl text-center min-w-[90px]">
                               <p className="text-xs text-muted-foreground font-semibold mb-0.5">Locker</p>
                               <p className="text-base font-semibold text-foreground">

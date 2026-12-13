@@ -26,6 +26,7 @@ const ACTION_FILTERS = [
   { id: "STUDENT_ADDED", label: "New Students" },
   { id: "PLAN_CHANGED", label: "Plan Changes" },
   { id: "SEAT_CHANGED", label: "Seat Moves" },
+  { id: "LOCKER_CHANGED", label: "Locker Changes" },
   { id: "MEMBERSHIP_PAUSED", label: "Pauses" },
   { id: "MEMBERSHIP_RESUMED", label: "Resumes" },
   { id: "BOOKING_REVOKED", label: "Revocations" },
@@ -84,6 +85,12 @@ export function HistoryClient({ initialLibraryId }: { initialLibraryId?: string 
           icon: <ArrowRightLeft className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />,
           bg: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/40 dark:text-indigo-400 dark:border-indigo-900",
           label: "Seat Reassigned",
+        };
+      case "LOCKER_CHANGED":
+        return {
+          icon: <ArrowRightLeft className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />,
+          bg: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/40 dark:text-indigo-400 dark:border-indigo-900",
+          label: "Locker Changed",
         };
       case "MEMBERSHIP_PAUSED":
         return {

@@ -1017,6 +1017,7 @@ export function LibraryClient({
 
               <label className="text-sm font-semibold text-foreground flex items-center justify-between">
                 <span>1. Choose a plan</span>
+                <span className="font-medium text-muted-foreground">{filteredPlans.length === library.plans.length ? plural(library.plans.length, "plan") : `${filteredPlans.length} of ${plural(library.plans.length, "plan")}`}</span>
               </label>
 
               {isLockerOnlyMode && dynamicState.activeBooking && (

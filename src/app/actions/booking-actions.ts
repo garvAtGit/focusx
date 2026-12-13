@@ -6,6 +6,7 @@ import { getSession } from "./auth-actions"
 import { hasPermission } from "@/lib/permissions"
 import {
   BookingAuthorityError,
+  changeBookingLocker,
   changeBookingSeat,
   pauseConfirmedBooking,
   resumePausedBooking,
@@ -160,6 +161,61 @@ export async function updateBookingSeat(
   }
 }
 
+/**
+ * Dashboard "Change Locker": move to another locker, take it away (null), or give one to a
+ * student who has none, which adds the price for the days left to their dues.
+ */
+export async function updateBookingLocker(
+  bookingId: string,
+  target: { standaloneLockerId: string } | "SEAT" | null,
+) {
+  try {
+    const booking = await authorizeBookingMutation(bookingId, { staffOnly: true })
+    const hadLocker = booking.hasLocker || Boolean(booking.standaloneLockerId)
+    if (!hadLocker) {
+      if (!target) return { success: true as const }
+      const { addLockerToBooking } = await import("@/lib/add-locker")
+      const added = await addLockerToBooking(booking.session, {
+        bookingId,
+        standaloneLockerId: target === "SEAT" ? null : target.standaloneLockerId,
+        attachedLocker: target === "SEAT",
+        paymentMode: "RECEPTION",
+      })
+      if (!added.success) return { error: added.error }
+      return { success: true as const, addedToDues: added.proratedAmount }
+    }
+
+    const updated = await changeBookingLocker(bookingId, target)
+    const lockers = await prisma.standaloneLocker.findMany({
+      where: { id: { in: [booking.standaloneLockerId, updated.standaloneLockerId].filter((id): id is string => Boolean(id)) } },
+      select: { id: true, name: true },
+    })
+    const label = (b: { standaloneLockerId: string | null; hasLocker: boolean }) =>
+      lockers.find((l) => l.id === b.standaloneLockerId)?.name ?? (b.hasLocker ? "seat locker" : "no locker")
+    const studentName = booking.student?.name || "student"
+    await logActivity({
+      libraryId: booking.libraryId,
+      actorId: booking.session.userId,
+      actorName: booking.session.phone || "Staff Member",
+      actorRole: booking.session.role,
+      studentId: booking.studentId,
+      studentName,
+      actionType: "LOCKER_CHANGED",
+      description: `Changed ${studentName}'s locker from ${label(booking)} to ${label(updated)}`,
+      metadata: { oldLocker: label(booking), newLocker: label(updated) },
+    })
+    await invalidateLibraryRuntimeCache(booking.libraryId)
+    revalidatePath("/dashboard/students")
+    revalidatePath("/student/dashboard")
+    return { success: true as const }
+  } catch (error) {
+    if (error instanceof BookingAuthorityError && error.code === "RESOURCE_TAKEN") {
+      return { error: "That locker is already booked or held for this period." }
+    }
+    return { error: error instanceof Error ? error.message : "Failed to update locker" }
+  }
+}
+
 export async function previewBookingDraft(draft: Partial<BookingDraft>): Promise<BookingResult> {
   const session = await getSession()
   if (!session) {
@@ -259,222 +315,8 @@ export async function addLockerToExistingBookingAction(input: {
 }) {
   const session = await getSession();
   if (!session?.userId) {
-    return { success: false, error: "Please log in to continue." };
+    return { success: false as const, error: "Please log in to continue." };
   }
-
-  const { bookingId, standaloneLockerId, attachedLocker, paymentMode } = input;
-
-  const booking = await prisma.booking.findUnique({
-    where: { id: bookingId },
-    include: {
-      library: { select: { id: true, name: true, librarianId: true } },
-      seat: true,
-      plan: true,
-    },
-  });
-
-  if (!booking) {
-    return { success: false, error: "Active booking not found." };
-  }
-
-  const isStaff = session.role === "LIBRARIAN" || session.role === "ADMIN";
-  if (booking.studentId !== session.userId && !isStaff) {
-    return { success: false, error: "Unauthorized access to this booking." };
-  }
-
-  if (booking.status !== "CONFIRMED" || new Date(booking.endTime) <= new Date()) {
-    return { success: false, error: "This booking is no longer active." };
-  }
-
-  if (booking.hasLocker || booking.standaloneLockerId) {
-    return { success: false, error: "This booking already has an assigned locker." };
-  }
-
-  const now = new Date();
-  const end = new Date(booking.endTime);
-  const remainingDays = Math.max(
-    1,
-    Math.ceil((end.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
-  );
-
-  let proratedAmount = 0;
-  let lockerName = "";
-  let targetStandaloneLockerId: string | null = null;
-  let isSeatAttachedLocker = false;
-
-  if (standaloneLockerId) {
-    const locker = await prisma.standaloneLocker.findUnique({
-      where: { id: standaloneLockerId },
-    });
-    if (!locker || locker.libraryId !== booking.libraryId) {
-      return { success: false, error: "Locker not found in this library." };
-    }
-
-    // Check if locker is already occupied or leased
-    const [existingBooking, existingLease] = await Promise.all([
-      prisma.booking.findFirst({
-        where: {
-          standaloneLockerId: locker.id,
-          status: "CONFIRMED",
-          endTime: { gt: now },
-        },
-      }),
-      prisma.resourceLease.findFirst({
-        where: {
-          resourceType: "STANDALONE_LOCKER",
-          resourceId: locker.id,
-          expiresAt: { gt: now },
-        },
-      }),
-    ]);
-
-    if (existingBooking || existingLease) {
-      return { success: false, error: `Locker ${locker.name} is already booked or occupied.` };
-    }
-
-    const { lockerChargePaise } = await import("@/lib/locker-pricing");
-    proratedAmount = lockerChargePaise(locker.price, remainingDays) / 100;
-    lockerName = locker.name;
-    targetStandaloneLockerId = locker.id;
-  } else if (attachedLocker && booking.seat?.hasLocker) {
-    isSeatAttachedLocker = true;
-    const dailyPrice = booking.seat.lockerPriceDaily || 0;
-    proratedAmount = Math.round(dailyPrice * remainingDays);
-    lockerName = `Seat ${booking.seat.name} Locker`;
-  } else {
-    return { success: false, error: "Please select an available locker." };
-  }
-
-  const amountPaise = Math.round(proratedAmount * 100);
-
-  if (paymentMode === "RECEPTION") {
-    try {
-      await prisma.$transaction(async (tx) => {
-        if (targetStandaloneLockerId) {
-          const conflicting = await tx.booking.findFirst({
-            where: {
-              standaloneLockerId: targetStandaloneLockerId,
-              status: "CONFIRMED",
-              endTime: { gt: now },
-              id: { not: booking.id },
-            },
-          });
-          if (conflicting) {
-            throw new Error(`Locker ${lockerName} was just taken by another student.`);
-          }
-        }
-
-        await tx.booking.update({
-          where: { id: booking.id },
-          data: {
-            hasLocker: true,
-            standaloneLockerId: targetStandaloneLockerId,
-            amountDuePaise: (booking.amountDuePaise || 0) + amountPaise,
-          },
-        });
-
-        await logActivity({
-          libraryId: booking.libraryId,
-          actorId: session.userId,
-          actorName: session.phone || "Staff Member",
-          actorRole: session.role,
-          studentId: booking.studentId,
-          studentName: session.phone || "Student",
-          actionType: "PLAN_CHANGED",
-          description: `Added ${lockerName} for ₹${proratedAmount} to membership`,
-          metadata: { lockerName, proratedAmount },
-        }, tx);
-      });
-    } catch (err) {
-      return {
-        success: false,
-        error: err instanceof Error ? err.message : "Failed to assign locker due to concurrency conflict.",
-      };
-    }
-
-    const { createNotification } = await import("@/lib/notifications");
-
-    await createNotification({
-      recipientId: booking.studentId,
-      title: "Locker Added! 🔒",
-      message: `Locker "${lockerName}" is assigned for remaining ${remainingDays} days. Please pay ₹${proratedAmount} at the reception.`,
-      type: "SYSTEM",
-      actionUrl: "/student/dashboard",
-    });
-
-    if (booking.library.librarianId) {
-      await createNotification({
-        recipientId: booking.library.librarianId,
-        title: "Student Added Locker (Desk Payment)",
-        message: `${session.phone || "A student"} added Locker "${lockerName}". Collect ₹${proratedAmount} at reception.`,
-        type: "ATTENDANCE_ALERT",
-        actionUrl: "/dashboard/students",
-      });
-    }
-
-    await invalidateLibraryRuntimeCache(booking.libraryId);
-    revalidatePath("/student/dashboard");
-    revalidatePath(`/library/${booking.libraryId}`);
-
-    return {
-      success: true,
-      mode: "RECEPTION",
-      proratedAmount,
-      remainingDays,
-      lockerName,
-    };
-  }
-
-  // ONLINE PAYMENT
-  try {
-    const { getRazorpayClient } = await import("@/lib/razorpay");
-    const razorpay = getRazorpayClient();
-
-    const paymentLink = await razorpay.paymentLink.create({
-      amount: amountPaise,
-      currency: "INR",
-      description: `Locker Add-on (${lockerName}) for ${remainingDays} days`,
-      customer: {
-        name: session.phone || "Student",
-        contact: session.phone || undefined,
-        email: session.email || undefined,
-      },
-      notify: { sms: true, email: false },
-      reminder_enable: true,
-      notes: {
-        type: "ADD_LOCKER",
-        bookingId: booking.id,
-        standaloneLockerId: targetStandaloneLockerId || "",
-        attachedLocker: isSeatAttachedLocker ? "true" : "false",
-        studentId: booking.studentId,
-        libraryId: booking.libraryId,
-        proratedAmount: String(proratedAmount),
-      },
-      callback_url: `${process.env.NEXT_PUBLIC_APP_URL || "https://www.focusx.in"}/student/dashboard`,
-      callback_method: "get",
-    });
-
-    return {
-      success: true,
-      mode: "ONLINE",
-      paymentUrl: paymentLink.short_url,
-      proratedAmount,
-      remainingDays,
-      lockerName,
-    };
-  } catch (err: unknown) {
-    if (isNextControlFlowError(err)) throw err;
-    Sentry.withScope((scope) => {
-      scope.setTag("feature", "payment-locker-link");
-      scope.setTag("bookingId", booking.id);
-      const sanitizedError = new Error(err instanceof Error ? err.message : "Razorpay payment link creation failed");
-      Sentry.captureException(sanitizedError);
-    });
-    console.error("Online payment link creation failed:", err);
-    return {
-      success: false,
-      error: "Online payment gateway is temporarily unavailable. Please choose 'Pay at Reception' to secure your locker.",
-    };
-  }
+  const { addLockerToBooking } = await import("@/lib/add-locker");
+  return addLockerToBooking(session, input);
 }
-

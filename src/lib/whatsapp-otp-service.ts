@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import { redis } from '@/lib/redis';
+import { stateAdd, stateDelete, stateHit, stateSet } from '@/lib/server-state';
 
 interface StoredOtp {
   phone: string;
@@ -51,6 +52,15 @@ function cleanEnv(val: string | undefined): string {
 }
 
 /**
+ * WhatsApp login is offered only once the number is registered with Meta and sending
+ * has been seen to work: set WHATSAPP_OTP_ENABLED=true then. Until that, website and
+ * app offer SMS alone, so nobody's first tap ends in an error.
+ */
+export function whatsappOtpEnabled(): boolean {
+  return process.env.NODE_ENV !== 'production' || cleanEnv(process.env.WHATSAPP_OTP_ENABLED) === 'true';
+}
+
+/**
  * Creates and stores an OTP for a given phone number.
  * Uses Redis with fallback to memory; rate-limits 25s per phone.
  */
@@ -60,17 +70,27 @@ export async function createAndStoreWhatsAppOtp(phone: string): Promise<{
   simulated: boolean;
   error?: string;
 }> {
+  if (!whatsappOtpEnabled()) {
+    return { otp: '', expiresInSeconds: 0, simulated: false, error: 'WhatsApp codes are not available right now. Please use SMS.' };
+  }
   const now = Date.now();
   const digitsOnly = phone.replace(/\D/g, '');
   const redisRateLimitKey = `whatsapp:rate:${digitsOnly}`;
   const redisOtpKey = `whatsapp:otp:${digitsOnly}`;
 
-  // Check rate limit via Redis or memory
+  // The database holds codes; Redis and memory below are for when it can't.
+  let inDatabase = false;
   let isRateLimited = false;
   let remainingWait = 25;
+  try {
+    isRateLimited = !(await stateAdd(redisRateLimitKey, '1', 25));
+    inDatabase = true;
+  } catch (err) {
+    console.warn('[WhatsApp OTP] Database unavailable, using Redis:', err instanceof Error ? err.message.slice(0, 160) : err);
+  }
 
   try {
-    if (redis) {
+    if (!inDatabase) {
       const ttl = await redis.ttl(redisRateLimitKey);
       if (ttl > 0) {
         isRateLimited = true;
@@ -81,7 +101,7 @@ export async function createAndStoreWhatsAppOtp(phone: string): Promise<{
     console.warn('[WhatsApp OTP] Redis check warning:', err);
   }
 
-  if (!isRateLimited) {
+  if (!inDatabase && !isRateLimited) {
     const memRecord = memoryStore.get(digitsOnly);
     if (memRecord && now - memRecord.lastSentAt < 25_000) {
       isRateLimited = true;
@@ -101,22 +121,31 @@ export async function createAndStoreWhatsAppOtp(phone: string): Promise<{
   const otp = generateNumericOtp();
   const validitySeconds = 300; // 5 minutes
 
+  if (inDatabase) {
+    try {
+      await stateSet(redisOtpKey, otp, validitySeconds);
+    } catch {
+      inDatabase = false;
+    }
+  }
+
   // Persist to Redis
   try {
-    if (redis) {
+    if (!inDatabase) {
       await redis.set(
         redisOtpKey,
         JSON.stringify({ phone, otp, attempts: 0 }),
         { ex: validitySeconds }
       );
       await redis.set(redisRateLimitKey, '1', { ex: 25 });
+      await redis.del(`whatsapp:tries:${digitsOnly}`);
     }
   } catch (err) {
     console.warn('[WhatsApp OTP] Redis set warning:', err);
   }
 
   // Also keep in memory as backup
-  memoryStore.set(digitsOnly, {
+  if (!inDatabase) memoryStore.set(digitsOnly, {
     phone,
     otp,
     expiresAt: now + validitySeconds * 1000,
@@ -258,6 +287,23 @@ export async function verifyWhatsAppOtp(
   const redisOtpKey = `whatsapp:otp:${digitsOnly}`;
   const now = Date.now();
 
+  // Counting the try, and using the code up, are single steps in the database, so neither
+  // many guesses at once nor the same code sent twice can get through.
+  try {
+    const row = await stateHit(redisOtpKey);
+    if (row) {
+      if (row.hits > 5) {
+        await stateDelete(redisOtpKey);
+        return { valid: false, error: 'Too many incorrect attempts. Please request a new code.' };
+      }
+      if (row.value !== inputOtp.trim()) return { valid: false, error: 'Incorrect OTP code. Please check and try again.' };
+      if (await stateDelete(redisOtpKey)) return { valid: true };
+      return { valid: false, error: 'OTP expired or not found. Please request a new code.' };
+    }
+  } catch (err) {
+    console.warn('[WhatsApp OTP] Database unavailable, using Redis:', err instanceof Error ? err.message.slice(0, 160) : err);
+  }
+
   let storedOtp: string | null = null;
   let attempts = 0;
 
@@ -267,11 +313,17 @@ export async function verifyWhatsAppOtp(
       const data = await redis.get<string | { otp: string; attempts: number }>(redisOtpKey);
       if (data) {
         const parsed = typeof data === 'string' ? JSON.parse(data) : data;
-        storedOtp = parsed.otp;
-        attempts = parsed.attempts || 0;
+        storedOtp = String(parsed.otp);
+        // Counted before comparing, in one step, so many guesses sent at once can't slip past the limit.
+        const triesKey = `whatsapp:tries:${digitsOnly}`;
+        attempts = (await redis.incr(triesKey)) - 1;
+        if (attempts === 0) await redis.expire(triesKey, 300);
       }
     }
   } catch (err) {
+    // A try that could not be counted is not compared; fall back to memory, which counts its own.
+    storedOtp = null;
+    attempts = 0;
     console.warn('[WhatsApp OTP] Redis get warning:', err);
   }
 
@@ -301,20 +353,6 @@ export async function verifyWhatsAppOtp(
   }
 
   if (storedOtp !== inputOtp.trim()) {
-    // Increment attempts
-    try {
-      if (redis) {
-        const ttl = await redis.ttl(redisOtpKey);
-        if (ttl > 0) {
-          await redis.set(
-            redisOtpKey,
-            JSON.stringify({ phone, otp: storedOtp, attempts: attempts + 1 }),
-            { ex: ttl }
-          );
-        }
-      }
-    } catch {}
-
     const memRecord = memoryStore.get(digitsOnly);
     if (memRecord) memRecord.attempts += 1;
 

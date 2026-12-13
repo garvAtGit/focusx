@@ -1171,6 +1171,9 @@ export async function updateCrmNote(studentId: string, note: string, isExpiredLe
   if (!session || (session.role !== 'LIBRARIAN' && session.role !== 'ADMIN' && session.role !== 'RECEPTIONIST')) {
     return { success: false, message: "Unauthorized" };
   }
+  if (isExpiredLead === true && !note.trim()) {
+    return { success: false, message: "Add a note before marking as inactive." };
+  }
 
   try {
     await prisma.user.update({

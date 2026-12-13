@@ -122,6 +122,14 @@ export function DigitalPassCard({ student, currentStreak, libraryId, studentId, 
             </AccessQRModal>
           </div>
 
+          <Link
+            href="/student/scan"
+            className="flex h-12 w-full max-w-[280px] mx-auto items-center justify-center gap-2 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:opacity-90 transition-opacity"
+          >
+            <Camera className="w-5 h-5" aria-hidden />
+            Scan library QR
+          </Link>
+
           <BluetoothUnlockButton libraryId={libraryId} isCheckedIn={isCheckedIn} studentId={studentId} />
 
         </div>

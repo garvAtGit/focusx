@@ -1,3 +1,4 @@
+import { stateCleanup } from '@/lib/server-state';
 import { isAuthorizedCron } from '@/lib/cron-auth';
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
@@ -162,6 +163,21 @@ export async function GET(request: Request) {
       if (!result.isDuplicate) remindersCreated++;
     }
 
+    // A student marked Inactive by staff who has a running plan again starts clean, so
+    // when that plan ends they show in Expired first and not straight in Inactive.
+    let inactiveCleared = 0;
+    try {
+      const cleared = await prisma.user.updateMany({
+        where: { isExpiredLead: true, bookings: { some: { status: 'CONFIRMED', endTime: { gt: now } } } },
+        data: { isExpiredLead: false },
+      });
+      inactiveCleared = cleared.count;
+    } catch (leadErr) {
+      console.warn('[Cron Notifications] Clearing inactive marks failed:', leadErr);
+    }
+
+    await stateCleanup().catch((err) => console.warn('[Cron Notifications] State cleanup failed:', err));
+
     // 4. Process Pending Realtime Outbox Batches for Recoverability
     let outboxProcessed = 0;
     try {
@@ -193,6 +209,7 @@ export async function GET(request: Request) {
       pushDeliveries: pushOutcome,
       remindersCreated,
       rulesFired,
+      inactiveCleared,
       outboxProcessed,
     });
   } catch (error) {

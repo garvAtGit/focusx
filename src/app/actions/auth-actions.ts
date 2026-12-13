@@ -5,6 +5,7 @@ import { redirect } from "next/navigation"
 import { cookies } from "next/headers"
 import { adminAuth } from "@/lib/firebase/firebaseAdmin"
 import { redis } from "@/lib/redis"
+import { stateGet, stateSet } from "@/lib/server-state"
 import { verifyFirebaseIdToken } from "@/lib/verify-firebase-token"
 import type { Role } from "@prisma/client"
 import * as Sentry from "@sentry/nextjs"
@@ -170,8 +171,12 @@ export async function getSession(): Promise<SessionData | null> {
       // happened above so the session is at least cryptographically valid.
     }
 
-    const user = await prisma.user.findUnique({ where: { authId } });
-    if (!user) {
+    // Not cached (or Redis is down): the database says whether this person signed out.
+    const [user, signedOut] = await Promise.all([
+      prisma.user.findUnique({ where: { authId } }),
+      stateGet(`revoked:${authId}`).catch(() => null),
+    ]);
+    if (!user || signedOut) {
       setSessionInMemory(sessionCookie, null);
       return null;
     }
@@ -450,6 +455,8 @@ export async function logout() {
   if (sessionCookie && adminAuth) {
     try {
       const decoded = await adminAuth.verifySessionCookie(sessionCookie);
+
+      await stateSet(`revoked:${decoded.uid}`, '1', REVOCATION_TTL_SECONDS).catch((error) => console.error('Saving the sign-out failed:', error));
 
       // Redis revocation — retry once on failure since this is the primary
       // mechanism that blocks stolen cookies.

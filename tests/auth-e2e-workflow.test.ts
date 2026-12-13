@@ -22,6 +22,8 @@ before(() => {
     if (name === 'get') return { result: read(String(key))?.value ?? null };
     if (name === 'ttl') { const row = read(String(key)); return { result: row ? Math.ceil((row.until - Date.now()) / 1000) : -2 }; }
     if (name === 'set') { const ex = options.findIndex(option => String(option).toLowerCase() === 'ex'); otpRedis.set(String(key), { value, until: Date.now() + (ex < 0 ? 300 : Number(options[ex + 1])) * 1000 }); return { result: 'OK' }; }
+    if (name === 'incr') { const row = read(String(key)); const next = Number(row?.value ?? 0) + 1; otpRedis.set(String(key), { value: next, until: row?.until ?? Infinity }); return { result: next }; }
+    if (name === 'expire') { const row = read(String(key)); if (row) row.until = Date.now() + Number(value) * 1000; return { result: row ? 1 : 0 }; }
     if (name === 'del') return { result: command.slice(1).reduce<number>((count, item) => count + Number(otpRedis.delete(String(item))), 0) };
     throw new Error('Unsupported OTP fixture command: ' + name);
   };

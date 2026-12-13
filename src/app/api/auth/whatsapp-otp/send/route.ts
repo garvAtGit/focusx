@@ -1,5 +1,10 @@
 import { NextResponse } from 'next/server';
-import { createAndStoreWhatsAppOtp } from '@/lib/whatsapp-otp-service';
+import { createAndStoreWhatsAppOtp, whatsappOtpEnabled } from '@/lib/whatsapp-otp-service';
+
+/** Whether to offer WhatsApp at all. */
+export async function GET() {
+  return NextResponse.json({ enabled: whatsappOtpEnabled() }, { headers: { 'Cache-Control': 'no-store' } });
+}
 
 export async function POST(req: Request) {
   try {

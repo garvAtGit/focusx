@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import QRCode from "react-qr-code";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { QrCode, Loader2, CheckCircle2 } from "lucide-react";
+import { Camera, QrCode, Loader2, CheckCircle2 } from "lucide-react";
 import { generateEntryQR, getCheckinStatus } from "@/app/actions/hardware-actions";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
@@ -457,6 +457,16 @@ export function AccessQRModal({ libraryId, studentId, iconOnly, isCheckedIn: ini
               </div>
             </motion.div>
           ) : null}
+          {studentId && libraryId && !showSuccess && (
+            <Link
+              href="/student/scan"
+              onClick={() => setOpen(false)}
+              className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-white/20 text-sm font-semibold text-white hover:bg-white/10"
+            >
+              <Camera className="h-5 w-5" aria-hidden />
+              Scan the library&apos;s QR instead
+            </Link>
+          )}
         </div>
       </DialogContent>
     </Dialog>
