@@ -3,7 +3,7 @@
 Every change an AI session (or anyone) makes goes here, newest first: what changed, where, and whether it is live.
 
 ## 2026-12-14: Booking from LibraryNear (Claude)
-**Not live.** Pull request from branch `feat/librarynear-booking`; LibraryNear's half is `feat/focusx-booking` in librarynear/lnwebsite.
+**Live 2026-12-14:** master `ad60a5a` (#50), deployed with the Vercel CLI and stamped; `BookingReferral` created in production first (`prisma migrate deploy`, the only pending migration). Health, home and a library page answer 200. LibraryNear's half (librarynear/lnwebsite `4d7d091`) is live too, but no library is linked: its migration has not been run.
 - LibraryNear shows a linked library's FocusX plans with Book now, which opens `/library/<id>?plan=<planId>&from=librarynear` with that plan chosen. Bookings and payments stay here.
 - `GET /api/public/libraries` (new, public, read only): approved libraries and their active plans with the final price. Phone numbers only with the shared secret. LibraryNear reads this; it never writes here.
 - `src/lib/librarynear.ts`: `notifyLibraryNear()` runs after a plan is added, edited or removed and after an approval change. It can fail without affecting the save; LibraryNear also re-reads everything each night.
@@ -13,7 +13,7 @@ Every change an AI session (or anyone) makes goes here, newest first: what chang
   - Online referrals are written when the order is made, so they count attempts; join to the intent's status for paid ones.
 - `/api/reviews/sync` uses the same secret check as the new route.
 - Run with both sites as production builds on throwaway databases: link, plan list, Book now, sign in (test session), reception booking with its referral, price edit reaching LibraryNear, approval removed and restored, FocusX down, referral table missing. LibraryNear's database calls ran against a stand-in for Supabase's API. Not run: a completed Razorpay payment, the full test suite (needs Postgres; CI has it), or anything live. `student-improvements.test.ts` (cross-midnight attendance) fails; its code is not touched here. New test: `tests/librarynear.test.ts`.
-- **To go live:** set `LIBRARY_NEAR_SYNC_SECRET` on both Vercel projects, create the table here and run LibraryNear's migration, deploy FocusX, then LibraryNear, then link one library (Kripa) and check it before the rest (LibraryNear Admin > FocusX booking).
+- **Still to do:** run LibraryNear's migration, set `LIBRARY_NEAR_SYNC_SECRET` on both Vercel projects and `CRON_SECRET` on LibraryNear's, redeploy both, then link one library (Kripa) and check it before the rest (LibraryNear Admin > FocusX booking).
 
 ## 2026-12-14: Automatic refunds switched off (Claude)
 - Owner's choice: refunds are made by hand in Razorpay. The daily job (`/api/cron/process-refunds`) no longer sends any; it still releases expired holds and reads the status of refunds Razorpay already has. `REFUNDS_AUTOMATIC="true"` turns sending back on.
