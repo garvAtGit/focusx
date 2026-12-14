@@ -12,6 +12,7 @@ import {
   attachPaidLocker,
 } from "@/lib/booking-authority"
 import { invalidateLibraryRuntimeCache } from "@/lib/library-cache"
+import { notifyLibraryNear } from "@/lib/librarynear"
 import { reconcileRefundStatus } from "@/lib/refund-worker"
 
 type PaymentLinkEntity = {
@@ -130,6 +131,7 @@ async function updateKycStatus(
   await Promise.all(
     libraries.map(({ id }) => invalidateLibraryRuntimeCache(id)),
   )
+  libraries.forEach(({ id }) => notifyLibraryNear(id))
 }
 
 export async function POST(req: Request) {

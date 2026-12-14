@@ -5,6 +5,7 @@ import { getSession } from "./auth-actions"
 import { revalidatePath, updateTag } from "next/cache"
 import { deleteByPattern, redis } from "@/lib/redis"
 import { invalidateLibraryRuntimeCache } from "@/lib/library-cache"
+import { notifyLibraryNear } from '@/lib/librarynear';
 import { invalidateAdminCache } from "@/lib/admin-cache"
 import { generateInitialUniqueUsername } from "@/lib/username-validator"
 import { parseSafeUrl } from "@/lib/validation"
@@ -87,6 +88,7 @@ export async function approveLibrary(libraryId: string) {
   
   try {
     await clearLibraryCache(libraryId);
+    notifyLibraryNear(libraryId);
     updateTag(`library:${libraryId}`);
     updateTag('libraries:featured');
     revalidatePath('/admin');
@@ -218,6 +220,7 @@ export async function rejectLibrary(libraryId: string) {
   
   try {
     await clearLibraryCache(libraryId);
+    notifyLibraryNear(libraryId);
     updateTag(`library:${libraryId}`);
     updateTag('libraries:featured');
     revalidatePath('/admin');

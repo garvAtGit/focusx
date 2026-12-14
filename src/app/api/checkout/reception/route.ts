@@ -12,6 +12,7 @@ import {
   manualPaymentReference,
 } from "@/lib/booking-authority";
 import { invalidateLibraryRuntimeCache } from "@/lib/library-cache";
+import { recordReferral } from "@/lib/librarynear";
 import {
   getPrismaErrorCode,
   isPrismaSchemaUnavailable,
@@ -182,6 +183,7 @@ export async function POST(req: Request) {
           idempotencyKey,
         });
 
+    if (!isLibrarianOrAdmin) recordReferral(body.from, { bookingId: booking.id });
     await invalidateLibraryRuntimeCache(libraryId);
     
     // Purge caches so the librarian sees the pending approval instantly

@@ -5,6 +5,7 @@ import { revalidatePath, updateTag } from "next/cache"
 import { PlanType } from "@prisma/client"
 import { getSession } from "./auth-actions"
 import { invalidateLibraryRuntimeCache } from "@/lib/library-cache"
+import { notifyLibraryNear } from "@/lib/librarynear"
 import { getActiveLibrary } from "@/lib/dashboard-utils"
 import { requirePermission } from "@/lib/permissions"
 import {
@@ -56,6 +57,7 @@ export async function addPlan(formData: FormData): Promise<void> {
   });
 
   await invalidateLibraryRuntimeCache(library.id);
+  notifyLibraryNear(library.id);
   updateTag(`library:${library.id}`);
   updateTag('libraries:featured');
   revalidatePath(`/library/${library.id}`);
@@ -100,6 +102,7 @@ export async function batchAddPlans(plansData: string): Promise<void> {
   await prisma.plan.createMany({ data });
 
   await invalidateLibraryRuntimeCache(library.id);
+  notifyLibraryNear(library.id);
   updateTag(`library:${library.id}`);
   updateTag('libraries:featured');
   revalidatePath(`/library/${library.id}`);
@@ -131,6 +134,7 @@ export async function deletePlan(planId: string): Promise<void> {
   }
 
   await invalidateLibraryRuntimeCache(library.id);
+  notifyLibraryNear(library.id);
   updateTag(`library:${library.id}`);
   updateTag('libraries:featured');
   revalidatePath(`/library/${library.id}`);
@@ -177,6 +181,7 @@ export async function editPlan(formData: FormData): Promise<{ error?: string } |
   });
 
   await invalidateLibraryRuntimeCache(library.id);
+  notifyLibraryNear(library.id);
   updateTag(`library:${library.id}`);
   updateTag('libraries:featured');
   revalidatePath(`/library/${library.id}`);
