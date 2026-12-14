@@ -12,6 +12,7 @@ import {
   createOnlineBookingIntent,
   failBookingIntent,
 } from "@/lib/booking-authority"
+import { recordReferral } from "@/lib/librarynear"
 import { getRazorpayClient } from "@/lib/razorpay"
 import {
   getPrismaErrorCode,
@@ -28,6 +29,7 @@ type CheckoutBody = {
   idempotencyKey?: unknown
   operation?: unknown
   sourceBookingId?: unknown
+  from?: unknown
 }
 
 function getAppUrl(req: NextRequest): string {
@@ -159,6 +161,7 @@ export async function POST(req: NextRequest) {
       requestedStart,
     })
     createdIntentId = intent.id
+    recordReferral(body.from, { intentId: intent.id })
 
     const isPlanChange = intent.operation === "UPGRADE_PLAN" || intent.operation === "CHANGE_PLAN";
     if (intent.expectedAmountPaise === 0 && isPlanChange) {

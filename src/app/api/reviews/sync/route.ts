@@ -1,18 +1,7 @@
 import { NextResponse } from "next/server";
 import { syncReviewFromLibraryNear, getLibraryReviews } from "@/lib/reviews-service";
 import prisma from "@/lib/prisma";
-
-function isAuthorized(req: Request): boolean {
-  const syncSecret = process.env.LIBRARY_NEAR_SYNC_SECRET;
-  if (!syncSecret) {
-    // In local development before secret is configured, allow for testing
-    return true;
-  }
-  const authHeader = req.headers.get("authorization");
-  if (!authHeader) return false;
-  const token = authHeader.replace(/^Bearer\s+/i, "").trim();
-  return token === syncSecret;
-}
+import { hasLibraryNearSecret } from "@/lib/librarynear";
 
 /**
  * PUSH SYNC:
@@ -20,7 +9,7 @@ function isAuthorized(req: Request): boolean {
  */
 export async function POST(req: Request) {
   try {
-    if (!isAuthorized(req)) {
+    if (!hasLibraryNearSecret(req)) {
       return NextResponse.json({ error: "Unauthorized sync request" }, { status: 401 });
     }
 
@@ -68,7 +57,7 @@ export async function POST(req: Request) {
  */
 export async function GET(req: Request) {
   try {
-    if (!isAuthorized(req)) {
+    if (!hasLibraryNearSecret(req)) {
       return NextResponse.json({ error: "Unauthorized sync request" }, { status: 401 });
     }
 

@@ -131,6 +131,15 @@ function errorMessage(error: unknown, fallback: string): string {
   return error instanceof Error ? error.message : fallback
 }
 
+/** The site that sent the student here in this tab, if any. */
+function bookingFrom(libraryId: string): string | undefined {
+  try {
+    return sessionStorage.getItem(`booking_from_${libraryId}`) ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 function readSavedLibraries(): SavedLibrary[] {
   try {
     const parsed: unknown = JSON.parse(
@@ -460,8 +469,41 @@ export function LibraryClient({
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
+      const params = new URLSearchParams(window.location.search);
+      const linkedPlanId = params.get('plan');
+      let savedCheckout: string | null = null;
       try {
-        const savedCheckout = sessionStorage.getItem(`checkout_${library.id}`);
+        // Kept for this tab, so it survives signing in on the way to checkout.
+        const from = params.get('from');
+        if (from) sessionStorage.setItem(`booking_from_${library.id}`, from);
+        // A "Book now" link from LibraryNear names the plan, and wins over an abandoned checkout.
+        // Coming back from sign-in the link has no plan, so the saved checkout is used.
+        if (linkedPlanId) sessionStorage.removeItem(`checkout_${library.id}`);
+        if (linkedPlanId || from) {
+          // Use the link once: a refresh must not undo what the student picked since.
+          params.delete('plan');
+          params.delete('from');
+          const query = params.toString();
+          window.history.replaceState(window.history.state, '', window.location.pathname + (query ? `?${query}` : '') + window.location.hash);
+        }
+        savedCheckout = sessionStorage.getItem(`checkout_${library.id}`);
+      } catch {
+        // Storage can be unavailable in private windows.
+      }
+
+      if (linkedPlanId) {
+        const linkedPlan = library.plans.find((item) => item.id === linkedPlanId);
+        if (linkedPlan) {
+          setSelectedPlan(linkedPlan);
+          setMonthFilter(linkedPlan.validityDays);
+          scrollToSection(linkedPlan.type === 'FLEXIBLE' ? 'payment-section' : 'seat-section', linkedPlan.type === 'FLEXIBLE' ? 'center' : 'start');
+        } else {
+          toast.error("That plan is no longer offered. Please choose another one.");
+          scrollToSection('booking-widget', 'start');
+        }
+      }
+
+      try {
         if (savedCheckout) {
           const parsed = JSON.parse(savedCheckout) as CheckoutDraft;
         
@@ -563,6 +605,17 @@ export function LibraryClient({
 
   const searchParams = useSearchParams();
   const upgradeBookingId = searchParams.get('upgrade');
+
+  // A student sent here by another site keeps their choice through a refresh or the header's Sign in.
+  useEffect(() => {
+    if (!selectedPlan || upgradeBookingId || !bookingFrom(library.id)) return;
+    try {
+      sessionStorage.setItem(`checkout_${library.id}`, JSON.stringify({ planId: selectedPlan.id, seatId: selectedSeat?.id }));
+    } catch {
+      // Storage can be unavailable in private windows.
+    }
+  }, [library.id, selectedPlan, selectedSeat, upgradeBookingId]);
+
   const addLockerParam = searchParams.get('addLocker');
   const [isLockerOnlyMode, setIsLockerOnlyMode] = useState<boolean>(Boolean(addLockerParam));
 
@@ -686,6 +739,7 @@ export function LibraryClient({
       hasLocker: seatHasMandatoryLocker === true,
       standaloneLockerId: !seatHasMandatoryLocker && selectedStandaloneLockerId ? selectedStandaloneLockerId : null,
       idToken,
+      ...(upgradeBookingId ? {} : { from: bookingFrom(library.id) }),
       ...(upgradeBookingId ? {
         operation: 'UPGRADE_PLAN',
         sourceBookingId: upgradeBookingId,
@@ -746,11 +800,6 @@ export function LibraryClient({
   };
 
   const handleCheckout = async (overrideMode?: "ONLINE" | "RECEPTION") => {
-    if (overrideMode === "RECEPTION") {
-      executeCheckout(undefined, "RECEPTION");
-      return;
-    }
-
     if (checkoutLockRef.current) return;
     
     const user = auth.currentUser;
@@ -760,7 +809,7 @@ export function LibraryClient({
           planId: selectedPlan?.id,
           seatId: selectedSeat?.id,
           standaloneLockerId: selectedStandaloneLockerId,
-          paymentMode: paymentMode
+          paymentMode: overrideMode ?? paymentMode
         }));
       } catch {
         // Storage can be unavailable in privacy-restricted embeds.
@@ -781,7 +830,7 @@ export function LibraryClient({
           if (e.origin !== window.location.origin) return;
           if (e.data?.type === 'LOGIN_SUCCESS' && e.data.token) {
             window.removeEventListener('message', listener);
-            executeCheckout(e.data.token);
+            executeCheckout(e.data.token, overrideMode);
           }
         };
         window.addEventListener('message', listener);

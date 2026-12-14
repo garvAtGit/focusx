@@ -1228,3 +1228,12 @@ model ServerState {
 
   @@index([expiresAt])
 }
+
+/// Which site sent a booking. Kept apart from BookingIntent so checkout never depends on it.
+model BookingReferral {
+  bookingIntentId String   @id
+  source          String
+  createdAt       DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([source, createdAt])
+}
